@@ -393,7 +393,7 @@ document.getElementById('loadingRetry').addEventListener('click', () => location
 <div id="mpHud"><button class="btn" id="shopBtn" type="button" aria-haspopup="dialog" aria-controls="storeChoice">쇼핑하기</button><div class="hud card" id="matchLoading" hidden role="status" aria-label="대결 방 연결 중"><span class="match-spinner" aria-hidden="true"></span></div><div class="hud card" id="matchPanel" hidden><h3><span class="match-title">대결 방 (<span id="matchCount">1/5</span>)</span><span class="match-code"><b id="matchCode"></b><button id="copyMatchCode" type="button" aria-label="입장 코드 복사" title="입장 코드 복사"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-copy"></use></svg></button></span></h3><ul id="matchMembers"></ul><div id="recentPlayers" hidden><strong>최근 같이 한 사람</strong><ul id="recentPlayersList"></ul></div><div class="btnrow"><button class="btn" id="inviteBtn" type="button">링크 복사</button><button class="btn" id="matchStart" type="button">시작!</button><button class="btn ghost" id="matchLeave" type="button">나가기</button></div><p id="matchTip"></p></div></div>
 <div class="hud card" id="help"><kbd>W A S D</kbd> 이동 · <kbd>Shift</kbd> 달리기 · <kbd>방향키 / 드래그</kbd> 시점 · <kbd>휠 / 핀치</kbd> 줌<br><kbd>E</kbd> 친구 밀치기 / 담기 / 계산 · <kbd>R</kbd> 가방 던지기 · <kbd>Space</kbd> 점프 · 물에서는 수영</div>
 <div id="worldControls">
-<button id="bgmBtn" type="button" aria-pressed="true" aria-label="배경음악 끄기" title="배경음악 끄기"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-volume-2"></use></svg></button>
+<button id="bgmBtn" type="button" aria-pressed="true" aria-label="소리 끄기" title="소리 끄기"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-volume-2"></use></svg></button>
 <button id="nightBtn" type="button" aria-label="밤으로" title="밤으로"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-moon"></use></svg></button>
 </div>
 <audio id="bgm" src="bgm.mp3" preload="auto"></audio>
@@ -2146,7 +2146,16 @@ const endPtr = e => {
   }
 };
 cvs.addEventListener('pointerup', endPtr); cvs.addEventListener('pointercancel', endPtr); cvs.addEventListener('lostpointercapture', endPtr);
-function updJoy(e) { let dx = e.clientX - joy.cx, dy = e.clientY - joy.cy; const l = Math.hypot(dx, dy), m = 48; if (l > m) { dx *= m / l; dy *= m / l; } joy.x = dx / m; joy.y = dy / m; document.getElementById('joyKnob').style.transform = `translate(${dx}px,${dy}px)`; }
+function updJoy(e) {
+  let dx = e.clientX - joy.cx, dy = e.clientY - joy.cy;
+  const l = Math.hypot(dx, dy), radius = 48, deadZone = 0.12;
+  if (l > radius) { dx *= radius / l; dy *= radius / l; }
+  const amount = Math.max(0, (Math.min(l / radius, 1) - deadZone) / (1 - deadZone));
+  const speed = amount ** 1.3;
+  joy.x = l ? dx / Math.min(l, radius) * speed : 0;
+  joy.y = l ? dy / Math.min(l, radius) * speed : 0;
+  document.getElementById('joyKnob').style.transform = `translate(${dx}px,${dy}px)`;
+}
 function setCameraDistance(value) {
   dist = clamp(value, CAMERA_DISTANCE.min, state.inside ? CAMERA_DISTANCE.indoorMax : CAMERA_DISTANCE.outdoorMax);
   if (!state.inside) outdoorDistance = dist;
@@ -2195,13 +2204,23 @@ bindMobileAction(document.getElementById('jumpBtn'), () => { if (mpCanAct()) jum
 
 /* ================= audio ================= */
 let actx = null;
+let masterBus = null;
+const AUDIO_SCALE = matchMedia('(pointer:coarse)').matches ? 0.75 : 1;
+function audioOutput() {
+  if (!masterBus || masterBus.context !== actx) {
+    masterBus = actx.createGain();
+    masterBus.gain.value = bgmMuted ? 0 : AUDIO_SCALE;
+    masterBus.connect(actx.destination);
+  }
+  return masterBus;
+}
 // Keep effects above the music without amplifying every short tone into a spike.
 const SFX_GAIN = 1.3;
 let sfxBus = null;
 function sfxOut() {
   if (!sfxBus || sfxBus.context !== actx) {
     const comp = actx.createDynamicsCompressor(); comp.threshold.value = -10; comp.knee.value = 6; comp.ratio.value = 8; comp.attack.value = 0.003; comp.release.value = 0.15;
-    sfxBus = actx.createGain(); sfxBus.gain.value = SFX_GAIN; sfxBus.connect(comp).connect(actx.destination);
+    sfxBus = actx.createGain(); sfxBus.gain.value = SFX_GAIN; sfxBus.connect(comp).connect(audioOutput());
   }
   return sfxBus;
 }
@@ -2309,7 +2328,7 @@ function renderScore(found, paid, ranked = true) {
   const best = record ? result : previous;
   $('scoreBest').innerHTML = `${record ? icon('trophy') + ' 새 최고 기록! · ' : ''}이 기기 최고 ${best ? best.purchased : 0}개${record && !saved ? ' (저장 불가)' : ''}`;
   $('shareScoreBtn').hidden = !ranked;
-  scoreShareText = `돈키호테 쇼핑 결과\n🛍️ ${result.purchased}/5개 구매 · 남은 시간 ${fmtTime(result.seconds)}`;
+  scoreShareText = `돈키호테 쇼핑 결과\n🛍️ ${result.purchased}/5개 구매 · 남은 시간 ${fmtTime(result.seconds)}\n\n🎮 나도 해보기: ${gameShareURL()}`;
 }
 const state = { exploring: false, started: false, mission: [], cart: [], t: 0, inside: false, paidOnce: false, timerOn: true, bagThrown: false, taken: [], lobby: false };
 const $ = id => document.getElementById(id);
@@ -3401,7 +3420,7 @@ function finishStart() {
   if (mp.pendingCode && mp.status === 'on') mpSend({ t: 'join', code: mp.pendingCode });
 }
 $('startBtn').addEventListener('click', () => {
-  try { actx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {}
+  unlockAudio();
   $('nameInput').dispatchEvent(new Event('change'));
   const btn = $('startBtn');
   btn.classList.add('is-loading'); btn.disabled = true; btn.setAttribute('aria-busy', 'true');
@@ -3739,7 +3758,8 @@ function tick() {
     const wx = nx * Math.cos(yaw) + nz * Math.sin(yaw), wz = -nx * Math.sin(yaw) + nz * Math.cos(yaw);
     p.x += wx * sp * dt; p.z += wz * sp * dt; vel = sp;
     const target = Math.atan2(wx, wz); let d = target - player.g.rotation.y; d = Math.atan2(Math.sin(d), Math.cos(d));
-    player.g.rotation.y += d * Math.min(1, dt * 12);
+    const turn = d * Math.min(1, dt * (joy.id !== null ? 8 : 12));
+    player.g.rotation.y += joy.id !== null ? clamp(turn, -dt * 5.5, dt * 5.5) : turn;
   } else vel = Math.max(0, vel - dt * 20);
   if (mpCanAct()) {
     p.x += mpPushVelocity.x * dt; p.z += mpPushVelocity.z * dt;
@@ -4151,14 +4171,34 @@ function updateWagons(dt) {
 const BGM_VOL = 0.09; // matches the synthesized street loop while leaving room for effects
 const bgm = $('bgm');
 let bgmMuted = false, bgmUnlocked = false;
+let bgmBus = null, bgmSource = null, bgmLevel = 0;
 try { bgmMuted = localStorage.getItem('donki-bgm-muted') === '1'; } catch (e) {}
-function renderBgmBtn() { $('bgmBtn').innerHTML = icon(bgmMuted ? 'volume-off' : 'volume-2'); { const l = bgmMuted ? '배경음악 켜기' : '배경음악 끄기'; $('bgmBtn').setAttribute('aria-label', l); $('bgmBtn').title = l; } $('bgmBtn').setAttribute('aria-pressed', String(!bgmMuted)); }
-function toggleBgm() { bgmMuted = !bgmMuted; try { localStorage.setItem('donki-bgm-muted', bgmMuted ? '1' : '0'); } catch (e) {} renderBgmBtn(); }
+function renderBgmBtn() { $('bgmBtn').innerHTML = icon(bgmMuted ? 'volume-off' : 'volume-2'); { const l = bgmMuted ? '소리 켜기' : '소리 끄기'; $('bgmBtn').setAttribute('aria-label', l); $('bgmBtn').title = l; } $('bgmBtn').setAttribute('aria-pressed', String(!bgmMuted)); }
+function unlockAudio() {
+  bgmUnlocked = true;
+  try {
+    if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)();
+    if (!bgmBus) {
+      bgmBus = actx.createGain(); bgmBus.gain.value = 0;
+      bgmSource = actx.createMediaElementSource(bgm);
+      bgmSource.connect(bgmBus).connect(audioOutput());
+    }
+    if (actx.state !== 'running') actx.resume().catch(() => {});
+    if (!bgmMuted && bgm.paused) bgm.play().catch(() => {});
+  } catch (e) {}
+}
+function toggleBgm() {
+  bgmMuted = !bgmMuted;
+  try { localStorage.setItem('donki-bgm-muted', bgmMuted ? '1' : '0'); } catch (e) {}
+  if (!bgmMuted) unlockAudio();
+  if (masterBus && actx) masterBus.gain.setTargetAtTime(bgmMuted ? 0 : AUDIO_SCALE, actx.currentTime, 0.025);
+  renderBgmBtn();
+}
 $('bgmBtn').addEventListener('click', e => { toggleBgm(); e.currentTarget.blur(); });
 addEventListener('keydown', e => { if (e.code === 'KeyM' && !e.repeat) toggleBgm(); });
-for (const ev of ['pointerdown', 'keydown', 'touchstart']) addEventListener(ev, () => { bgmUnlocked = true; }, { capture: true });
+for (const ev of ['pointerdown', 'keydown', 'touchstart']) addEventListener(ev, () => { if (state.started) unlockAudio(); }, { capture: true });
 bgm.loop = true;
-bgm.volume = 0; renderBgmBtn();
+renderBgmBtn();
 let streetBus = null, streetNextBeat = 0, streetBeat = 0, streetTarget = -1;
 const STREET_BEAT = 60 / 76;
 const STREET_CHORDS = [
@@ -4182,7 +4222,7 @@ function updateStreetMusic(want) {
   if (!actx || actx.state !== 'running') return;
   if (!streetBus || streetBus.context !== actx) {
     streetBus = actx.createGain(); streetBus.gain.value = 0;
-    streetBus.connect(actx.destination);
+    streetBus.connect(audioOutput());
     streetNextBeat = 0; streetBeat = 0; streetTarget = -1;
   }
   if (want !== streetTarget) {
@@ -4207,15 +4247,17 @@ function updateBgm(dt) {
   const enabled = bgmUnlocked && !bgmMuted && state.started && !document.hidden;
   const want = enabled && state.inside ? BGM_VOL * duck : 0;
   updateStreetMusic(enabled && !state.inside ? duck : 0);
-  if (want > 0 && bgm.paused) bgm.play().catch(() => {});
-  bgm.volume = clamp(bgm.volume + clamp(want - bgm.volume, -dt * 0.6, dt * 0.6), 0, 1);
-  if (want === 0 && bgm.volume < 0.01 && !bgm.paused) bgm.pause();
+  if (bgmBus) {
+    bgmLevel = clamp(bgmLevel + clamp(want - bgmLevel, -dt * 0.6, dt * 0.6), 0, 1);
+    bgmBus.gain.value = bgmLevel;
+  }
 }
 setInterval(() => updateBgm(0.1), 100); // independent of rAF so fades keep going
 /* ================= multiplayer: public Dotonbori street + invite-link duels (Cloudflare Worker / Durable Object) ================= */
 const MP_PUBLIC = 'https://donki-teolgi.songsari722.workers.dev';
 const mpQS = new URLSearchParams(location.search);
 const mpLocal = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname) || location.protocol === 'file:';
+function gameShareURL() { return mpLocal ? MP_PUBLIC + '/' : location.origin + location.pathname; }
 const MP_WS = (mpQS.get('server') || MP_PUBLIC).replace(/^http/, 'ws').replace(/\/$/, '') + '/ws';
 const MP_SPAWN = { x: 6.5, z: 33.2 };
 const mp = { entered: false, startWaiting: false, startOpening: false, startReadyFrames: 0, ws: null, id: null, status: 'connecting', colorReady: false, remotes: new Map(), match: null, creating: false, invite: null, rematchPending: false, pendingCode: (mpQS.get('match') || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 8), sendT: 0, idleT: 0, last: '', tries: 0, picking: new Set() };
@@ -4388,7 +4430,7 @@ function mpRecv(d) {
   }
 }
 /* ---- HUD: duel room card ---- */
-function mpInviteURL(code) { return (mpLocal ? MP_PUBLIC + '/' : location.origin + location.pathname) + '?match=' + code; }
+function mpInviteURL(code) { return gameShareURL() + '?match=' + code; }
 const mpCanShareInvite = () => isTouch && typeof navigator.share === 'function';
 function mpRenderHud() {
   $('inviteBtn').textContent = mpCanShareInvite() ? '초대 링크 공유' : '링크 복사';
@@ -4640,7 +4682,7 @@ function mpRenderScore(player) {
   $('scoreValue').textContent = `${items}개 구매`;
   $('scoreBest').textContent = '같은 개수면 먼저 계산한 사람이 이겨요.';
   $('shareScoreBtn').hidden = !player.done;
-  scoreShareText = `돈키호테 대결 결과\n🛍️ ${items}개 구매 · 같은 개수면 먼저 계산한 사람이 승리`;
+  scoreShareText = `돈키호테 대결 결과\n🛍️ ${items}개 구매 · 같은 개수면 먼저 계산한 사람이 승리\n\n🎮 나도 해보기: ${gameShareURL()}`;
 }
 function mpRankFor(list, player) {
   if (!player?.done || player.items <= 0) return null;
