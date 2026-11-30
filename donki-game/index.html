@@ -2192,6 +2192,10 @@ function loadScoreBest() {
 }
 let scoreShareText = '';
 function renderScore(found, paid, underBudget, ranked = true) {
+  if (mpInRun()) {
+    mpRenderScore({ items: paid && ranked ? found : 0, done: paid && ranked, ms: Math.round((FLIGHT_TIME - state.t) * 1000) });
+    return;
+  }
   const result = calculateScore(found, state.t, paid && ranked, underBudget);
   const previous = loadScoreBest();
   const record = ranked && result.total > 0 && (!previous || result.total > previous.total);
@@ -4427,11 +4431,25 @@ function mpShowRank() {
   $('mpRank').hidden = false;
   if (!mp.match.list) $('mpRank').innerHTML = '<h3>대결 순위</h3><p>다른 친구들 기다리는 중…</p>';
 }
+function mpScoreFor(player) {
+  const items = player?.done ? Math.max(0, player.items) : 0;
+  const remainingMs = items > 0 && Number.isFinite(player.ms) ? Math.max(0, FLIGHT_TIME * 1000 - player.ms) : 0;
+  const timePoints = remainingMs / 100; // 10 points per remaining second, preserving millisecond differences.
+  return { items, remainingMs, timePoints, total: items * 1000 + timePoints };
+}
+const mpFormatPoints = points => points.toLocaleString('ko-KR', { maximumFractionDigits: 2 });
+function mpRenderScore(player) {
+  const score = mpScoreFor(player);
+  $('scoreValue').textContent = `${mpFormatPoints(score.total)}점`;
+  $('scoreBest').textContent = `구매 ${mpFormatPoints(score.items * 1000)}점 + 시간 ${mpFormatPoints(score.timePoints)}점 · 같은 개수면 시간점수로 승부`;
+  $('shareScoreBtn').hidden = !player.done;
+  scoreShareText = `돈키호테 대결점수\n🛍️ ${mpFormatPoints(score.total)}점\n✔️ 구매 완료 ${score.items}개 · 시간점수 ${mpFormatPoints(score.timePoints)}점`;
+}
 function mpRankFor(list, player) {
   if (!player?.done || player.items <= 0) return null;
   return {
-    place: 1 + list.filter(r => r.done && (r.items > player.items || (r.items === player.items && (r.ms ?? Infinity) < (player.ms ?? Infinity)))).length,
-    tied: list.filter(r => r.done && r.items === player.items && r.ms === player.ms).length > 1,
+    place: 1 + list.filter(r => r.done && (r.items > player.items || (r.items === player.items && mpScoreFor(r).timePoints > mpScoreFor(player).timePoints))).length,
+    tied: list.filter(r => r.done && r.items === player.items && mpScoreFor(r).timePoints === mpScoreFor(player).timePoints).length > 1,
   };
 }
 function mpResults(d) {
@@ -4446,12 +4464,13 @@ function mpResults(d) {
     const li = document.createElement('li'); if (r.id === mp.id) li.className = 'me';
     const rank = mpRankFor(d.list, r);
     const name = document.createElement('span'); name.textContent = `${rank ? `${rank.tied ? '공동 ' : ''}${rank.place}위` : '-'} ${mpCleanName(r.name)}${r.id === mp.id ? ' (나)' : ''}`;
-    const stat = document.createElement('span'); stat.textContent = r.done ? `${r.items}개 · ${fmtTime(Math.floor((r.ms || 0) / 1000))}` : (done ? '계산 못 함' : `${r.picked}개 담는 중`);
+    const stat = document.createElement('span'); stat.textContent = r.done ? `${r.items}개 · 시간 ${mpFormatPoints(mpScoreFor(r).timePoints)}점` : (done ? '계산 못 함' : `${r.picked}개 담는 중`);
     li.append(name, stat); ol.append(li);
   });
   box.append(ol);
   const me = d.list.find(r => r.id === mp.id);
   const myRank = mpRankFor(d.list, me);
+  if (me && !$('resultScreen').hidden) mpRenderScore(me);
   if (done && myRank?.place === 1 && d.list.length > 1) toast(myRank.tied ? '대결 공동 1등!' : '대결 1등! 돈키털기 왕', 3, 'trophy');
   if (done && me && d.list.length > 1 && !$('resultScreen').hidden) {
     $('resultMsg').textContent = !myRank
