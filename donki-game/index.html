@@ -229,11 +229,10 @@ body:has(#startScreen:not([hidden])) :is(.hud,#statFlight,#nightBtn,#bgmBtn,#joy
   #statFlight b{font-size:clamp(24px,8vw,30px)}
   #briefList li{font-size:15px}
   #cart{display:none}
-  #help{display:none}
   .panel h1{font-size:40px}
   #prompt{font-size:13px;bottom:calc(150px + env(safe-area-inset-bottom,0px))}
 }
-@media (max-width:640px),(pointer:coarse){#prompt kbd{display:none}}
+@media (max-width:640px),(pointer:coarse){#help,#prompt kbd{display:none}}
 @media (prefers-reduced-motion:reduce){#toast{transition:none}}
 body.exploring :is(#mission,#statFlight){display:none}
 #receiveMissionBtn{position:fixed;z-index:6;top:calc(12px + env(safe-area-inset-top,0px));left:max(12px,env(safe-area-inset-left,0px));padding:10px 22px;font-size:18px;white-space:nowrap}
