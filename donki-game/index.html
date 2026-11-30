@@ -4099,7 +4099,7 @@ setInterval(() => updateBgm(0.1), 100); // independent of rAF so fades keep goin
 const MP_PUBLIC = 'https://donki-teolgi.songsari722.workers.dev';
 const mpQS = new URLSearchParams(location.search);
 const mpLocal = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname) || location.protocol === 'file:';
-const MP_WS = (mpQS.get('server') || (mpLocal ? MP_PUBLIC : location.origin)).replace(/^http/, 'ws').replace(/\/$/, '') + '/ws';
+const MP_WS = (mpQS.get('server') || MP_PUBLIC).replace(/^http/, 'ws').replace(/\/$/, '') + '/ws';
 const MP_SPAWN = { x: 6.5, z: 33.2 };
 const mp = { entered: false, startWaiting: false, startOpening: false, startReadyFrames: 0, ws: null, id: null, status: 'connecting', colorReady: false, remotes: new Map(), match: null, creating: false, pendingCode: (mpQS.get('match') || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 8), sendT: 0, idleT: 0, last: '', tries: 0, picking: new Set() };
 let mpName = ''; try { mpName = localStorage.getItem('donki-name') || ''; } catch (e) {}
