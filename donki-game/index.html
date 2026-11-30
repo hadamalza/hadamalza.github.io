@@ -40,7 +40,7 @@ html,body{height:100%;margin:0;overflow:hidden;background:var(--ink);color:var(-
 @keyframes flash{0%{box-shadow:0 0 0 0 rgba(255,213,31,.9)}100%{box-shadow:0 0 0 14px rgba(255,213,31,0)}}
 #nextStep{margin-top:8px;padding-top:7px;border-top:1px solid rgba(255,255,255,.15);font-weight:900;font-size:14px;color:var(--pop-yellow)}
 #nextStep.go{color:#fff;background:var(--pop-red);border-radius:6px;padding:6px 8px;border-top:0;animation:blink 1s steps(2) infinite}
-.mobile-action{position:fixed;z-index:6;width:64px;height:64px;border:0;border-radius:50%;font:16px var(--f-display);color:var(--paper);background:var(--ink);box-shadow:0 4px 0 #000;touch-action:manipulation}
+.mobile-action{position:fixed;z-index:6;width:64px;height:64px;border:0;border-radius:50%;font:16px var(--f-display);color:var(--paper);background:var(--ink);box-shadow:0 4px 0 #000;touch-action:none}
 #jumpBtn{right:calc(18px + env(safe-area-inset-right,0px));bottom:calc(146px + env(safe-area-inset-bottom,0px))}
 .mobile-action:active{transform:translateY(2px)}
 .mobile-action:disabled{opacity:.45}
@@ -164,7 +164,6 @@ body:has(#startScreen:not([hidden])) :is(.hud,#statFlight,#nightBtn,#bgmBtn,#joy
 .receipt{font-family:"Noto Sans KR",ui-monospace,monospace;text-align:left;font-size:13px;border-top:2px dashed #bbb;border-bottom:2px dashed #bbb;padding:10px 0;margin:10px 0;max-height:34vh;overflow:auto}
 .receipt .row{display:flex;justify-content:space-between;gap:10px;font-variant-numeric:tabular-nums}
 .receipt .row.total{font-weight:900;font-size:16px;margin-top:6px}
-.receipt .row.disc{color:var(--ok)}
 .receipt .row .m{color:var(--pop-red);font-weight:700}
 .receipt .row.checklist{align-items:center;padding:2px 0}
 .receipt .row.checklist .item-label{display:inline-flex;align-items:center;gap:8px}
@@ -187,6 +186,7 @@ body:has(#startScreen:not([hidden])) :is(.hud,#statFlight,#nightBtn,#bgmBtn,#joy
 #resultMsg{margin-bottom:0}
 #resultScreen .btnrow{flex-wrap:nowrap;gap:6px;margin-top:24px}
 #resultScreen .btnrow .btn{flex:1;min-width:0;white-space:nowrap;font-size:clamp(11px,3.3vw,15px);padding:10px 5px}
+#resultScreen .btn:disabled{opacity:.6;cursor:wait}
 #resultScreen .btnrow #shareScoreBtn{flex:0 0 46px;display:grid;place-items:center;padding:10px}
 #shareScoreBtn .icon{width:22px;height:22px;stroke-width:2.2}
 #shareLayer{z-index:30;touch-action:auto}
@@ -255,6 +255,14 @@ body.exploring :is(#mission,#statFlight){display:none}
 #matchPanel ul{list-style:none;margin:0 0 8px;padding:0;display:grid;gap:3px}
 #matchPanel li{display:flex;align-items:center;gap:7px;font-weight:700}
 #matchPanel li::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--c)}
+#recentPlayers{border-top:1px solid rgba(255,255,255,.18);margin-top:10px;padding-top:9px}
+#recentPlayers strong{display:block;margin-bottom:6px;color:var(--pop-yellow);font-size:12px}
+#matchPanel #recentPlayersList{margin:0;gap:4px;max-height:140px;overflow-y:auto}
+#recentPlayersList li{min-height:32px}
+#recentPlayersList .recent-name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#recentPlayersList button{width:32px;height:32px;border:1px solid rgba(255,255,255,.5);border-radius:50%;background:var(--pop-red);color:#fff;font:700 24px/1 var(--f-body);cursor:pointer}
+#recentPlayersList button:disabled{opacity:.4;cursor:not-allowed}
+#recentPlayersList button:focus-visible{outline:3px solid var(--pop-yellow);outline-offset:2px}
 #matchPanel .btnrow{display:flex;flex-wrap:wrap;justify-content:flex-start;gap:6px;border-top:1px solid rgba(255,255,255,.18);margin-top:12px;padding-top:12px}
 #matchPanel .btn{padding:7px 12px;font-size:14px}
 #matchPanel p{margin:8px 0 0;font-size:12px;opacity:.8}
@@ -281,6 +289,12 @@ body.lobby #receiveMissionBtn{display:none}
 #joinCodeForm{margin:0;text-align:left}
 #joinCodeDialog{box-sizing:border-box;width:min(420px,calc(100% - 32px));margin:auto;border:0;max-height:calc(100dvh - 40px);overflow:auto;padding:48px 26px 24px}
 #joinCodeDialog::backdrop{background:rgba(18,19,34,.6)}
+#matchInviteDialog{box-sizing:border-box;width:min(380px,calc(100% - 32px));margin:auto;border:0;max-height:calc(100dvh - 40px);overflow:auto;padding:28px 24px}
+#matchInviteDialog::backdrop{background:rgba(18,19,34,.6)}
+#matchInviteDialog h2{margin:0 0 10px;font:400 25px/1.3 var(--f-display)}
+#matchInviteDialog p{margin:0 0 20px;font-size:14px;line-height:1.5}
+#matchInviteDialog .btnrow{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#matchInviteDialog .btn{padding:10px 6px;font-size:17px}
 #joinCodeDialog h2{margin:0 0 24px;font:400 clamp(21px,5.7vw,26px)/1.4 var(--f-display);text-wrap:balance}
 #joinCodeDialog .btn:disabled{opacity:.45;cursor:not-allowed}
 .join-code-row{display:flex;gap:8px}
@@ -376,7 +390,7 @@ document.getElementById('loadingRetry').addEventListener('click', () => location
 <div id="statFlight"><span>남은 쇼핑시간</span><b id="timer">4:00</b><div id="clockBar"><div id="clockFill"></div></div></div>
 <div class="hud" id="prompt" hidden></div>
 <div class="hud" id="toast"></div>
-<div id="mpHud"><button class="btn" id="shopBtn" type="button" aria-haspopup="dialog" aria-controls="storeChoice">쇼핑하기</button><div class="hud card" id="matchLoading" hidden role="status" aria-label="대결 방 연결 중"><span class="match-spinner" aria-hidden="true"></span></div><div class="hud card" id="matchPanel" hidden><h3><span class="match-title">대결 방 (<span id="matchCount">1/5</span>)</span><span class="match-code"><b id="matchCode"></b><button id="copyMatchCode" type="button" aria-label="입장 코드 복사" title="입장 코드 복사"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-copy"></use></svg></button></span></h3><ul id="matchMembers"></ul><div class="btnrow"><button class="btn" id="inviteBtn" type="button">링크 복사</button><button class="btn" id="matchStart" type="button">시작!</button><button class="btn ghost" id="matchLeave" type="button">나가기</button></div><p id="matchTip"></p></div></div>
+<div id="mpHud"><button class="btn" id="shopBtn" type="button" aria-haspopup="dialog" aria-controls="storeChoice">쇼핑하기</button><div class="hud card" id="matchLoading" hidden role="status" aria-label="대결 방 연결 중"><span class="match-spinner" aria-hidden="true"></span></div><div class="hud card" id="matchPanel" hidden><h3><span class="match-title">대결 방 (<span id="matchCount">1/5</span>)</span><span class="match-code"><b id="matchCode"></b><button id="copyMatchCode" type="button" aria-label="입장 코드 복사" title="입장 코드 복사"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-copy"></use></svg></button></span></h3><ul id="matchMembers"></ul><div id="recentPlayers" hidden><strong>최근 같이 한 사람</strong><ul id="recentPlayersList"></ul></div><div class="btnrow"><button class="btn" id="inviteBtn" type="button">링크 복사</button><button class="btn" id="matchStart" type="button">시작!</button><button class="btn ghost" id="matchLeave" type="button">나가기</button></div><p id="matchTip"></p></div></div>
 <div class="hud card" id="help"><kbd>W A S D</kbd> 이동 · <kbd>Shift</kbd> 달리기 · <kbd>방향키 / 드래그</kbd> 시점 · <kbd>휠 / 핀치</kbd> 줌<br><kbd>E</kbd> 친구 밀치기 / 담기 / 계산 · <kbd>R</kbd> 가방 던지기 · <kbd>Space</kbd> 점프 · 물에서는 수영</div>
 <div id="worldControls">
 <button id="bgmBtn" type="button" aria-pressed="true" aria-label="배경음악 끄기" title="배경음악 끄기"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-volume-2"></use></svg></button>
@@ -422,6 +436,11 @@ document.getElementById('loadingRetry').addEventListener('click', () => location
       <p id="joinCodeStatus" role="status" aria-live="polite"></p>
     </form>
 </dialog>
+<dialog class="panel" id="matchInviteDialog" aria-labelledby="matchInviteTitle" aria-describedby="matchInviteText">
+  <h2 id="matchInviteTitle">대결 초대가 왔어요!</h2>
+  <p id="matchInviteText"></p>
+  <div class="btnrow"><button class="btn" id="acceptMatchInvite" type="button">참가하기</button><button class="btn ghost" id="declineMatchInvite" type="button">나중에</button></div>
+</dialog>
 <dialog class="panel" id="quitShoppingDialog" aria-labelledby="quitShoppingTitle" aria-describedby="quitShoppingDescription">
   <h2 id="quitShoppingTitle">미션을 포기할까요?</h2>
   <p id="quitShoppingDescription">이번 쇼핑은 저장되지 않고 거리로 돌아가요.</p>
@@ -431,14 +450,14 @@ document.getElementById('loadingRetry').addEventListener('click', () => location
   <div class="receipt-frame"><div class="panel">
     <div class="sub" style="margin-top:0">お会計 · 영수증</div>
     <div class="stars" id="stars"></div>
-    <div class="score-value" id="scoreValue">0점</div>
+    <div class="score-value" id="scoreValue">0개 구매</div>
     <p id="scoreBest"></p>
     <div class="receipt" id="receipt"></div>
     <div id="mpRank" hidden></div>
     <p id="resultMsg"></p>
     <div class="btnrow">
-      <button class="btn" id="againBtn" type="button">도톤보리로 돌아가기</button>
-      <button class="btn ghost" id="exploreBtn" type="button">구경하기</button>
+      <button class="btn" id="againBtn" type="button">다시하기</button>
+      <button class="btn ghost" id="confirmResultBtn" type="button">확인</button>
       <button class="btn ghost" id="shareScoreBtn" type="button" aria-label="공유하기" title="공유하기"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-share-2"></use></svg></button>
     </div>
   </div></div>
@@ -446,10 +465,10 @@ document.getElementById('loadingRetry').addEventListener('click', () => location
 
 <div class="overlay" id="shareLayer" hidden role="dialog" aria-modal="true" aria-labelledby="shareLayerTitle">
   <div class="panel">
-    <h2 id="shareLayerTitle">점수 공유하기</h2>
+    <h2 id="shareLayerTitle">결과 공유하기</h2>
     <p>아래 내용을 복사해 카카오톡 등에 보내세요.</p>
-    <textarea id="sharePreview" readonly aria-label="공유할 점수"></textarea>
-    <div class="btnrow"><button class="btn" id="copyShareBtn" type="button">점수 복사</button><button class="btn ghost" id="closeShareBtn" type="button">닫기</button></div>
+    <textarea id="sharePreview" readonly aria-label="공유할 결과"></textarea>
+    <div class="btnrow"><button class="btn" id="copyShareBtn" type="button">결과 복사</button><button class="btn ghost" id="closeShareBtn" type="button">닫기</button></div>
     <p id="shareLayerStatus" role="status"></p>
   </div>
 </div>
@@ -511,7 +530,7 @@ function mat(color, extra) {
   return matCache.get(key);
 }
 const colliders = [];   // {x0,x1,z0,z1}
-const blockers = [];    // meshes the camera can't pass through
+const blockers = [];    // scenery volumes used by the view and visibility checks
 const staticBatchCandidates = [];
 function addCollider(x0, x1, z0, z1, minY=-Infinity, maxY=Infinity) { colliders.push({ x0, x1, z0, z1, minY, maxY }); }
 // box by min/max
@@ -522,6 +541,7 @@ function block(x0, x1, y0, y1, z0, z1, color, o = {}) {
   (o.parent || scene).add(m);
   if (o.collide) addCollider(x0, x1, z0, z1);
   if (o.blocker) blockers.push(m);
+  if (o.cameraSolid) m.userData.cameraSolid = true;
   // Only scenery boxes: fixtures, characters and camera blockers retain their meshes.
   if (m.parent === scene && !o.blocker && x1 > x0 && y1 > y0 && z1 > z0) staticBatchCandidates.push({ mesh: m, kind: 'box' });
   return m;
@@ -757,7 +777,7 @@ shopNames.forEach((n, i) => {
 const winDark = [], winLit = [];
 const lanternSpots = [];
 function building(xa, xb, za, zb, h, color, fronts, label = '') {
-  block(xa, xb, 0, h, za, zb, color, { collide: true, blocker: true });
+  block(xa, xb, 0, h, za, zb, color, { collide: true, blocker: true, cameraSolid: true });
   // roof parapet
   block(xa, xb, h, h + 0.5, za, zb, '#7d7a76');
   for (const f of fronts) {
@@ -845,21 +865,73 @@ facadeSign('天然とんこつラーメン',-40,8.8,28.36,12,1.3,'#172d24','#f6e
 facadeSign('道頓堀',51,17,28.2,8,3,'#272c31','#e9d7ac');
 
 facadeSign('戎橋',-87,1,35.35,4,0.65,'#66675d','#f5ecd9',-1);
-// A simplified, hand-drawn Glico running-man billboard near Ebisu-bashi.
+// Hand-drawn running-man sign, with the dark masthead and track from the street reference.
 const runnerTex = canvasTex(512,768,(g,w,h)=>{
-  g.fillStyle='#15348a';g.fillRect(0,0,w,h);
-  g.fillStyle='#fff';g.fillRect(22,20,w-44,h-40);
-  g.fillStyle='#204598';g.fillRect(38,38,w-76,540);
-  g.strokeStyle='#75b4e3';g.lineWidth=7;
-  for(let i=0;i<10;i++){g.beginPath();g.ellipse(256,450,70+i*25,140+i*17,0,0,Math.PI*2);g.stroke();}
-  g.fillStyle='#df2d37';g.beginPath();g.arc(256,240,139,0,Math.PI*2);g.fill();
-  g.lineCap='round';g.lineJoin='round';g.strokeStyle='#fff';g.lineWidth=30;
-  for(const pts of [[[256,205],[220,270],[139,164],[120,104]],[[256,205],[290,265],[362,171],[390,100]],[[249,319],[216,411],[276,486]],[[265,319],[302,394],[366,349]]]){g.beginPath();pts.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.stroke();}
-  g.fillStyle='#fff';g.beginPath();g.arc(256,172,28,0,Math.PI*2);g.fill();g.fillRect(229,212,55,117);
-  g.fillStyle='#d62731';g.font=`28px ${JP}`;g.textAlign='center';g.fillText('グリコ',256,272);
-  g.font=`84px ${JP}`;g.fillText('グリコ',256,677);
+  const shape=(pts,fill,stroke='#182645',width=5)=>{
+    g.beginPath();pts.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.closePath();
+    g.fillStyle=fill;g.fill();if(stroke){g.strokeStyle=stroke;g.lineWidth=width;g.stroke();}
+  };
+  const limb=(pts,width)=>{
+    g.beginPath();pts.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));
+    g.lineCap='round';g.lineJoin='round';g.strokeStyle='#14233e';g.lineWidth=width+8;g.stroke();
+    g.strokeStyle='#f4f2eb';g.lineWidth=width;g.stroke();
+  };
+  g.fillStyle='#111a36';g.fillRect(0,0,w,h);
+  g.strokeStyle='#dcecff';g.lineWidth=5;g.strokeRect(17,16,478,736);
+  g.strokeStyle='#6bb7fa';g.lineWidth=2;g.strokeRect(26,25,460,718);
+  // A black header keeps the red lettering distinct from the sky.
+  g.fillStyle='#070a1a';g.fillRect(31,30,450,130);
+  g.textAlign='center';g.fillStyle='#f8f8f0';g.font=`bold 16px ${JP}`;g.fillText('おいしさと健康',256,66);
+  g.fillStyle='#e92a36';g.font='italic bold 69px cursive';g.fillText('Glico',256,130);
+  const sky=g.createLinearGradient(0,160,0,657);
+  sky.addColorStop(0,'#164d9e');sky.addColorStop(.53,'#2d86c9');sky.addColorStop(1,'#6ac3e7');
+  g.fillStyle=sky;g.fillRect(31,160,450,497);
+  // Red disc and radiating blue lanes lead the eye to the runner.
+  g.fillStyle='#e83145';g.beginPath();g.arc(256,336,113,0,Math.PI*2);g.fill();
+  g.strokeStyle='rgba(198,238,255,.82)';g.lineWidth=3;
+  for(const x of [45,110,175,335,401,467]){
+    g.beginPath();g.moveTo(256+(x-256)*.15,443);g.lineTo(x,657);g.stroke();
+  }
+  for(const y of [480,522,570,625]){g.beginPath();g.moveTo(31,y);g.lineTo(481,y);g.stroke();}
+  // Small starbursts echo the illuminated billboard without animation.
+  for(const [x,y,r] of [[359,254,13],[142,367,7],[418,440,6]]){
+    g.strokeStyle='rgba(255,255,255,.9)';g.lineWidth=2;
+    g.beginPath();g.moveTo(x-r,y);g.lineTo(x+r,y);g.moveTo(x,y-r);g.lineTo(x,y+r);g.stroke();
+    g.fillStyle='#fff';g.beginPath();g.arc(x,y,2.5,0,Math.PI*2);g.fill();
+  }
+  // Raised arms, running legs and a white singlet with dark contour.
+  limb([[221,350],[187,322],[142,269],[113,230]],19);
+  limb([[288,347],[327,313],[372,267],[400,228]],19);
+  limb([[242,446],[232,506],[216,576],[219,615]],24);
+  limb([[273,443],[299,488],[329,506],[340,470]],25);
+  shape([[229,345],[251,332],[284,345],[298,398],[281,452],[241,457],[211,405]],'#f6f4ed');
+  shape([[240,446],[281,445],[293,473],[260,490],[227,472]],'#f1f0e9');
+  // Red shoulder bands and the vertical name on the singlet.
+  g.strokeStyle='#d72c3c';g.lineWidth=7;g.beginPath();g.moveTo(219,350);g.lineTo(208,379);g.moveTo(287,347);g.lineTo(299,376);g.stroke();
+  g.fillStyle='#d82b3c';g.font=`bold 27px ${JP}`;g.textAlign='center';
+  for(const [c,y] of [['グ',381],['リ',410],['コ',439]])g.fillText(c,255,y);
+  // Neck, hair and face are kept readable when the sign is seen across the river.
+  shape([[244,337],[266,337],[270,355],[239,355]],'#ead9c8');
+  shape([[225,277],[238,260],[265,257],[283,275],[281,316],[264,339],[242,337],[226,313]],'#f4e6d5');
+  shape([[225,279],[233,260],[252,250],[271,255],[284,273],[277,287],[266,277],[242,283]],'#152239');
+  g.strokeStyle='#18223a';g.lineWidth=3;g.lineCap='round';
+  for(const [x,y] of [[239,296],[267,296]]){g.beginPath();g.moveTo(x-5,y);g.lineTo(x+4,y);g.stroke();}
+  g.beginPath();g.moveTo(253,299);g.lineTo(250,315);g.lineTo(256,316);g.moveTo(241,323);g.quadraticCurveTo(254,330,268,321);g.stroke();
+  // Fingers and shoes finish the silhouette.
+  for(const [x,y,s] of [[113,230,-1],[400,228,1]]){
+    g.strokeStyle='#16243d';g.lineWidth=4;
+    for(let i=0;i<3;i++){g.beginPath();g.moveTo(x+i*s*3,y+2);g.lineTo(x+i*s*4-5*s,y-16-i*3);g.stroke();}
+  }
+  shape([[206,609],[223,607],[228,627],[221,646],[210,642]],'#172541');
+  shape([[327,471],[345,462],[352,479],[346,492],[330,490]],'#172541');
+  // The lower white nameplate recalls the older vertical-sign treatment.
+  g.fillStyle='#f5f8fa';g.fillRect(31,657,450,82);
+  g.strokeStyle='#7ebde6';g.lineWidth=3;
+  for(let i=0;i<4;i++){g.beginPath();g.ellipse(256,686,70+i*32,13+i*8,0,0,Math.PI);g.stroke();}
+  g.fillStyle='#dd293b';g.font=`bold 45px ${JP}`;g.fillText('グリコ',256,715);
 });
-const runner = new THREE.Mesh(new THREE.PlaneGeometry(9,16),signMat(runnerTex));runner.position.set(-99,23,76.85);runner.rotation.y=Math.PI;scene.add(runner);
+// Two storefront bays nearer to Donki, on the facade just east of Ebisu-bashi.
+const runner = new THREE.Mesh(new THREE.PlaneGeometry(9,16),signMat(runnerTex));runner.position.set(-73.5,16.5,76.85);runner.rotation.y=Math.PI;scene.add(runner);
 function drawLED() {} // retained animation hook; no fictitious scrolling billboard
 
 /* ---- giant crab & octopus street decorations ---- */
@@ -893,6 +965,10 @@ const bigCrab = crab(-69, 6.2, 91.4, 0);
 const bigOcto = octopus(48, 5.2, 91.4, 0); bigOcto.visible = false; // unverified landmark omitted from the visible scene
 
 /* ================= DONKI building ================= */
+// Keep the store's scenery together so the outdoor camera can clear it when its
+// follow position falls back inside the building. Collision volumes stay active.
+const beforeStoreScenery = new Set(scene.children);
+const storeScenery = new THREE.Group();
 const DK = { x0: -18.5, x1: 18.5, z0: -8, z1: 28, ceil: 5.6, top: 37, door: 3, riverDoor: 7.5 };
 const F2 = DK.ceil + 0.4; // second-floor walking surface (top of the 1F ceiling slab)
 const ST = { x0: 11.4, x1: 13.6, z0: 2.5, z1: 14 }; // staircase in the right-hand shelf row, rising toward the back (-z)
@@ -1448,7 +1524,7 @@ for (let i = 0; i < 64; i++) {
   do m.position.set(rand(-16, 16), rand(4.15, 4.65), rand(DK.z0+2, 26.5)); while (m.position.x > ST.x0 - 1.5 && m.position.x < ST.x1 + 1.5 && m.position.z > ST.z0 - 1.2 && m.position.z < ST.z1 + 1.2); m.rotation.y = rand(0, Math.PI); m.userData.ph = rand(0, 6); scene.add(m); hangers.push(m);
 }
 // Oversized category banners and seasonal garlands above the busy aisles.
-for(const [x,z,label,bg] of [[-9,8,'お菓子・食品','#d72725'],[-1,8,'カップ麺','#22764b'],[7,8,'コスメ','#d13672'],[-9,20,'大阪みやげ','#e6bb25'],[-1,20,'免税 TAX FREE','#202c40'],[7,20,'驚安 !!','#d72725']]) {
+for(const [x,z,label,bg] of [[-9,8,'お菓子・食品','#d72725'],[-1,8,'カップ麺','#22764b'],[7,8,'コスメ','#d13672'],[-9,20,'大阪みやげ','#e6bb25'],[-1,20,'人気商品','#202c40'],[7,20,'驚安 !!','#d72725']]) {
   const m=new THREE.Mesh(new THREE.PlaneGeometry(2.5,1.1),signMat(signTex(label,{w:512,h:224,bg,fg:'#fff4ba',border:'#f6d229'})));
   m.position.set(x,4.25,z);scene.add(m);
   for(const dx of [-1,1])block(x+dx-.012,x+dx+.012,4.8,5.5,z,z+.025,'#747064',{cast:false});
@@ -1469,8 +1545,6 @@ for (const rz of [21.8, 24.2]) { block(12.0, 12.4, 1.15, 1.5, rz - 0.25, rz + 0.
 const regSign = new THREE.Mesh(new THREE.PlaneGeometry(4, 0.9), signMat(signTex('レジ · 계산대', { w: 512, h: 112, bg: '#1f3c88', fg: '#fff', font: KR })));
 regSign.position.set(11.5, 3.7, 22.9); regSign.rotation.y = -Math.PI / 2; scene.add(regSign);
 block(11.55, 11.65, 4.15, DK.ceil, 22.85, 22.95, '#999', { cast: false });
-const taxSign = new THREE.Mesh(new THREE.PlaneGeometry(2.4, 0.7), signMat(signTex('TAX FREE 면세', { w: 400, h: 110, bg: '#2a8c5a', fg: '#fff', font: KR })));
-taxSign.position.set(REG.x0 - 0.02, 0.6, 22.9); taxSign.rotation.y = -Math.PI / 2; scene.add(taxSign);
 for (const z of [21.4, 22.9, 24.4]) block(10.1, 11, 0.045, 0.06, z - 0.35, z + 0.35, '#ffd51f', { cast: false }); // queue marks
 // promo endcaps near the entrance (decor)
 wagon(-6, 11.5); wagon(-10.5, 11.5); wagon(-3, 13); wagon(16.3, 10.5, Math.PI / 2);
@@ -1747,6 +1821,8 @@ function pengStatue(x, z, fy, rotY, scale, plinth = true) {
 }
 // 1F-only fixtures (counter, wagons...) were added without a height range: keep them off the 2F.
 for (const c of colliders) if (c.maxY === Infinity && c.x0 >= DK.x0 + 0.5 - 1e-6 && c.x1 <= DK.x1 - 0.5 + 1e-6 && c.z0 >= DK.z0 + 0.5 - 1e-6 && c.z1 <= DK.z1 - 0.5 + 1e-6) c.maxY = 4;
+for (const root of [...scene.children]) if (!beforeStoreScenery.has(root)) storeScenery.add(root);
+scene.add(storeScenery);
 
 /* ================= characters ================= */
 const capsule = (r, len, color) => { const m = new THREE.Mesh(new THREE.CapsuleGeometry(r, len, 3, 8), mat(color)); m.castShadow = true; return m; };
@@ -2003,7 +2079,8 @@ addEventListener('keydown', e => {
 addEventListener('blur', () => { for (const key in keys) keys[key] = false; });
 addEventListener('keyup', e => { keys[e.code] = false; });
 let yaw = 0, pitch = 0.34, dist = 8;
-const CAMERA_DISTANCE = { min: 1.5, outdoorMax: 120, indoorMax: 8, entry: 4.9 };
+const CAMERA_DISTANCE = { min: 1.5, outdoorMax: 120, indoorMax: 8, entry: 5.7 };
+const INDOOR_DEFAULT_PITCH = 0.44;
 let outdoorDistance = dist;
 let lastManualCam = -1e9; // ms; auto-follow pauses after drag or arrow-key camera input
 function updateKeyboardCamera(dt) {
@@ -2012,7 +2089,7 @@ function updateKeyboardCamera(dt) {
   if (!horizontal && !vertical) return;
   lastManualCam = performance.now();
   yaw += horizontal * 1.6 * dt;
-  pitch = clamp(pitch + vertical * 0.85 * dt, state.inside ? 0.08 : -0.65, state.inside ? 0.42 : 1.2);
+  pitch = clamp(pitch + vertical * 0.85 * dt, state.inside ? 0.08 : -0.65, state.inside ? 0.5 : 1.2);
 }
 const cvs = renderer.domElement;
 let drag = null; const joy = { id: null, x: 0, y: 0, cx: 0, cy: 0 };
@@ -2020,27 +2097,30 @@ const isTouch = matchMedia('(pointer:coarse)').matches;
 if (isTouch) { document.getElementById('joy').hidden = false; }
 const touchPoints = new Map();
 let pinchDistance = 0, pinching = false;
-const touchSpan = () => { const [a, b] = [...touchPoints.values()]; return Math.hypot(a.x - b.x, a.y - b.y); };
+const cameraTouches = () => [...touchPoints].filter(([id]) => id !== joy.id);
+const touchSpan = () => { const [[, a], [, b]] = cameraTouches(); return Math.hypot(a.x - b.x, a.y - b.y); };
 function stopJoy() { joy.id = null; joy.x = joy.y = 0; document.getElementById('joyKnob').style.transform = ''; }
 cvs.addEventListener('pointerdown', e => {
   if (e.pointerType === 'touch') {
     touchPoints.set(e.pointerId, { x: e.clientX, y: e.clientY });
     cvs.setPointerCapture(e.pointerId);
-    if (touchPoints.size >= 2) {
-      pinchDistance = touchSpan(); pinching = true; drag = null; stopJoy(); return;
+    if (e.clientX < innerWidth * 0.45 && joy.id === null) {
+      const r = document.getElementById('joy').getBoundingClientRect(); joy.id = e.pointerId; joy.cx = r.left + r.width / 2; joy.cy = r.top + r.height / 2; updJoy(e);
+    }
+    if (cameraTouches().length >= 2) {
+      pinchDistance = touchSpan(); pinching = true; drag = null; return;
     }
     if (pinching) return;
-  }
-  if (e.pointerType === 'touch' && e.clientX < innerWidth * 0.45 && joy.id === null) {
-    const r = document.getElementById('joy').getBoundingClientRect(); joy.id = e.pointerId; joy.cx = r.left + r.width / 2; joy.cy = r.top + r.height / 2; updJoy(e); return;
+    if (e.pointerId === joy.id) return;
   }
   drag = { id: e.pointerId, x: e.clientX, y: e.clientY }; cvs.setPointerCapture(e.pointerId);
 });
 cvs.addEventListener('pointermove', e => {
   if (touchPoints.has(e.pointerId)) {
     touchPoints.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (e.pointerId === joy.id) { updJoy(e); return; }
     if (pinching) {
-      if (touchPoints.size >= 2) {
+      if (cameraTouches().length >= 2) {
         const span = touchSpan();
         if (pinchDistance > 0 && span > 0) setCameraDistance(dist * pinchDistance / span);
         pinchDistance = span;
@@ -2053,8 +2133,18 @@ cvs.addEventListener('pointermove', e => {
 });
 const endPtr = e => {
   touchPoints.delete(e.pointerId);
-  if (!touchPoints.size) { pinching = false; pinchDistance = 0; }
-  else if (touchPoints.size >= 2) pinchDistance = touchSpan(); if (e.pointerId === joy.id) { joy.id = null; joy.x = joy.y = 0; document.getElementById('joyKnob').style.transform = ''; } if (drag && drag.id === e.pointerId) drag = null; };
+  if (e.pointerId === joy.id) stopJoy();
+  if (drag && drag.id === e.pointerId) drag = null;
+  const remaining = cameraTouches();
+  if (remaining.length >= 2) pinchDistance = touchSpan();
+  else {
+    const wasPinching = pinching;
+    pinching = false; pinchDistance = 0;
+    if (wasPinching && remaining.length === 1) {
+      const [id, point] = remaining[0]; drag = { id, x: point.x, y: point.y };
+    }
+  }
+};
 cvs.addEventListener('pointerup', endPtr); cvs.addEventListener('pointercancel', endPtr); cvs.addEventListener('lostpointercapture', endPtr);
 function updJoy(e) { let dx = e.clientX - joy.cx, dy = e.clientY - joy.cy; const l = Math.hypot(dx, dy), m = 48; if (l > m) { dx *= m / l; dy *= m / l; } joy.x = dx / m; joy.y = dy / m; document.getElementById('joyKnob').style.transform = `translate(${dx}px,${dy}px)`; }
 function setCameraDistance(value) {
@@ -2065,6 +2155,7 @@ function updateCameraZone(inside) {
   if (inside) {
     outdoorDistance = dist;
     dist = CAMERA_DISTANCE.entry;
+    pitch = INDOOR_DEFAULT_PITCH;
   } else {
     dist = outdoorDistance;
   }
@@ -2081,13 +2172,26 @@ let gestureDistance = 0;
 cvs.addEventListener('gesturestart', e => { e.preventDefault(); gestureDistance = dist; }, { passive: false });
 cvs.addEventListener('gesturechange', e => {
   e.preventDefault();
-  if (!pinching && e.scale > 0) setCameraDistance(gestureDistance / e.scale);
+  if (!pinching && joy.id === null && e.scale > 0) setCameraDistance(gestureDistance / e.scale);
 }, { passive: false });
 cvs.addEventListener('gestureend', e => e.preventDefault(), { passive: false });
 addEventListener('blur', () => { touchPoints.clear(); pinching = false; pinchDistance = 0; drag = null; stopJoy(); });
 const actBtn = document.getElementById('actBtn');
-actBtn.addEventListener('click', usePrimaryAction);
-document.getElementById('jumpBtn').addEventListener('click', () => { if (mpCanAct()) jump(); });
+function bindMobileAction(button, action) {
+  let lastTouchPress = -Infinity;
+  button.addEventListener('pointerdown', e => {
+    if (e.pointerType !== 'touch') return;
+    e.preventDefault();
+    lastTouchPress = performance.now();
+    action();
+  });
+  button.addEventListener('click', e => {
+    if (e.detail > 0 && performance.now() - lastTouchPress < 700) return;
+    action();
+  });
+}
+bindMobileAction(actBtn, usePrimaryAction);
+bindMobileAction(document.getElementById('jumpBtn'), () => { if (mpCanAct()) jump(); });
 
 /* ================= audio ================= */
 let actx = null;
@@ -2176,36 +2280,36 @@ const sfx = {
 const BUDGET = 10000;
 const FLIGHT_TIME = 240; // seconds until boarding
 const aisleOf = id => (faces.find(f => f.prod === id) || {}).aisle || '';
-const SCORE_KEY = 'donki-score-v1';
-function calculateScore(found, remaining, paid, underBudget) {
+const SCORE_KEY = 'donki-score-v2';
+function calculateScore(found, remaining, paid) {
   const purchased = paid ? Math.max(0, Math.min(5, Math.floor(found))) : 0;
   const seconds = Math.max(0, Math.min(FLIGHT_TIME, Math.floor(remaining)));
-  const purchasePoints = purchased * 1000;
-  const timePoints = purchased === 5 && underBudget ? seconds * 10 : 0;
-  return { purchased, seconds, purchasePoints, timePoints, total: purchasePoints + timePoints };
+  return { purchased, seconds };
 }
 function loadScoreBest() {
   try {
     const best = JSON.parse(localStorage.getItem(SCORE_KEY));
-    return best && Number.isInteger(best.total) && best.total >= 0 && best.total <= 7400 ? best : null;
+    return best && Number.isInteger(best.purchased) && best.purchased >= 0 && best.purchased <= 5
+      && Number.isInteger(best.seconds) && best.seconds >= 0 && best.seconds <= FLIGHT_TIME ? best : null;
   } catch { return null; }
 }
 let scoreShareText = '';
-function renderScore(found, paid, underBudget, ranked = true) {
+function renderScore(found, paid, ranked = true) {
   if (mpInRun()) {
     mpRenderScore({ items: paid && ranked ? found : 0, done: paid && ranked, ms: Math.round((FLIGHT_TIME - state.t) * 1000) });
     return;
   }
-  const result = calculateScore(found, state.t, paid && ranked, underBudget);
+  const result = calculateScore(found, state.t, paid && ranked);
   const previous = loadScoreBest();
-  const record = ranked && result.total > 0 && (!previous || result.total > previous.total);
+  const record = ranked && result.purchased > 0 && (!previous || result.purchased > previous.purchased
+    || (result.purchased === previous.purchased && result.seconds > previous.seconds));
   let saved = true;
   if (record) { try { localStorage.setItem(SCORE_KEY, JSON.stringify(result)); } catch { saved = false; } }
-  $('scoreValue').textContent = `${result.total.toLocaleString('ko-KR')}점`;
+  $('scoreValue').textContent = `${result.purchased}개 구매`;
   const best = record ? result : previous;
-  $('scoreBest').innerHTML = `${record ? icon('trophy') + ' 새 최고 점수! · ' : ''}이 기기 최고 ${best ? best.total.toLocaleString('ko-KR') : '0'}점${record && !saved ? ' (저장 불가)' : ''}`;
+  $('scoreBest').innerHTML = `${record ? icon('trophy') + ' 새 최고 기록! · ' : ''}이 기기 최고 ${best ? best.purchased : 0}개${record && !saved ? ' (저장 불가)' : ''}`;
   $('shareScoreBtn').hidden = !ranked;
-  scoreShareText = `돈키호테 쇼핑점수\n🛍️ ${result.total.toLocaleString('ko-KR')}점\n✔️ 구매 완료 ${result.purchased}/5 · 남은 시간 ${fmtTime(result.seconds)}`;
+  scoreShareText = `돈키호테 쇼핑 결과\n🛍️ ${result.purchased}/5개 구매 · 남은 시간 ${fmtTime(result.seconds)}`;
 }
 const state = { exploring: false, started: false, mission: [], cart: [], t: 0, inside: false, paidOnce: false, timerOn: true, bagThrown: false, taken: [], lobby: false };
 const $ = id => document.getElementById(id);
@@ -2845,7 +2949,7 @@ function clearSlotFor(group) {
 }
 function clearHidden() {
   restoreSlots();
-  for (const h of hiddenItems) { scene.remove(h.group); disposeItemModel(h.group); }
+  for (const h of hiddenItems) { h.group.removeFromParent(); disposeItemModel(h.group); }
   hiddenItems.length = 0;
 }
 // One merged back-face shell per quest item; no full-screen outline pass.
@@ -2923,7 +3027,7 @@ function placeHidden() {
     const sg = new THREE.BufferGeometry(); sg.setAttribute('position', new THREE.BufferAttribute(new Float32Array(SPARK_N * 3), 3));
     const sparks = new THREE.Points(sg, new THREE.PointsMaterial({ map: sparkTex, size: 0.22, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending, sizeAttenuation: true }));
     sparks.frustumCulled = false; group.add(sparks);
-    scene.add(group);
+    storeScenery.add(group);
     if (!f.wagon || f.fixed) { group.updateMatrixWorld(true); sparks.visible = false; clearSlotFor(group); sparks.visible = true; }
     addQuestOutline(mesh);
     hiddenItems.push({ id, f, group, mesh, mats, sparks, pos: group.position, seed: Math.random() * 10, ...makeHint(f, ly) });
@@ -2974,7 +3078,7 @@ function renderNextStep() {
       if (!state.mission.includes(item.id)) continue;
       const floor = floors[item.f.fy ? 1 : 0];
       floor.total++;
-      if (state.cart.includes(item.id)) floor.found++;
+      if (state.cart.includes(item.id) || state.taken.includes(item.id)) floor.found++;
     }
     ns.textContent = floors.map((floor, i) => `${i + 1}층 ${floor.found}/${floor.total}`).join(' · ') + ' 찾음';
   }
@@ -2985,7 +3089,7 @@ function renderHUD() {
   $('quitShoppingBtn').hidden = state.exploring || !state.mission.length || !state.timerOn;
   document.body.classList.toggle("exploring", state.exploring);
   $('receiveMissionBtn').hidden = !state.exploring;
-  const foundN = state.mission.filter(i => state.cart.includes(i)).length;
+  const foundN = state.mission.filter(i => state.cart.includes(i) || state.taken.includes(i)).length;
   if (foundN > (state.lastFound ?? foundN)) { const m = $('mission'); m.classList.remove('flash'); void m.offsetWidth; m.classList.add('flash'); }
   state.lastFound = foundN;
   $('missionCount').textContent = `${foundN}/${state.mission.length}`;
@@ -3101,11 +3205,11 @@ let near = null; // {type:'face', f} | {type:'register'}
 function computeNear() {
   const p = player.g.position; near = null;
   if (state.exploring || !state.inside) return;
-  if (p.y < 2 && p.x > 9.2 && p.x < 11.7 && p.z > 20.3 && p.z < 25.4) { near = { type: 'register' }; return; }
+  if (p.y < 2 && p.x > 8.8 && p.x < 12.1 && p.z > 19.9 && p.z < 25.8) { near = { type: 'register' }; return; }
   for (const h of hiddenItems) {
     if (state.cart.includes(h.id) || state.taken.includes(h.id)) continue;
     const dx = (p.x - h.f.x) * h.f.s;
-    if (h.f.wagon ? Math.hypot(p.x - h.pos.x, p.z - h.pos.z) < 1.9 && Math.abs(p.y - h.f.fy) < 1.6 : dx > -0.05 && dx < 1.8 && Math.abs(p.z - h.pos.z) < 1.1 && Math.abs(p.y - (h.f.fy || 0)) < 1.6) { near = { type: 'hidden', h }; return; }
+    if (h.f.wagon ? Math.hypot(p.x - h.pos.x, p.z - h.pos.z) < 2.3 && Math.abs(p.y - h.f.fy) < 1.6 : dx > -0.05 && dx < 2.2 && Math.abs(p.z - h.pos.z) < 1.5 && Math.abs(p.y - (h.f.fy || 0)) < 1.6) { near = { type: 'hidden', h }; return; }
   }
   return; // shelf display goods can't be bought: only hidden quest items are pickable
   let best = 1e9;
@@ -3159,10 +3263,9 @@ function checkout() {
 function finishCheckout() {
   const ranked = state.timerOn && !state.paidOnce && state.t > 0;
   sfx.register();
-  const sub = cartTotal(); const taxFree = sub >= 5000; const disc = taxFree ? Math.round(sub / 11) : 0; const total = sub - disc;
+  const total = cartTotal();
   const found = state.mission.filter(i => state.cart.includes(i)).length;
   let rows = missionChecklistRows(true) + '<div class="receipt-divider"></div>';
-  if (taxFree) rows += `<div class="row disc"><span>면세 (소비세 10%)</span><span>-${yen(disc)}</span></div>`;
   rows += `<div class="row total"><span>합계</span><span>${yen(total)}</span></div>`;
   rows += `<div class="row"><span>남은 쇼핑시간</span><span>${fmtTime(state.t)}</span></div>`;
   $('receipt').innerHTML = rows;
@@ -3170,12 +3273,13 @@ function finishCheckout() {
   const stars = (found === 5 ? 1 : 0) + (under ? 1 : 0) + (found === 5 && under && state.t >= 60 ? 1 : 0);
   renderStars(stars);
   let msg = found < 5 ? `기념품 ${found}/5개만 사서 공항으로 출발! 다 못 샀어요.` : !under ? `미션 성공! 그런데 예산을 ${yen(total - BUDGET)} 넘었어요.` : state.t >= 60 ? `완벽한 돈키털기! 쇼핑시간을 ${fmtTime(state.t)} 남기고 여유 있게 출발해요.` : '미션 성공! 아슬아슬하게 공항으로 출발! 1분 이상 남기면 별 3개예요.';
-  renderScore(found, true, under, ranked);
+  renderScore(found, true, ranked);
   $('resultMsg').textContent = msg;
   state.timerOn = false; state.paidOnce = true;
   mpCheckedOut();
   $('resultScreen').hidden = false;
   fitResultReceipt();
+  mpMaybeShowInvite();
 }
 $('shareScoreBtn').addEventListener('click', async () => {
   if (navigator.share) {
@@ -3198,10 +3302,10 @@ addEventListener('keydown', event => { if (event.key === 'Escape' && !$('shareLa
 $('copyShareBtn').addEventListener('click', async () => {
   try {
     await navigator.clipboard.writeText(scoreShareText);
-    $('shareLayerStatus').textContent = '점수를 복사했어요. 카카오톡 등에 붙여넣어 보내세요.';
+    $('shareLayerStatus').textContent = '결과를 복사했어요. 카카오톡 등에 붙여넣어 보내세요.';
   } catch {
     $('sharePreview').focus(); $('sharePreview').select();
-    $('shareLayerStatus').textContent = '선택된 점수를 직접 복사해 주세요.';
+    $('shareLayerStatus').textContent = '선택된 결과를 직접 복사해 주세요.';
   }
 });
 let dialogueStep = 0;
@@ -3232,8 +3336,7 @@ function showBriefing() {
   player.g.rotation.x = 0;
   state.inside = false;
   yaw = 0; pitch = 0.34; dist = outdoorDistance = camDist = 8;
-  insideBlend = 0; camPitchEff = pitch; gestureDistance = dist;
-  nextCameraSearch = 0; escapeYaw = null; cameraTiltOffset = 0;
+  insideBlend = 0; gestureDistance = dist;
   drag = null; touchPoints.clear(); pinching = false; pinchDistance = 0; stopJoy();
   player.g.position.set(-0.8, 0, 32.5); player.g.rotation.y = Math.PI / 2;
   friend.g.position.set(0.8, 0, 32.5); friend.g.rotation.y = -Math.PI / 2;
@@ -3268,16 +3371,20 @@ addEventListener('keydown', e => {
     e.preventDefault(); if (!e.repeat) advanceDialogue();
   }
 });
-$('exploreBtn').addEventListener('click', () => {
-  state.exploring = true; state.started = true; state.timerOn = false;
-  state.mission = []; state.cart = []; state.bagThrown = false;
-  clearHidden(); clearThrownObjects(); near = null;
-  $('resultScreen').hidden = true;
-  renderHUD();
-  toast('시간제한 없이 자유롭게 구경하세요');
-});
 function receiveMission() { $('resultScreen').hidden = true; newMission(); showBriefing(); }
-$('againBtn').addEventListener('click', () => enterLobby());
+$('againBtn').addEventListener('click', () => {
+  if (!mp.match) { startSoloRound(); return; }
+  if (mp.rematchPending) return;
+  if (mp.status !== 'on') { toast('서버에 연결 중이에요. 잠시 후 다시 시도해주세요.', 3); return; }
+  mp.rematchPending = true;
+  $('againBtn').disabled = true;
+  $('againBtn').textContent = '준비 중…';
+  mpSend({ t: 'rematch', code: mp.match.code });
+});
+$('confirmResultBtn').addEventListener('click', () => {
+  if (mp.rematchPending && mp.match) { mpSend({ t: 'rematchCancel', code: mp.match.code }); mpResetRematchButton(); }
+  enterLobby();
+});
 $('receiveMissionBtn').addEventListener('click', () => { enterLobby(); mpEnterStore(); });
 function resetStartWait(failed = false) {
   clearTimeout(mp.startTimer);
@@ -3289,6 +3396,7 @@ function resetStartWait(failed = false) {
 function finishStart() {
   resetStartWait();
   $('startScreen').hidden = true;
+  mpSendPresence(true);
   sfx.enter();
   if (mp.pendingCode && mp.status === 'on') mpSend({ t: 'join', code: mp.pendingCode });
 }
@@ -3314,9 +3422,10 @@ function missedFlight() {
   renderStars(0);
   $('receipt').innerHTML = missionChecklistRows(false) + `<div class="receipt-divider"></div><div class="row"><span>담은 기념품</span><span>${found}/5</span></div><div class="row"><span>장바구니</span><span>${state.cart.length}개 · ${yen(cartTotal())}</span></div><div class="row total"><span>쇼핑시간</span><span>종료</span></div>`;
   $('resultMsg').textContent = '쇼핑시간이 끝났어요! 4분 안에 상품을 담고 계산까지 마쳐야 해요.';
-  renderScore(found, false, false);
+  renderScore(found, false);
   $('resultScreen').hidden = false;
   fitResultReceipt();
+  mpMaybeShowInvite();
 }
 
 /* ================= day / night ================= */
@@ -3344,6 +3453,8 @@ const seeU = {
   uSeeFloor: { value: 0.12 },              // keep everything below this world y
   uSeeOn: { value: 0 },                   // player hole: only while something really hides the player
   uSeeTop: { value: 0 },                   // overhead decor fade near the lens
+  uWallMask: { value: new THREE.Vector4() }, // wall plane crossed by the camera
+  uWallOn: { value: 0 },
 };
 const SEE_VERT_DECL = 'varying vec3 vSeeWorld;\n';
 const SEE_VERT = `
@@ -3354,6 +3465,7 @@ const SEE_VERT = `
     vSeeWorld = (modelMatrix * sw).xyz; }`;
 const SEE_FRAG_DECL = `varying vec3 vSeeWorld;
 uniform vec3 uSeeC; uniform vec3 uSeeP; uniform float uSeeR; uniform float uSeeFloor; uniform float uSeeOn; uniform float uSeeTop;
+uniform vec4 uWallMask; uniform float uWallOn;
 float seeBayer(vec2 f) {
   vec2 q = mod(floor(f), 4.0);
   float a = mod(q.x + q.y * 2.0, 4.0); // cheap ordered pattern
@@ -3362,6 +3474,11 @@ float seeBayer(vec2 f) {
 }
 `;
 const SEE_FRAG = `
+  // Dissolve the complete wall and attached details when the camera crosses it.
+  if (uWallOn > 0.0 && vSeeWorld.y > -0.1 && vSeeWorld.y < 38.0 &&
+      vSeeWorld.x >= uWallMask.x && vSeeWorld.x <= uWallMask.y &&
+      vSeeWorld.z >= uWallMask.z && vSeeWorld.z <= uWallMask.w &&
+      uWallOn > seeBayer(gl_FragCoord.xy)) discard;
   if (uSeeOn > 0.0 && vSeeWorld.y > uSeeFloor) {
     vec3 seg = uSeeP - uSeeC; float L = length(seg);
     vec3 dir = seg / max(L, 1e-4);
@@ -3455,6 +3572,26 @@ function collectSeeOccluders() {
 }
 const seeRay = new THREE.Ray(), seeHitPt = new THREE.Vector3(), seeTgt = new THREE.Vector3();
 let seeHidden = false, nextSeeOcc = 0;
+const storeWallMasks = [
+  { axis: 'z', plane: DK.z0 + 0.25, lo: DK.x0, hi: DK.x1, mask: new THREE.Vector4(DK.x0 - 0.2, DK.x1 + 0.2, DK.z0 - 1.1, DK.z0 + 0.55) },
+  { axis: 'z', plane: DK.z1 - 0.25, lo: DK.x0, hi: DK.x1, doorway: true, mask: new THREE.Vector4(DK.x0 - 0.2, DK.x1 + 0.2, DK.z1 - 0.6, DK.z1 + 1.4) },
+  { axis: 'x', plane: DK.x0 + 0.25, lo: DK.z0, hi: DK.z1, mask: new THREE.Vector4(DK.x0 - 1.1, DK.x0 + 0.6, DK.z0 - 0.2, DK.z1 + 0.2) },
+  { axis: 'x', plane: DK.x1 - 0.25, lo: DK.z0, hi: DK.z1, mask: new THREE.Vector4(DK.x1 - 0.6, DK.x1 + 1.1, DK.z0 - 0.2, DK.z1 + 0.2) },
+];
+function wallBetweenCameraAndPlayer(from, to) {
+  let nearest = null, nearestT = Infinity;
+  for (const wall of storeWallMasks) {
+    const a = from[wall.axis] - wall.plane, b = to[wall.axis] - wall.plane;
+    if (a * b >= 0) continue;
+    const t = a / (a - b), other = wall.axis === 'x' ? 'z' : 'x';
+    const across = from[other] + (to[other] - from[other]) * t;
+    const y = from.y + (to.y - from.y) * t;
+    if (across < wall.lo || across > wall.hi || y < 0 || y > DK.top + 0.8) continue;
+    if (wall.doorway && Math.abs(across) < DK.riverDoor && y < 4.2) continue;
+    if (t < nearestT) { nearest = wall; nearestT = t; }
+  }
+  return nearest;
+}
 function playerHidden(p) {
   const C = camera.position;
   for (const dy of [0.35, 1.0, 1.75]) {
@@ -3481,19 +3618,17 @@ let nextSeePatch = 0;
 /* ================= loop ================= */
 const ray = new THREE.Raycaster();
 const tmpV = new THREE.Vector3(), camTarget = new THREE.Vector3();
-let camDist = dist, insideBlend = 0, camPitchEff = 0.34;
+let camDist = dist, insideBlend = 0;
 const camProbe = new THREE.Vector3();
 const clock = new THREE.Clock();
-// Blockers are static boxes: cache world bounds once, then raycast only nearby meshes.
-// Aisle shelves and stair rails no longer push the camera; they are cut open by the see-through mask instead.
-const cameraBlockerBounds = blockers.filter(mesh => !mesh.userData.seeThrough).map(mesh => {
+// Only solid street buildings constrain the outdoor camera. Store walls and fixtures are masked.
+const cameraBlockerBounds = blockers.filter(mesh => mesh.userData.cameraSolid).map(mesh => {
   mesh.updateWorldMatrix(true, false);
   mesh.geometry.computeBoundingBox();
   return { mesh, box: mesh.geometry.boundingBox.clone().applyMatrix4(mesh.matrixWorld) };
 });
 const nearbyCameraBlockers = [], cameraHits = [];
 const cameraProbeOffsets = [[0, 0], [0.22, 0], [-0.22, 0], [0, 0.18], [0, -0.18]];
-let nextCameraSearch = 0, escapeYaw = null, cameraTiltOffset = 0;
 function cameraHit() {
   cameraHits.length = 0;
   ray.intersectObjects(nearbyCameraBlockers, false, cameraHits);
@@ -3577,9 +3712,10 @@ function updateNpcShove(c,p,running,dt) {
   } else {c.armL.rotation.z=0;c.armR.rotation.z=0;}
 
 }
-// Match the full walkable doorway, including its edges, before crossing the store/music boundary.
-function atStoreEntrance(x, z) { return Math.abs(x) < DK.riverDoor - 0.38 && z > DK.z1 && z < DK.z1 + 2.3; }
+// Open the game choice one 0.8 m paver tile closer to the store than the old doorway trigger.
+function atStoreEntrance(x, z) { return Math.abs(x) < DK.riverDoor - 0.38 && z < DK.z1 - 0.8 && z > DK.z1 - 2.3; }
 function insideDK(p) { return p.x > DK.x0 + 0.5 && p.x < DK.x1 - 0.5 && p.z > DK.z0 + 0.5 && p.z < DK.z1 - 0.5; }
+let storeChoiceDismissed = false;
 let vel = 0;
 function tick() {
   const dt = Math.min(clock.getDelta(), 0.05), T = clock.elapsedTime;
@@ -3662,9 +3798,10 @@ function tick() {
   throwPose=Math.max(0,throwPose-dt);
   // inside / outside events
   state.inside = insideDK(p);
-  if (state.lobby && state.started && $('resultScreen').hidden &&
-      ((atStoreEntrance(p.x, p.z) && !atStoreEntrance(oldX, oldZ)) || (state.inside && !prevInside))) mpEnterStore();
-  if (state.inside && !prevInside && $('storeChoice').hidden) mpWelcome(); // with the solo/duel dialog open, the greeting waits for the answer
+  if (storeChoiceDismissed && !state.inside && p.z > DK.z1 + 3.5) storeChoiceDismissed = false;
+  if (!storeChoiceDismissed && state.lobby && state.started && $('resultScreen').hidden &&
+      ((atStoreEntrance(p.x, p.z) && !atStoreEntrance(oldX, oldZ)) || (state.inside && !prevInside && p.z <= DK.z1 - 0.8))) mpEnterStore();
+  if (state.inside && !prevInside && (!state.lobby || storeChoiceDismissed) && $('storeChoice').hidden) mpWelcome(); // in the lobby, greet after the choice
   if (!state.inside && prevInside && state.cart.length) {
     sfx.alarm(); toast('계산을 완료하거나 R로 가방을 던지세요', 2); p.set(clamp(p.x,DK.x0+1,DK.x1-1),p.y,clamp(p.z,DK.z0+1.6,DK.z1-1.6)); state.inside = true;
   }
@@ -3690,7 +3827,7 @@ function tick() {
   const pr = $('prompt');
   let promptHTML = '', actionText = '밀치기';
   if (state.started && near && $('resultScreen').hidden) {
-    if (near.type === 'hidden') { const P = CATALOG[near.h.id]; promptHTML = `<kbd>E</kbd> 찾았다! ${P.n} <b>${yen(P.p)}</b><span class="tag">미션</span>`; actionText = '담기'; }
+    if (near.type === 'hidden') { const P = CATALOG[near.h.id]; promptHTML = isTouch ? `${P.n} 발견!` : `<kbd>E</kbd> 찾았다! ${P.n} <b>${yen(P.p)}</b><span class="tag">미션</span>`; actionText = '담기'; }
     else if (near.type === 'face' && state.mission.includes(near.f.prod) && !state.cart.includes(near.f.prod)) { promptHTML = `${CATALOG[near.f.prod].n} <span class="tag">품절?</span> 어딘가 숨어 있어요`; actionText = '보기'; }
     else if (near.type === 'face') { const P = CATALOG[near.f.prod]; promptHTML = `<kbd>E</kbd> 담기 · ${P.n} <b>${yen(P.p)}</b>${state.mission.includes(near.f.prod) ? '<span class="tag">미션</span>' : ''}`; actionText = '담기'; }
     else { promptHTML = `<kbd>E</kbd> 계산하기 · ${state.cart.length}개 ${yen(cartTotal())}`; actionText = '사기'; }
@@ -3761,13 +3898,11 @@ function tick() {
   wp.needsUpdate = true;
   }
 
-  // camera (pulls in when a wall is in the way)
-  // Inside the store: over-the-shoulder follow cam that swings behind the character as they walk.
-  // Inside and outside: follow cam that swings behind the character as they walk.
+  // Follow camera: store walls and fixtures pass behind the lens and dissolve when they block the player.
   if (state.started && performance.now() - lastManualCam > 1200 && vel > 0.5) {
     let d = player.g.rotation.y + Math.PI - yaw; d = Math.atan2(Math.sin(d), Math.cos(d));
     if (Math.abs(d) < 2.3) yaw += d * Math.min(1, dt * (state.inside ? 2.6 : 2.0));
-    const wantPitch = state.inside ? 0.39 : 0.42; // a little more top-down
+    const wantPitch = state.inside ? INDOOR_DEFAULT_PITCH : 0.42;
     pitch += (wantPitch - pitch) * Math.min(1, dt * 1.2);
   }
   insideBlend += ((state.inside ? 1 : 0) - insideBlend) * Math.min(1, dt * 3);
@@ -3778,17 +3913,15 @@ function tick() {
     if (entry.box.distanceToPoint(camTarget) <= cameraReach) nearbyCameraBlockers.push(entry.mesh);
   }
   if (insideBlend > 0.01) {
-    // shoulder offset to the right, shortened if a shelf is right beside the player
-    tmpV.set(Math.cos(yaw), 0, -Math.sin(yaw)); ray.set(camTarget, tmpV); ray.far = 0.6;
-    const sh = cameraHit();
-    camTarget.addScaledVector(tmpV, Math.min(0.42, sh ? Math.max(0, sh.distance - 0.18) : 0.42) * insideBlend);
+    tmpV.set(Math.cos(yaw), 0, -Math.sin(yaw));
+    camTarget.addScaledVector(tmpV, 0.42 * insideBlend);
   }
   const maxD = dist;
   const basePt = state.inside ? clamp(pitch, 0.08, 0.5) : pitch;
-  // probe a small cluster of rays so the lens never slips through a shelf edge
-  const probe = (ptTry, yw = yaw) => {
-    tmpV.set(Math.sin(yw) * Math.cos(ptTry), Math.sin(ptTry), Math.cos(yw) * Math.cos(ptTry));
-    let hitD = Infinity; const rx = Math.cos(yw), rz = -Math.sin(yw);
+  // Outdoor buildings still shorten the lens; indoor fixtures and walls do not change its angle or distance.
+  const probe = () => {
+    tmpV.set(Math.sin(yaw) * Math.cos(basePt), Math.sin(basePt), Math.cos(yaw) * Math.cos(basePt));
+    let hitD = Infinity; const rx = Math.cos(yaw), rz = -Math.sin(yaw);
     for (const [ox, oy] of cameraProbeOffsets) {
       camProbe.copy(camTarget); camProbe.x += rx * ox; camProbe.z += rz * ox; camProbe.y += oy;
       ray.set(camProbe, tmpV); ray.far = maxD;
@@ -3796,38 +3929,8 @@ function tick() {
     }
     return hitD < Infinity ? Math.max(0.7, hitD - 0.3) : maxD;
   };
-  let want = maxD, ptWant = basePt;
-  // Expensive route/tilt searches run at most ~7 times/sec. Final collision probes still run every frame.
-  if (state.inside && state.started) {
-    if (T >= nextCameraSearch) {
-      nextCameraSearch = T + 0.15;
-      escapeYaw = null;
-      const baseDistance = probe(basePt);
-      if (performance.now() - lastManualCam > 1200 && baseDistance < 2.2) {
-        for (let k = 1; k <= 18; k++) {
-          const step = Math.ceil(k / 2) * 0.2 * (k % 2 ? 1 : -1);
-          if (probe(basePt, yaw + step) >= 2.6) { escapeYaw = yaw + step; break; }
-        }
-      }
-      let best = baseDistance;
-      cameraTiltOffset = 0;
-      if (best < Math.min(maxD, 2.4)) for (const add of [0.3, 0.6, 0.9]) {
-        const w = probe(basePt + add);
-        if (w > best + 0.4) { best = w; cameraTiltOffset = add; }
-        if (w >= Math.min(maxD, 2.4)) break;
-      }
-    }
-    if (escapeYaw !== null && performance.now() - lastManualCam > 1200) {
-      const delta = Math.atan2(Math.sin(escapeYaw - yaw), Math.cos(escapeYaw - yaw));
-      yaw += clamp(delta, -dt * 1.6, dt * 1.6);
-    }
-    ptWant = basePt + cameraTiltOffset;
-  } else { nextCameraSearch = 0; escapeYaw = null; cameraTiltOffset = 0; }
-  camPitchEff += (ptWant - camPitchEff) * Math.min(1, dt * 5);
-  const pt = state.inside ? camPitchEff : basePt; if (!state.inside) camPitchEff = basePt;
-  tmpV.set(Math.sin(yaw) * Math.cos(pt), Math.sin(pt), Math.cos(yaw) * Math.cos(pt));
-  want = Math.min(want, probe(pt)); // buildings/walls block the camera outside too
-  tmpV.set(Math.sin(yaw) * Math.cos(pt), Math.sin(pt), Math.cos(yaw) * Math.cos(pt));
+  const want = state.inside ? maxD : probe();
+  tmpV.set(Math.sin(yaw) * Math.cos(basePt), Math.sin(basePt), Math.cos(yaw) * Math.cos(basePt));
   camDist += (want - camDist) * Math.min(1, dt * (want < camDist ? 20 : 4));
   camera.position.copy(camTarget).addScaledVector(tmpV, camDist);
   camera.position.y = Math.max(p.y + 0.45, camera.position.y);
@@ -3868,11 +3971,21 @@ function tick() {
   sun.position.set(p.x + 30, 60, p.z + 22); sun.target.position.set(p.x, 0, p.z);
   sky.position.copy(camera.position);
 
+  // On the way out, follow can leave the lens among the shelves. Clear the whole
+  // store until the lens is outside again; hiding its parent also removes shadows.
+  const lensInStore = camera.position.x > DK.x0 && camera.position.x < DK.x1 &&
+    camera.position.z > DK.z0 && camera.position.z < DK.z1 &&
+    camera.position.y > 0 && camera.position.y < DK.top + 0.8;
+  storeScenery.visible = !state.started || state.inside || !lensInStore;
+
   if (T >= nextSeePatch) { nextSeePatch = T + 1; patchSeeThroughScene(); } // picks up items/NPCs spawned later
   seeU.uSeeC.value.copy(camera.position);
   seeU.uSeeP.value.set(p.x, p.y + (swimming ? 0.5 : 1.1), p.z);
   seeU.uSeeFloor.value = p.y + 0.12;
-  if (state.started && T >= nextSeeOcc) { nextSeeOcc = T + 0.1; if (!seeOccluders.length) collectSeeOccluders(); seeHidden = playerHidden(p); }
+  const crossedWall = state.started && storeScenery.visible ? wallBetweenCameraAndPlayer(camera.position, seeU.uSeeP.value) : null;
+  if (crossedWall) seeU.uWallMask.value.copy(crossedWall.mask);
+  seeU.uWallOn.value += ((crossedWall ? 1 : 0) - seeU.uWallOn.value) * Math.min(1, dt * 12);
+  if (state.started && T >= nextSeeOcc) { nextSeeOcc = T + 0.1; if (!seeOccluders.length) collectSeeOccluders(); seeHidden = storeScenery.visible && playerHidden(p); }
   seeU.uSeeOn.value += ((state.started && seeHidden ? 1 : 0) - seeU.uSeeOn.value) * Math.min(1, dt * 7);
   seeU.uSeeTop.value += ((state.started ? 1 : 0) - seeU.uSeeTop.value) * Math.min(1, dt * 6);
   renderer.render(scene, camera);
@@ -4105,15 +4218,33 @@ const mpQS = new URLSearchParams(location.search);
 const mpLocal = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname) || location.protocol === 'file:';
 const MP_WS = (mpQS.get('server') || MP_PUBLIC).replace(/^http/, 'ws').replace(/\/$/, '') + '/ws';
 const MP_SPAWN = { x: 6.5, z: 33.2 };
-const mp = { entered: false, startWaiting: false, startOpening: false, startReadyFrames: 0, ws: null, id: null, status: 'connecting', colorReady: false, remotes: new Map(), match: null, creating: false, pendingCode: (mpQS.get('match') || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 8), sendT: 0, idleT: 0, last: '', tries: 0, picking: new Set() };
+const mp = { entered: false, startWaiting: false, startOpening: false, startReadyFrames: 0, ws: null, id: null, status: 'connecting', colorReady: false, remotes: new Map(), match: null, creating: false, invite: null, rematchPending: false, pendingCode: (mpQS.get('match') || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 8), sendT: 0, idleT: 0, last: '', tries: 0, picking: new Set() };
 let mpName = ''; try { mpName = localStorage.getItem('donki-name') || ''; } catch (e) {}
 if (!mpName) mpName = '손님' + Math.floor(1000 + Math.random() * 9000);
+const mpValidContactId = id => typeof id === 'string' && /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(id);
+let mpContactId = ''; try { mpContactId = localStorage.getItem('donki-contact-id') || ''; } catch (e) {}
+if (!mpValidContactId(mpContactId)) {
+  mpContactId = crypto.randomUUID();
+  try { localStorage.setItem('donki-contact-id', mpContactId); } catch (e) {}
+}
+let mpRecent = [];
+try {
+  const saved = JSON.parse(localStorage.getItem('donki-recent-players') || '[]');
+  if (Array.isArray(saved)) mpRecent = saved.filter(p => mpValidContactId(p?.contactId) && typeof p.name === 'string').slice(0, 8);
+} catch (e) {}
 state.lobby = false; state.taken = [];
 const mpNow = () => performance.now();
 const mpRng = seed => () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
 const mpCleanName = n => String(n ?? '').replace(/\s+/g, ' ').trim().slice(0, 10) || '손님';
 const mpValidId = i => Number.isInteger(i) && i >= 0 && i < CATALOG.length;
 const mpValidColor = color => typeof color === 'string' && /^#[0-9a-f]{6}$/i.test(color);
+function mpRememberPlayers(members) {
+  for (const p of members || []) {
+    if (!mpValidContactId(p.contactId) || p.contactId === mpContactId) continue;
+    mpRecent = [{ contactId: p.contactId, name: mpCleanName(p.name), color: mpValidColor(p.color) ? p.color : '#999' }, ...mpRecent.filter(q => q.contactId !== p.contactId)].slice(0, 8);
+  }
+  try { localStorage.setItem('donki-recent-players', JSON.stringify(mpRecent)); } catch (e) {}
+}
 function mpSetBodyColor(c, color) {
   if (!mpValidColor(color) || c.shirtColor === color) return false;
   // Character meshes start with cached materials; changing a cached color also recolors other players.
@@ -4146,14 +4277,20 @@ function mpUpsert(d, announce) {
   if (!c) {
     c = makeChar({ body: mpValidColor(d.color) ? d.color : '#e0a83a', legs: '#34405a', hair: '#2a1d16' });
     mpSetBodyColor(c, d.color);
-    mpSetTag(c, d.name); c.target = new THREE.Vector3(d.x, d.y, d.z); c.g.position.copy(c.target); c.ry = d.r; c.v = 0;
+    mpSetTag(c, d.name); c.contactId = mpValidContactId(d.contactId) ? d.contactId : null; c.inviteReady = d.inviteReady === true; c.target = new THREE.Vector3(d.x, d.y, d.z); c.g.position.copy(c.target); c.ry = d.r; c.v = 0;
     scene.add(c.g); mp.remotes.set(d.id, c); mpRenderHud();
     if (announce) toast(`${c.name}님이 입장했어요`, 2.2);
   } else {
+    if (mpValidContactId(d.contactId)) c.contactId = d.contactId;
+    const readyChanged = c.inviteReady !== (d.inviteReady === true);
+    c.inviteReady = d.inviteReady === true;
     const nameChanged = d.name && mpCleanName(d.name) !== c.name;
     const colorChanged = mpSetBodyColor(c, d.color);
-    if (nameChanged || colorChanged) { mpSetTag(c, d.name || c.name); mpRenderHud(); }
+    if (nameChanged || colorChanged) mpSetTag(c, d.name || c.name);
+    if (nameChanged || colorChanged || readyChanged) mpRenderHud();
   }
+  c.lobby = d.lobby === true;
+  c.duelRunning = d.duelRunning === true;
   c.target.set(d.x, d.y, d.z); c.ry = d.r; c.v = Number.isFinite(d.v) ? d.v : 0;
 }
 function mpRemove(id) {
@@ -4163,17 +4300,23 @@ function mpRemove(id) {
 }
 /* ---- connection ---- */
 function mpSend(msg) { if (mp.ws?.readyState === 1) mp.ws.send(JSON.stringify(msg)); }
+function mpResetRematchButton() {
+  mp.rematchPending = false;
+  $('againBtn').disabled = false;
+  $('againBtn').textContent = '다시하기';
+}
 function mpConnect() {
   if (!mp.entered) return;
   let ws; try { ws = new WebSocket(MP_WS); } catch (e) { mpLost(); return; }
   mp.ws = ws; mp.status = 'connecting'; mpRenderHud();
-  ws.onopen = () => { mp.tries = 0; mpSend({ t: 'hello', name: mpName }); };
+  ws.onopen = () => { mp.tries = 0; mpSend({ t: 'hello', name: mpName, contactId: mpContactId }); };
   ws.onmessage = e => { if (mp.ws !== ws) return; let d; try { d = JSON.parse(e.data); } catch { return; } mpRecv(d); };
   ws.onclose = () => { if (mp.ws === ws) mpLost(); };
   ws.onerror = () => {};
 }
 function mpLost() {
   mp.ws = null; mp.id = null; mp.status = 'off';
+  if (mp.rematchPending) { mpResetRematchButton(); toast('연결이 끊겼어요. 다시 시도해주세요.', 3); }
   if (mp.startWaiting && mp.pendingCode) { resetStartWait(true); mp.entered = false; }
   if (!mp.colorReady) mp.colorReady = true; // Keep solo play usable if the server is unavailable.
   if (mp.creating) { mp.creating = false; clearTimeout(mp.createTimer); toast('방을 만들지 못했어요. 다시 시도해주세요.', 3); }
@@ -4188,6 +4331,7 @@ function mpRecv(d) {
   switch (d.t) {
     case 'welcome':
       mp.id = d.id; mp.status = 'on';
+      mpSendPresence(true);
       mpSetBodyColor(player, d.color);
       mp.colorReady = true;
       mpRenderMyTag();
@@ -4201,16 +4345,27 @@ function mpRecv(d) {
       if (mp.creating) { mp.creating = false; clearTimeout(mp.createTimer); }
       if (mp.pendingCode === d.code && !$('storeChoice').hidden) { mpFinishJoin(); mpCloseChoice(); }
       if (mp.pendingCode === d.code) { mp.pendingCode = ''; toast(`${mpNameOf(d.owner)} 님의 대결 방에 들어왔어요`, 2.6); }
-      mp.match = { ...(mp.match?.code === d.code ? mp.match : {}), code: d.code, owner: d.owner, phase: d.phase === 'wait' ? 'wait' : (mp.match?.phase || d.phase), members: d.members || [], capacity: d.capacity || 5 };
+      mp.match = { ...(mp.match?.code === d.code ? mp.match : {}), code: d.code, owner: d.owner, phase: d.phase === 'wait' ? 'wait' : (mp.match?.phase || d.phase), members: d.members || [], capacity: d.capacity || 5, rematchOf: d.rematchOf || null };
+      if (d.rematchOf) {
+        mpResetRematchButton();
+        if (mp.invite?.code === d.code) { mp.invite = null; if ($('matchInviteDialog').open) $('matchInviteDialog').close(); }
+        if (!$('resultScreen').hidden) enterLobby();
+      }
       mpRenderHud(); break;
     case 'nomatch': if (mp.pendingCode) { mp.pendingCode = ''; if (mp.joining) mpFinishJoin(d.reason || '입장 코드를 다시 확인해주세요.'); else toast(`초대 방에 못 들어갔어요: ${d.reason || ''}`, 3); mpRenderHud(); } break;
+    case 'invite': mpReceiveInvite(d); break;
+    case 'rematchOffer': mpReceiveInvite({ ...d, kind: 'rematch' }); break;
+    case 'rematchPending': $('againBtn').textContent = '대기 중…'; toast('친구들의 결과가 끝나면 다시하기 방을 열어요', 3); break;
+    case 'rematchError': mpResetRematchButton(); toast(d.reason || '다시하기를 시작하지 못했어요', 3); break;
+    case 'inviteStatus': toast(d.ok ? `${mpCleanName(d.name)} 님에게 초대장을 보냈어요` : (d.reason || '초대장을 보내지 못했어요'), 2.6); break;
     case 'left': mp.match = null; mpRenderHud(); break;
     case 'start': mpStartMatch(d); break;
     case 'taken': mpTaken(d); break;
     case 'shove':
+      if (d.id === mp.id && !state.lobby && !mpInRun()) break;
       if (d.by === mp.id) { sfx.bump(true); }
       else if (mp.remotes.has(d.by)) mp.remotes.get(d.by).pushPose = PUSH_CONTACT_REMAINING;
-      if (d.by !== mp.id && (d.id === mp.id || mp.remotes.has(d.id))) {
+      if (d.id === mp.id || mp.remotes.has(d.id)) {
         const victim = d.id === mp.id ? player : mp.remotes.get(d.id);
         if (victim && [d.dx, d.dz].every(Number.isFinite)) {
           const side = d.dx * Math.cos(victim.g.rotation.y) - d.dz * Math.sin(victim.g.rotation.y);
@@ -4243,6 +4398,7 @@ function mpRenderHud() {
   const waiting = mp.creating || !!mp.joining || !!mp.pendingCode;
   $('matchLoading').hidden = !waiting;
   panel.hidden = waiting || !(m && m.phase === 'wait');
+  $('shopBtn').hidden = waiting || !panel.hidden;
   if (panel.hidden) return;
   $('matchCount').textContent = `${m.members.length}/${m.capacity}`;
   $('matchCode').textContent = m.code;
@@ -4253,9 +4409,53 @@ function mpRenderHud() {
     $('matchMembers').append(li);
   }
   const owner = m.owner === mp.id;
+  const recent = $('recentPlayers'), list = $('recentPlayersList');
+  const available = owner && !m.rematchOf ? mpRecent.map(p => ({ p, current: [...mp.remotes.values()].find(q => q.contactId === p.contactId && q.inviteReady) })).filter(({ p, current }) => current && !m.members.some(q => q.contactId === p.contactId)) : [];
+  recent.hidden = !available.length;
+  list.replaceChildren();
+  for (const { p, current } of available) {
+    const li = document.createElement('li');
+    li.style.setProperty('--c', current.shirtColor || p.color);
+    const name = document.createElement('span'); name.className = 'recent-name'; name.textContent = current.name || p.name;
+    const add = document.createElement('button'); add.type = 'button'; add.textContent = '+';
+    add.setAttribute('aria-label', `${name.textContent} 님 초대`);
+    add.disabled = m.members.length >= m.capacity;
+    add.addEventListener('click', () => mpSend({ t: 'invite', to: p.contactId }));
+    li.append(name, add); list.append(li);
+  }
   $('matchStart').hidden = !owner;
-  $('matchTip').textContent = owner ? '초대 링크를 보내거나 입장 코드를 알려주세요. 친구가 들어오면 시작을 누르세요!' : '방장이 시작하면 바로 출발해요.';
+  $('matchStart').textContent = m.rematchOf ? '다시 시작!' : '시작!';
+  $('matchTip').textContent = owner ? (m.rematchOf ? '함께한 친구들에게 다시하기 초대를 보냈어요. 친구가 참가하면 시작하세요.' : '최근 함께한 친구는 +로 초대하고, 처음 오는 친구는 링크나 코드를 보내세요.') : '방장이 시작하면 바로 출발해요.';
 }
+function mpMaybeShowInvite() {
+  const invite = mp.invite;
+  if (!invite || Date.now() - invite.at > 90000) { mp.invite = null; return; }
+  const onReceipt = invite.kind === 'rematch' && !$('resultScreen').hidden && mp.match?.code === invite.oldCode;
+  const onStreet = state.lobby && $('startScreen').hidden && $('storeChoice').hidden && mp.match?.phase !== 'wait';
+  if ((!onReceipt && !onStreet) || $('joinCodeDialog').open || $('quitShoppingDialog').open || $('matchInviteDialog').open) return;
+  $('matchInviteTitle').textContent = invite.kind === 'rematch' ? '한 판 더 할까요?' : '대결 초대가 왔어요!';
+  $('matchInviteText').textContent = invite.kind === 'rematch' ? `${invite.name} 님이 다시하기를 눌렀어요. 같은 파티로 다시 할까요?` : `${invite.name} 님이 대결 방에 초대했어요. 같이 할까요?`;
+  $('acceptMatchInvite').textContent = invite.kind === 'rematch' ? '다시 참가' : '참가하기';
+  $('declineMatchInvite').textContent = invite.kind === 'rematch' ? '이번엔 안 할래요' : '나중에';
+  $('matchInviteDialog').showModal();
+  $('acceptMatchInvite').focus();
+}
+function mpReceiveInvite(d) {
+  if (!/^[A-Z0-9]{5}$/.test(d.code || '')) return;
+  if (mp.invite?.code === d.code || (mp.rematchPending && d.kind === 'rematch' && mp.match?.code === d.oldCode)) return;
+  if ($('matchInviteDialog').open) return;
+  mp.invite = { code: d.code, oldCode: d.oldCode || null, kind: d.kind || 'invite', name: mpCleanName(d.name), at: Date.now() };
+  mpMaybeShowInvite();
+  if (!$('matchInviteDialog').open) toast('대결 초대가 왔어요. 결과 화면이나 거리에서 확인할 수 있어요', 3);
+}
+$('acceptMatchInvite').addEventListener('click', () => {
+  const invite = mp.invite; mp.invite = null; $('matchInviteDialog').close();
+  if (!invite || mp.status !== 'on') { toast('연결을 확인하고 다시 초대받아 주세요', 3); return; }
+  mp.pendingCode = invite.code;
+  mpSend({ t: 'join', code: invite.code });
+});
+$('declineMatchInvite').addEventListener('click', () => { mp.invite = null; $('matchInviteDialog').close(); });
+$('matchInviteDialog').addEventListener('close', () => { mp.invite = null; });
 /* ---- store entrance: solo or duel ---- */
 function mpOpenChoice() {
   // Keep the player and camera exactly where they are; the dialog just pauses movement.
@@ -4265,16 +4465,18 @@ function mpOpenChoice() {
   $('storeChoice').hidden = false; $('soloBtn').focus();
 }
 function mpWelcome() { state.bagThrown = false; sfx.jingle(); toast('いらっしゃいませ! 어서오세요', 1.6); }
-function mpCloseChoice() { mpCloseCodeDialog(false); $('storeChoice').hidden = true; mpWelcome(); }
+function mpCloseChoice() { mpCloseCodeDialog(false); $('storeChoice').hidden = true; storeChoiceDismissed = true; mpWelcome(); mpMaybeShowInvite(); }
 addEventListener('keydown', e => { if (e.code === 'Escape' && !$('joinCodeDialog').open && !$('storeChoice').hidden) mpCloseChoice(); });
 $('choiceClose').addEventListener('click', mpCloseChoice);
 $('storeChoice').addEventListener('click', e => { if (e.target === e.currentTarget) mpCloseChoice(); });
-$('soloBtn').addEventListener('click', () => {
+function startSoloRound() {
   $('storeChoice').hidden = true;
+  $('resultScreen').hidden = true;
   const ids = [...CATALOG.keys()].sort(() => Math.random() - 0.5).filter(i => CATALOG[i].p <= 2000).slice(0, 5);
   mpSetupRound(ids, Math.floor(Math.random() * 2147483647));
   showBriefing();
-});
+}
+$('soloBtn').addEventListener('click', startSoloRound);
 function mpFinishJoin(message = '') {
   clearTimeout(mp.joinTimer); mp.joining = false;
   if (message) mp.pendingCode = '';
@@ -4362,6 +4564,7 @@ $('matchLeave').addEventListener('click', () => { mpSend({ t: 'leave' }); mp.mat
 /* ---- rounds ---- */
 function mpSetupRound(ids, seed) {
   state.lobby = false; document.body.classList.remove('lobby');
+  mpSendPresence(true);
   state.exploring = false; clearThrownObjects(); state.bagThrown = false; state.paidOnce = false;
   state.mission = ids.slice(); state.cart = []; state.taken = []; mp.picking.clear();
   state.t = FLIGHT_TIME; state.timerOn = true; state.warned = {}; state.lastFound = undefined;
@@ -4374,6 +4577,7 @@ function mpSetupRound(ids, seed) {
 }
 function mpStartMatch(d) {
   if (!Array.isArray(d.ids) || d.ids.length < 5 || d.ids.length > 30 || !d.ids.every(mpValidId) || !Number.isInteger(d.seed)) return;
+  mpRememberPlayers(d.members);
   mp.match = { ...(mp.match || {}), code: d.code, phase: 'run', members: d.members || mp.match?.members || [], goAt: mpNow() + (d.goIn || 0), endAt: mpNow() + (d.goIn || 0) + (d.dur || FLIGHT_TIME * 1000), list: null };
   $('storeChoice').hidden = true; $('resultScreen').hidden = true;
   document.body.classList.toggle('duel-many', d.ids.length > 5);
@@ -4431,25 +4635,18 @@ function mpShowRank() {
   $('mpRank').hidden = false;
   if (!mp.match.list) $('mpRank').innerHTML = '<h3>대결 순위</h3><p>다른 친구들 기다리는 중…</p>';
 }
-function mpScoreFor(player) {
-  const items = player?.done ? Math.max(0, player.items) : 0;
-  const remainingMs = items > 0 && Number.isFinite(player.ms) ? Math.max(0, FLIGHT_TIME * 1000 - player.ms) : 0;
-  const timePoints = remainingMs / 100; // 10 points per remaining second, preserving millisecond differences.
-  return { items, remainingMs, timePoints, total: items * 1000 + timePoints };
-}
-const mpFormatPoints = points => points.toLocaleString('ko-KR', { maximumFractionDigits: 2 });
 function mpRenderScore(player) {
-  const score = mpScoreFor(player);
-  $('scoreValue').textContent = `${mpFormatPoints(score.total)}점`;
-  $('scoreBest').textContent = `구매 ${mpFormatPoints(score.items * 1000)}점 + 시간 ${mpFormatPoints(score.timePoints)}점 · 같은 개수면 시간점수로 승부`;
+  const items = player.done ? Math.max(0, player.items) : 0;
+  $('scoreValue').textContent = `${items}개 구매`;
+  $('scoreBest').textContent = '같은 개수면 먼저 계산한 사람이 이겨요.';
   $('shareScoreBtn').hidden = !player.done;
-  scoreShareText = `돈키호테 대결점수\n🛍️ ${mpFormatPoints(score.total)}점\n✔️ 구매 완료 ${score.items}개 · 시간점수 ${mpFormatPoints(score.timePoints)}점`;
+  scoreShareText = `돈키호테 대결 결과\n🛍️ ${items}개 구매 · 같은 개수면 먼저 계산한 사람이 승리`;
 }
 function mpRankFor(list, player) {
   if (!player?.done || player.items <= 0) return null;
   return {
-    place: 1 + list.filter(r => r.done && (r.items > player.items || (r.items === player.items && mpScoreFor(r).timePoints > mpScoreFor(player).timePoints))).length,
-    tied: list.filter(r => r.done && r.items === player.items && mpScoreFor(r).timePoints === mpScoreFor(player).timePoints).length > 1,
+    place: 1 + list.filter(r => r.done && (r.items > player.items || (r.items === player.items && r.ms < player.ms))).length,
+    tied: list.filter(r => r.done && r.items === player.items && r.ms === player.ms).length > 1,
   };
 }
 function mpResults(d) {
@@ -4464,7 +4661,7 @@ function mpResults(d) {
     const li = document.createElement('li'); if (r.id === mp.id) li.className = 'me';
     const rank = mpRankFor(d.list, r);
     const name = document.createElement('span'); name.textContent = `${rank ? `${rank.tied ? '공동 ' : ''}${rank.place}위` : '-'} ${mpCleanName(r.name)}${r.id === mp.id ? ' (나)' : ''}`;
-    const stat = document.createElement('span'); stat.textContent = r.done ? `${r.items}개 · 시간 ${mpFormatPoints(mpScoreFor(r).timePoints)}점` : (done ? '계산 못 함' : `${r.picked}개 담는 중`);
+    const stat = document.createElement('span'); stat.textContent = r.done ? `${r.items}개 · ${fmtTime(Math.floor(r.ms / 1000))} 만에 계산` : (done ? '계산 못 함' : `${r.picked}개 담는 중`);
     li.append(name, stat); ol.append(li);
   });
   box.append(ol);
@@ -4503,6 +4700,7 @@ $('confirmQuitShopping').addEventListener('click', () => {
 function enterLobby() {
   mpPushVelocity.set(0, 0, 0);
   mpPendingPush = null;
+  storeChoiceDismissed = false;
   $('resultScreen').hidden = true; $('briefScreen').hidden = true; document.body.classList.remove('briefing');
   stopFriendVoice(); friendBanknote.visible = false; $('goBtn').disabled = false; document.body.classList.remove('duel-many');
   if (mp.match && mp.match.phase !== 'wait') { mpSend({ t: 'leave' }); mp.match = null; }
@@ -4513,12 +4711,14 @@ function enterLobby() {
   for (const key in keys) keys[key] = false;
   jumpVelocity = 0; swimming = false; vel = 0; player.g.rotation.set(0, Math.PI, 0);
   player.g.position.set(MP_SPAWN.x + (Math.random() - 0.5) * 2, 0, MP_SPAWN.z);
+  mpSendPresence(true);
   friend.g.position.set(1.5, 0, 32.5); friend.g.rotation.y = 0.15;
   state.inside = false; updateCameraZone(false);
   yaw = 0; pitch = 0.34; dist = outdoorDistance = camDist = 8;
   document.body.classList.add('lobby');
   if (isTouch) actBtn.hidden = false;
   renderHUD(); mpRenderHud();
+  mpMaybeShowInvite();
   toast(mp.match ? '대결 방 대기 중 · 친구가 오면 시작!' : '도톤보리 도착! 돈키호테에 들어가면 게임 시작', 3);
 }
 function mpEnterStore() {
@@ -4542,7 +4742,10 @@ function mpTryPush() {
   const p = player.g.position, r = player.g.rotation.y;
   let target = null, npc = null, best = 2.2;
   const candidates = [
-    ...(mp.status === 'on' ? [...mp.remotes].map(([id, c]) => ({ id, c })) : []),
+    ...(mp.status === 'on' ? [...mp.remotes].filter(([id, c]) =>
+      (state.lobby && c.lobby && !c.duelRunning) ||
+      (mpInRun() && c.duelRunning && mp.match.members.some(m => m.id === id))
+    ).map(([id, c]) => ({ id, c })) : []),
     ...npcs.filter(c => c.g.visible).map(c => ({ c }))
   ];
   for (const candidate of candidates) {
@@ -4665,9 +4868,6 @@ function mpTick(dt) {
           (distance <= .1 || (dx * Math.sin(r) + dz * Math.cos(r)) / distance >= .15)) {
         if (npc) shoveNpc(npc, distance > .1 ? dx / distance : Math.sin(r), distance > .1 ? dz / distance : Math.cos(r));
         else if (mp.status === 'on') {
-          const side = dx * Math.cos(c.g.rotation.y) - dz * Math.sin(c.g.rotation.y);
-          c.hitSide = side < -.12 ? -1 : 1;
-          c.hitPose = HIT_DURATION;
           mpSend({ t: 'shove', id: target });
         }
       }
@@ -4696,13 +4896,15 @@ function mpTick(dt) {
     if (left <= 0) beginRun();
   }
   mp.sendT -= dt; mp.idleT -= dt;
-  if (mp.sendT <= 0 && mp.status === 'on' && mp.id) {
-    mp.sendT = 0.12;
-    const p = player.g.position;
-    const msg = { t: 'p', x: +p.x.toFixed(2), y: +p.y.toFixed(2), z: +p.z.toFixed(2), r: +player.g.rotation.y.toFixed(2), v: +vel.toFixed(1) };
-    const key = `${msg.x},${msg.y},${msg.z},${msg.r},${msg.v}`;
-    if (key !== mp.last || mp.idleT <= 0) { mp.last = key; mp.idleT = 2; mpSend(msg); } // idle heartbeat keeps the room alive
-  }
+  if (mp.sendT <= 0) mpSendPresence();
+}
+function mpSendPresence(force = false) {
+  if (mp.status !== 'on' || !mp.id) return;
+  mp.sendT = 0.12;
+  const p = player.g.position;
+  const msg = { t: 'p', x: +p.x.toFixed(2), y: +p.y.toFixed(2), z: +p.z.toFixed(2), r: +player.g.rotation.y.toFixed(2), v: +vel.toFixed(1), lobby: state.lobby && $('startScreen').hidden };
+  const key = `${msg.x},${msg.y},${msg.z},${msg.r},${msg.v},${msg.lobby}`;
+  if (force || key !== mp.last || mp.idleT <= 0) { mp.last = key; mp.idleT = 2; mpSend(msg); } // idle heartbeat keeps the room alive
 }
 let mpMyTag = null;
 function mpRenderMyTag() { if (mpMyTag) { player.g.remove(mpMyTag); mpMyTag.material.map.dispose(); mpMyTag.material.dispose(); } mpMyTag = mpNameTag(mpName, player.shirtColor || '#2f9e8f'); player.g.add(mpMyTag); }
