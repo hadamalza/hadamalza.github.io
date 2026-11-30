@@ -4430,8 +4430,8 @@ function mpShowRank() {
 function mpRankFor(list, player) {
   if (!player?.done || player.items <= 0) return null;
   return {
-    place: 1 + list.filter(r => r.done && r.items > player.items).length,
-    tied: list.filter(r => r.done && r.items === player.items).length > 1,
+    place: 1 + list.filter(r => r.done && (r.items > player.items || (r.items === player.items && (r.ms ?? Infinity) < (player.ms ?? Infinity)))).length,
+    tied: list.filter(r => r.done && r.items === player.items && r.ms === player.ms).length > 1,
   };
 }
 function mpResults(d) {
@@ -4456,9 +4456,9 @@ function mpResults(d) {
   if (done && me && d.list.length > 1 && !$('resultScreen').hidden) {
     $('resultMsg').textContent = !myRank
       ? (me.done ? '구매한 기념품이 없어 이번 대결은 순위가 없어요.' : '계산을 못 해서 이번 대결은 순위가 없어요.')
-      : myRank.tied ? `대결 공동 ${myRank.place}등! 같은 개수의 기념품을 샀어요.`
-      : myRank.place === 1 ? '대결 1등! 가장 많은 기념품을 샀어요.'
-      : `대결 ${myRank.place}등! 다음엔 더 많이 찾아봐요.`;
+      : myRank.tied ? `대결 공동 ${myRank.place}등! 구매 개수와 계산 시간이 같아요.`
+      : myRank.place === 1 ? '대결 1등! 구매 개수 우선, 같은 개수면 먼저 계산한 사람이 이겨요.'
+      : `대결 ${myRank.place}등! 같은 개수라면 먼저 계산할수록 유리해요.`;
   }
   if (!$('resultScreen').hidden) box.hidden = false;
 }
