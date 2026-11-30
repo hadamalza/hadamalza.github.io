@@ -236,7 +236,7 @@ body:has(#startScreen:not([hidden])) :is(.hud,#statFlight,#nightBtn,#bgmBtn,#joy
 @media (max-width:640px),(pointer:coarse){#prompt kbd{display:none}}
 @media (prefers-reduced-motion:reduce){#toast{transition:none}}
 body.exploring :is(#mission,#statFlight){display:none}
-#receiveMissionBtn{position:fixed;z-index:6;top:calc(12px + env(safe-area-inset-top,0px));left:max(12px,env(safe-area-inset-left,0px));padding:12px 22px;font-size:20px}
+#receiveMissionBtn{position:fixed;z-index:6;top:calc(12px + env(safe-area-inset-top,0px));left:max(12px,env(safe-area-inset-left,0px));padding:10px 22px;font-size:18px;white-space:nowrap}
 #mpHud{position:fixed;z-index:6;left:max(12px,env(safe-area-inset-left,0px));top:calc(12px + env(safe-area-inset-top,0px));display:flex;flex-direction:column;gap:8px;width:min(260px,calc(100vw - 24px))}
 #shopBtn{align-self:flex-start;padding:10px 22px;font-size:18px;white-space:nowrap}
 #matchLoading{position:static;box-sizing:border-box;width:56px;height:56px;padding:0;display:grid;place-items:center}
@@ -350,7 +350,7 @@ body.duel-many #missionList{max-height:42vh;overflow-y:auto;pointer-events:auto}
   <path d="m12 5 7 7-7 7" /></symbol>
 </defs></svg>
 <div id="game"></div>
-<button class="btn" id="receiveMissionBtn" type="button" hidden>도톤보리로</button>
+<button class="btn" id="receiveMissionBtn" type="button" hidden aria-haspopup="dialog" aria-controls="storeChoice">쇼핑하기</button>
 <div id="loadingScreen" role="status" aria-live="polite" aria-busy="true">
   <div>
     <h1 class="loading-title">ドンキ 털기</h1>
@@ -3274,7 +3274,7 @@ $('exploreBtn').addEventListener('click', () => {
 });
 function receiveMission() { $('resultScreen').hidden = true; newMission(); showBriefing(); }
 $('againBtn').addEventListener('click', () => enterLobby());
-$('receiveMissionBtn').addEventListener('click', () => enterLobby());
+$('receiveMissionBtn').addEventListener('click', () => { enterLobby(); mpEnterStore(); });
 function resetStartWait(failed = false) {
   clearTimeout(mp.startTimer);
   mp.startWaiting = false; mp.startOpening = false; mp.startReadyFrames = 0;
