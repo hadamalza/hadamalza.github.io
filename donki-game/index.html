@@ -4172,9 +4172,12 @@ const BGM_VOL = 0.09; // matches the synthesized street loop while leaving room 
 const bgm = $('bgm');
 let bgmMuted = false, bgmUnlocked = false;
 let bgmBus = null, bgmSource = null, bgmLevel = 0;
+let audioInBackground = false;
 try { bgmMuted = localStorage.getItem('donki-bgm-muted') === '1'; } catch (e) {}
 function renderBgmBtn() { $('bgmBtn').innerHTML = icon(bgmMuted ? 'volume-off' : 'volume-2'); { const l = bgmMuted ? '소리 켜기' : '소리 끄기'; $('bgmBtn').setAttribute('aria-label', l); $('bgmBtn').title = l; } $('bgmBtn').setAttribute('aria-pressed', String(!bgmMuted)); }
 function unlockAudio() {
+  if (document.hidden) return;
+  audioInBackground = false;
   bgmUnlocked = true;
   try {
     if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)();
@@ -4187,6 +4190,22 @@ function unlockAudio() {
     if (!bgmMuted && bgm.paused) bgm.play().catch(() => {});
   } catch (e) {}
 }
+function pauseBackgroundAudio() {
+  audioInBackground = true;
+  bgm.pause();
+  bgmLevel = 0;
+  if (bgmBus) bgmBus.gain.value = 0;
+  if (streetBus && actx) streetBus.gain.setValueAtTime(0, actx.currentTime);
+  streetNextBeat = 0; streetTarget = -1;
+  if (actx?.state === 'running') actx.suspend().catch(() => {});
+}
+function resumeBackgroundAudio() {
+  if (document.hidden || !audioInBackground) return;
+  audioInBackground = false;
+  if (!bgmUnlocked) return;
+  if (actx && actx.state !== 'running') actx.resume().catch(() => {});
+  if (!bgmMuted && bgm.paused) bgm.play().catch(() => {});
+}
 function toggleBgm() {
   bgmMuted = !bgmMuted;
   try { localStorage.setItem('donki-bgm-muted', bgmMuted ? '1' : '0'); } catch (e) {}
@@ -4197,6 +4216,10 @@ function toggleBgm() {
 $('bgmBtn').addEventListener('click', e => { toggleBgm(); e.currentTarget.blur(); });
 addEventListener('keydown', e => { if (e.code === 'KeyM' && !e.repeat) toggleBgm(); });
 for (const ev of ['pointerdown', 'keydown', 'touchstart']) addEventListener(ev, () => { if (state.started) unlockAudio(); }, { capture: true });
+addEventListener('blur', pauseBackgroundAudio);
+addEventListener('focus', resumeBackgroundAudio);
+addEventListener('pagehide', pauseBackgroundAudio);
+document.addEventListener('visibilitychange', () => { if (document.hidden) pauseBackgroundAudio(); else resumeBackgroundAudio(); });
 bgm.loop = true;
 renderBgmBtn();
 let streetBus = null, streetNextBeat = 0, streetBeat = 0, streetTarget = -1;
@@ -4244,7 +4267,7 @@ function updateStreetMusic(want) {
 }
 function updateBgm(dt) {
   const duck = !$('resultScreen').hidden || !$('briefScreen').hidden ? 0.5 : 1;
-  const enabled = bgmUnlocked && !bgmMuted && state.started && !document.hidden;
+  const enabled = bgmUnlocked && !bgmMuted && state.started && !document.hidden && !audioInBackground;
   const want = enabled && state.inside ? BGM_VOL * duck : 0;
   updateStreetMusic(enabled && !state.inside ? duck : 0);
   if (bgmBus) {
