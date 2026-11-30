@@ -26,8 +26,8 @@ html,body{height:100%;margin:0;overflow:hidden;background:var(--ink);color:var(-
 #game canvas{display:block;width:100%;height:100%}
 .hud{position:fixed;z-index:5;pointer-events:none}
 .card{background:var(--glass);border-radius:10px;padding:10px 12px;backdrop-filter:blur(4px);box-shadow:0 4px 18px rgba(0,0,0,.25)}
-#mission{top:calc(12px + env(safe-area-inset-top,0px));left:max(12px,env(safe-area-inset-left,0px));width:260px;border-radius:14px;backdrop-filter:none}
-#mission ul{font-size:15px!important;gap:5px!important}
+#mission{top:calc(12px + env(safe-area-inset-top,0px));left:max(12px,env(safe-area-inset-left,0px));box-sizing:border-box;width:210px;max-width:210px;padding:8px 11px;border-radius:12px;backdrop-filter:none}
+#mission ul{font-size:14px!important;gap:3px!important}
 #mission h3 .count{font-family:var(--f-display);font-size:17px;color:var(--paper)}
 #mission h3 button{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;padding:0;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer;pointer-events:auto}
 #mission h3 button:focus-visible{outline:2px solid var(--pop-yellow);outline-offset:3px;border-radius:3px}
@@ -40,10 +40,23 @@ html,body{height:100%;margin:0;overflow:hidden;background:var(--ink);color:var(-
 @keyframes flash{0%{box-shadow:0 0 0 0 rgba(255,213,31,.9)}100%{box-shadow:0 0 0 14px rgba(255,213,31,0)}}
 #nextStep{margin-top:8px;padding-top:7px;border-top:1px solid rgba(255,255,255,.15);font-weight:900;font-size:14px;color:var(--pop-yellow)}
 #nextStep.go{color:#fff;background:var(--pop-red);border-radius:6px;padding:6px 8px;border-top:0;animation:blink 1s steps(2) infinite}
+.mobile-action{position:fixed;z-index:6;width:64px;height:64px;border:0;border-radius:50%;font:16px var(--f-display);color:var(--paper);background:var(--ink);box-shadow:0 4px 0 #000;touch-action:manipulation}
+#jumpBtn{right:calc(18px + env(safe-area-inset-right,0px));bottom:calc(146px + env(safe-area-inset-bottom,0px))}
+.mobile-action:active{transform:translateY(2px)}
+.mobile-action:disabled{opacity:.45}
+.mobile-action:focus-visible{outline:3px solid var(--pop-yellow);outline-offset:3px}
 /* big shopping clock, top centre */
-#statFlight{position:fixed;z-index:5;top:calc(12px + env(safe-area-inset-top,0px));right:max(12px,env(safe-area-inset-right,0px));pointer-events:none;text-align:center;background:var(--glass);border-radius:14px;padding:6px 22px 10px;min-width:170px;box-shadow:0 4px 18px rgba(0,0,0,.25);transform-origin:top right}
-#statFlight span{display:block;font-size:12px;color:var(--muted);font-weight:700;letter-spacing:.04em}
-#statFlight b{display:block;font-family:var(--f-display);font-weight:400;font-size:40px;line-height:1.05;font-variant-numeric:tabular-nums;color:var(--paper)}
+#statFlight{position:fixed;z-index:5;top:calc(12px + env(safe-area-inset-top,0px));right:max(12px,env(safe-area-inset-right,0px));pointer-events:none;text-align:center;background:var(--glass);border-radius:12px;padding:5px 16px 8px;box-sizing:border-box;width:172px;max-width:172px;min-width:0;box-shadow:0 4px 18px rgba(0,0,0,.25);transform-origin:top right}
+#quitShoppingBtn{position:absolute;top:calc(100% + 10px);left:0;pointer-events:auto;padding:7px 12px;font-size:14px}
+#quitShoppingBtn:focus-visible{outline:3px solid var(--pop-yellow);outline-offset:2px}
+#quitShoppingDialog{box-sizing:border-box;width:min(420px,calc(100% - 32px));margin:auto;border:0;padding:30px 24px;max-height:calc(100dvh - 40px);overflow:auto}
+#quitShoppingDialog::backdrop{background:rgba(18,19,34,.6)}
+#quitShoppingDialog h2{margin:0 0 10px;font:400 26px/1.3 var(--f-display)}
+#quitShoppingDialog p{font-size:14px;line-height:1.6;margin:0 0 24px}
+#quitShoppingDialog .btnrow{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#quitShoppingDialog .btn{padding:12px 8px;font-size:18px}
+#statFlight span{display:block;font-size:11px;color:var(--muted);font-weight:700;letter-spacing:.04em}
+#statFlight b{display:block;font-family:var(--f-display);font-weight:400;font-size:34px;line-height:1.05;font-variant-numeric:tabular-nums;color:var(--paper)}
 #clockBar{height:6px;border-radius:3px;background:rgba(255,255,255,.15);overflow:hidden;margin-top:4px}
 #clockFill{height:100%;width:100%;background:var(--pop-yellow);border-radius:3px;transition:width .25s linear}
 #statFlight.hurry #clockFill{background:#fff}
@@ -56,7 +69,7 @@ html,body{height:100%;margin:0;overflow:hidden;background:var(--ink);color:var(-
 #statFlight.bump{animation:bump .5s ease-out}
 @keyframes bump{0%{transform:scale(1.25)}100%{transform:scale(1)}}
 /* Friend conversation, with the live street visible behind it. */
-body.briefing .hud,body.briefing #statFlight,body.briefing #nightBtn,body.briefing #joy{visibility:hidden}
+body.briefing .mobile-action,body.briefing .hud,body.briefing #statFlight,body.briefing #nightBtn,body.briefing #joy{visibility:hidden}
 #briefScreen{background:linear-gradient(180deg,rgba(18,19,34,.2),transparent 45%,rgba(18,19,34,.65));align-items:end;padding-bottom:max(24px,env(safe-area-inset-bottom,0px))}
 .dialogue{position:relative;box-sizing:border-box;width:min(720px,100%);padding:24px 30px 18px;background:var(--paper);color:var(--ink);border:3px solid var(--ink);border-radius:18px;box-shadow:0 7px 0 var(--pop-red)}
 .speaker{position:absolute;top:-20px;left:24px;padding:7px 18px;background:var(--pop-yellow);border:3px solid var(--ink);border-radius:10px;font-family:var(--f-display);font-size:17px}
@@ -105,18 +118,22 @@ body.briefing .hud,body.briefing #statFlight,body.briefing #nightBtn,body.briefi
 #prompt{left:50%;bottom:calc(90px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--pop-yellow);color:var(--ink);font-weight:900;padding:10px 18px;border-radius:999px;font-size:15px;white-space:nowrap;box-shadow:0 4px 0 #c49a00;display:flex;gap:10px;align-items:center}
 #prompt kbd{background:var(--ink);color:var(--pop-yellow);border-radius:6px;padding:2px 8px;font-family:var(--f-display);font-size:14px}
 #prompt .tag{background:var(--pop-red);color:#fff;border-radius:999px;padding:1px 8px;font-size:12px}
-#toast{left:50%;top:22%;transform:translateX(-50%);font-family:var(--f-display);font-size:30px;color:var(--pop-yellow);text-shadow:0 3px 0 var(--pop-red),0 0 18px rgba(0,0,0,.4);white-space:nowrap;transition:opacity .3s;opacity:0}
+#toast{left:50%;top:22%;transform:translateX(-50%);font-family:var(--f-body);font-size:30px;font-weight:700;color:var(--pop-yellow);white-space:nowrap;transition:opacity .3s;opacity:0;pointer-events:none;display:flex;flex-direction:column;align-items:center;gap:4px;
+  text-shadow:2px 0 var(--ink),-2px 0 var(--ink),0 2px var(--ink),0 -2px var(--ink),1.5px 1.5px var(--ink),-1.5px 1.5px var(--ink),1.5px -1.5px var(--ink),-1.5px -1.5px var(--ink)}
 #toast.show{opacity:1}
+#toast .toast-item{width:112px;height:112px;object-fit:contain;filter:drop-shadow(0 0 2px #fff) drop-shadow(0 0 1px #fff) drop-shadow(0 5px 6px rgba(0,0,0,.45));animation:toastItem 2.2s ease-out both}
+@keyframes toastItem{0%{transform:scale(.2) translateY(30px);opacity:0}18%{transform:scale(1.15) translateY(-6px);opacity:1}30%{transform:scale(1) translateY(0)}75%{transform:scale(1) translateY(0);opacity:1}100%{transform:scale(.85) translateY(-18px);opacity:0}}
+@media (max-width:520px){#toast{font-size:22px}#toast .toast-item{width:84px;height:84px}}
 #help{left:max(12px,env(safe-area-inset-left,0px));bottom:calc(12px + env(safe-area-inset-bottom,0px));font-size:12px;color:var(--paper);line-height:1.6}
 #help kbd{background:rgba(255,255,255,.15);border-radius:4px;padding:0 5px;font-family:var(--f-body)}
 #worldControls{position:fixed;z-index:6;right:max(12px,env(safe-area-inset-right,0px));bottom:calc(12px + env(safe-area-inset-bottom,0px));display:flex;align-items:center;gap:8px}
 #bgmBtn[aria-pressed="false"] .icon{color:#ffad96}
-#nightBtn{background:var(--glass);color:var(--paper);border:0;border-radius:999px;padding:8px 14px;font-family:var(--f-body);font-weight:700;cursor:pointer}
-#bgmBtn{background:var(--glass);color:var(--paper);border:0;border-radius:999px;padding:8px 14px;font-family:var(--f-body);font-weight:700;cursor:pointer}
+#nightBtn,#bgmBtn{background:var(--glass);color:var(--paper);border:0;border-radius:50%;width:40px;height:40px;padding:0;display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
+#nightBtn .icon,#bgmBtn .icon{width:20px;height:20px}
 body.briefing #bgmBtn{visibility:hidden}
 #bgmBtn:focus-visible,#nightBtn:focus-visible,.btn:focus-visible{outline:3px solid var(--pop-yellow);outline-offset:2px}
 .icon{display:inline-block;width:1em;height:1em;vertical-align:-.15em;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
-body:has(#resultScreen:not([hidden])) :is(.hud,#statFlight,#nightBtn,#bgmBtn,#joy,#actBtn){visibility:hidden}
+body:has(#resultScreen:not([hidden])) :is(.hud,#statFlight,#nightBtn,#bgmBtn,#joy,#actBtn,#jumpBtn){visibility:hidden}
 .stars .icon{width:34px;height:34px;fill:currentColor;stroke-width:1.5}
 .stars{display:flex;justify-content:center;gap:8px}
 #mission .box .icon{width:12px;height:12px}
@@ -128,21 +145,17 @@ body:has(#resultScreen:not([hidden])) :is(.hud,#statFlight,#nightBtn,#bgmBtn,#jo
 .loading-melon img{display:block;width:5120px;height:160px;max-width:none;animation:loadingMelonTurn 2.8s steps(32) infinite;will-change:transform}
 @keyframes loadingMelonTurn{to{transform:translateX(-100%)}}
 @media(prefers-reduced-motion:reduce){.loading-melon img{animation:none;will-change:auto}}
-body:has(#loadingScreen:not([hidden])) :is(.hud,#statFlight,#nightBtn,#bgmBtn,#joy,#actBtn,#startScreen){visibility:hidden}
+body:has(#loadingScreen:not([hidden])) :is(.hud,#statFlight,#nightBtn,#bgmBtn,#joy,#actBtn,#jumpBtn,#startScreen){visibility:hidden}
 .overlay{position:fixed;inset:0;z-index:20;display:grid;place-items:center;background:rgba(18,19,34,.55);padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
 .panel{background:var(--paper);color:var(--ink);border-radius:16px;padding:26px 26px 22px;width:min(420px,100%);box-shadow:0 10px 0 var(--pop-red),0 20px 60px rgba(0,0,0,.4);text-align:center}
 .panel h1{font-family:var(--f-jp);font-weight:400;font-size:52px;margin:0;line-height:1.05;color:var(--pop-red);text-shadow:3px 3px 0 var(--pop-yellow);text-wrap:balance}
 .panel .sub{font-family:var(--f-display);font-size:18px;margin:6px 0 14px;color:var(--ink)}
 .panel p{font-size:14px;line-height:1.6;margin:0 0 10px;color:#3c3f57}
-body:has(#startScreen:not([hidden])) :is(.hud,#statFlight,#nightBtn,#bgmBtn,#joy,#actBtn){visibility:hidden}
-#startScreen{place-items:center;background:transparent;padding: max(20px,env(safe-area-inset-top,0px)) max(20px,env(safe-area-inset-right,0px)) max(30px,env(safe-area-inset-bottom,0px)) max(20px,env(safe-area-inset-left,0px));overflow-y:auto}
-#startScreen .panel{box-sizing:border-box;width:min(474px,100%);border:3px solid var(--ink)}
+body:has(#startScreen:not([hidden])) :is(.hud,#statFlight,#nightBtn,#bgmBtn,#joy,#actBtn,#jumpBtn){visibility:hidden}
+#startScreen{place-items:center;grid-template-columns:minmax(0,1fr);background:transparent;padding:max(20px,env(safe-area-inset-top,0px)) max(20px,env(safe-area-inset-right,0px)) max(30px,env(safe-area-inset-bottom,0px)) max(20px,env(safe-area-inset-left,0px));overflow-y:auto}
+#startScreen .panel{box-sizing:border-box;width:min(420px,100%);max-width:420px;border-radius:24px;padding:34px 32px 36px;border:3px solid var(--ink)}
 #startScreen h1,.loading-title{white-space:nowrap}
-#startScreen .description{margin:16px 0 20px;text-wrap:balance}
-#startScreen .goal{font-family:var(--f-display);font-size:24px;line-height:1.4;color:var(--ink);margin:18px 0 10px;text-wrap:balance}
-#startScreen .goal b{color:var(--pop-red);font-weight:400}
-#startScreen .mission-meta{font-weight:700;color:var(--ink)}
-#startScreen .mission-tip{font-size:12px;color:#656779}
+#startScreen .description{margin:26px 0 24px;text-wrap:balance}
 .keys{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;text-align:left;font-size:13px;margin:12px auto 18px;width:fit-content}
 .keys kbd{background:var(--ink);color:var(--pop-yellow);border-radius:5px;padding:1px 7px;font-family:var(--f-body);font-weight:700;justify-self:end}
 .btn{background:var(--pop-red);color:#fff;border:0;border-radius:999px;padding:12px 30px;font-family:var(--f-display);font-size:20px;cursor:pointer;box-shadow:0 4px 0 #9d1d16}
@@ -162,15 +175,17 @@ body:has(#startScreen:not([hidden])) :is(.hud,#statFlight,#nightBtn,#bgmBtn,#joy
 .receipt .row.checklist.missed .check{border-color:#c9cbd0}
 .receipt .row.checklist .status{flex:none;font-size:11px}
 .receipt .receipt-divider{border-top:1px dashed #bbb;margin:9px 0 7px}
-#resultScreen{display:flex;flex-direction:column;align-items:center;justify-content:safe center;padding-top:48px;padding-bottom:30px;overflow-y:auto}
-#resultScreen .panel{position:relative;box-sizing:border-box;flex:none;width:min(420px,100%);border-radius:3px 3px 0 0;padding-top:30px;background:#fcfbf8;box-shadow:0 18px 35px rgba(0,0,0,.35);animation:receiptFeed .65s cubic-bezier(.2,.8,.2,1) both}
+#resultScreen{box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;padding-top:48px;padding-bottom:30px;overflow:hidden}
+#resultScreen .receipt-frame{position:relative;flex:none;animation:receiptFeed .65s cubic-bezier(.2,.8,.2,1) both}
+#resultScreen .panel{position:absolute;top:0;left:0;box-sizing:border-box;width:min(420px,calc(100vw - 32px));border-radius:3px 3px 0 0;padding-top:30px;background:#fcfbf8;box-shadow:0 18px 35px rgba(0,0,0,.35);transform:scale(var(--receipt-scale,1));transform-origin:top left}
+#resultScreen .receipt{max-height:none;overflow:visible}
 #resultScreen .panel::after{content:"";position:absolute;left:0;right:0;bottom:-9px;height:9px;background:#fcfbf8;clip-path:polygon(0 0,100% 0,100% 0,98% 100%,96% 0,94% 100%,92% 0,90% 100%,88% 0,86% 100%,84% 0,82% 100%,80% 0,78% 100%,76% 0,74% 100%,72% 0,70% 100%,68% 0,66% 100%,64% 0,62% 100%,60% 0,58% 100%,56% 0,54% 100%,52% 0,50% 100%,48% 0,46% 100%,44% 0,42% 100%,40% 0,38% 100%,36% 0,34% 100%,32% 0,30% 100%,28% 0,26% 100%,24% 0,22% 100%,20% 0,18% 100%,16% 0,14% 100%,12% 0,10% 100%,8% 0,6% 100%,4% 0,2% 100%,0% 0);pointer-events:none}
 @keyframes receiptFeed{from{opacity:0;transform:translateY(-38px) scaleY(.78);transform-origin:top center}to{opacity:1;transform:translateY(0) scaleY(1)}}
-@media(prefers-reduced-motion:reduce){#resultScreen .panel{animation:none}}
+@media(prefers-reduced-motion:reduce){#resultScreen .receipt-frame{animation:none}}
 .score-value{font-family:var(--f-display);font-size:46px;line-height:1.2;color:var(--pop-red);margin:4px 0}
 #scoreBest{font-size:12px;line-height:1.6;margin:4px 0;color:#575a6d}
 #resultMsg{margin-bottom:0}
-#resultScreen .btnrow{flex-wrap:nowrap;gap:6px;margin-top:60px}
+#resultScreen .btnrow{flex-wrap:nowrap;gap:6px;margin-top:24px}
 #resultScreen .btnrow .btn{flex:1;min-width:0;white-space:nowrap;font-size:clamp(11px,3.3vw,15px);padding:10px 5px}
 #resultScreen .btnrow #shareScoreBtn{flex:0 0 46px;display:grid;place-items:center;padding:10px}
 #shareScoreBtn .icon{width:22px;height:22px;stroke-width:2.2}
@@ -186,12 +201,11 @@ body:has(#startScreen:not([hidden])) :is(.hud,#statFlight,#nightBtn,#bgmBtn,#joy
 /* touch controls */
 #joy{position:fixed;z-index:6;left:calc(28px + env(safe-area-inset-left,0px));bottom:calc(40px + env(safe-area-inset-bottom,0px));width:120px;height:120px;border-radius:50%;background:rgba(255,255,255,.12);border:2px solid rgba(255,255,255,.3);pointer-events:none}
 #joyKnob{position:absolute;left:50%;top:50%;width:52px;height:52px;margin:-26px 0 0 -26px;border-radius:50%;background:rgba(255,213,31,.85)}
-#actBtn{position:fixed;z-index:6;right:calc(28px + env(safe-area-inset-right,0px));bottom:calc(70px + env(safe-area-inset-bottom,0px));width:76px;height:76px;border-radius:50%;border:0;background:var(--pop-red);color:#fff;font-family:var(--f-display);font-size:18px;box-shadow:0 4px 0 #9d1d16}
+#actBtn{position:fixed;z-index:6;right:calc(18px + env(safe-area-inset-right,0px));bottom:calc(70px + env(safe-area-inset-bottom,0px));width:64px;height:64px;border-radius:50%;border:0;background:var(--pop-red);color:#fff;font-family:var(--f-display);font-size:18px;box-shadow:0 4px 0 #9d1d16}
 @media (max-width:640px){
   #startScreen{padding:16px;align-items:safe center}
   #startScreen .panel{padding:32px 16px}
   #startScreen h1{font-size:clamp(42px,11.5vw,46px)}
-  #startScreen .goal{font-size:20px}
   #briefScreen{display:flex;flex-direction:column;align-items:center;justify-content:safe flex-end;overflow-y:auto;padding-top:44px;padding-bottom:max(16px,env(safe-area-inset-bottom,0px))}
   #briefScreen .dialogue{flex:none}
   #briefList{grid-template-columns:repeat(3,minmax(0,1fr))}
@@ -199,17 +213,17 @@ body:has(#startScreen:not([hidden])) :is(.hud,#statFlight,#nightBtn,#bgmBtn,#joy
   #dialogueText{font-size:22px}
   #resultScreen{padding-top:24px;padding-bottom:max(24px,env(safe-area-inset-bottom,0px))}
   #resultScreen .panel{padding:22px 16px 20px}
-  #resultScreen .btnrow{margin-top:36px}
+  #resultScreen .btnrow{margin-top:16px}
   #resultScreen .btnrow .btn{font-size:14px}
   #scoreBest{font-size:14px}
   .receipt{max-height:none;font-size:15px;line-height:1.55}
   .receipt .row.checklist .status{font-size:14px}
   #shareLayer{overflow-y:auto}
-  #mission{box-sizing:border-box;left:calc(10px + env(safe-area-inset-left,0px));top:calc(10px + env(safe-area-inset-top,0px));width:55vw;max-width:240px;padding:8px;font-size:12px}
+  #mission{box-sizing:border-box;left:calc(10px + env(safe-area-inset-left,0px));top:calc(10px + env(safe-area-inset-top,0px));width:55vw;max-width:210px;padding:8px;font-size:12px}
   #mission ul{font-size:12px!important}
   #mission h3{font-size:15px}
   #nextStep{font-size:12px}
-  #statFlight{box-sizing:border-box;left:auto;right:calc(10px + env(safe-area-inset-right,0px));top:calc(10px + env(safe-area-inset-top,0px));transform:none;width:calc(45vw - 30px);min-width:0;padding:5px 7px 8px}
+  #statFlight{box-sizing:border-box;left:auto;right:calc(10px + env(safe-area-inset-right,0px));top:calc(10px + env(safe-area-inset-top,0px));transform:none;width:min(172px,calc(45vw - 30px));min-width:0;padding:5px 7px 8px}
   #statFlight.bump{animation:none}
   #statFlight span{font-size:10px}
   #statFlight b{font-size:clamp(24px,8vw,30px)}
@@ -223,6 +237,74 @@ body:has(#startScreen:not([hidden])) :is(.hud,#statFlight,#nightBtn,#bgmBtn,#joy
 @media (prefers-reduced-motion:reduce){#toast{transition:none}}
 body.exploring :is(#mission,#statFlight){display:none}
 #receiveMissionBtn{position:fixed;z-index:6;top:calc(12px + env(safe-area-inset-top,0px));left:max(12px,env(safe-area-inset-left,0px));padding:12px 22px;font-size:20px}
+#mpHud{position:fixed;z-index:6;left:max(12px,env(safe-area-inset-left,0px));top:calc(12px + env(safe-area-inset-top,0px));display:flex;flex-direction:column;gap:8px;width:min(260px,calc(100vw - 24px))}
+#shopBtn{align-self:flex-start;padding:10px 22px;font-size:18px;white-space:nowrap}
+#matchLoading{position:static;box-sizing:border-box;width:56px;height:56px;padding:0;display:grid;place-items:center}
+.match-spinner{box-sizing:border-box;width:28px;height:28px;border:3px solid rgba(255,255,255,.3);border-top-color:var(--pop-yellow);border-radius:50%;animation:matchSpin .7s linear infinite}
+@keyframes matchSpin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.match-spinner{animation-duration:2s}}
+#matchPanel{position:static;pointer-events:auto;padding:10px 12px;font-size:13px}
+#matchPanel h3{margin:0 0 6px;font-family:var(--f-display);font-weight:400;font-size:17px;color:var(--pop-yellow);display:flex;justify-content:space-between;align-items:baseline}
+#matchPanel .match-title{white-space:nowrap}
+.match-code{display:inline-flex;align-items:center;gap:2px}
+#copyMatchCode{display:grid;place-items:center;flex-shrink:0;width:44px;height:44px;padding:0;border:0;border-radius:50%;background:transparent;color:var(--paper);cursor:pointer}
+#copyMatchCode:hover{background:#ffffff18}
+#copyMatchCode:focus-visible{outline:3px solid var(--pop-yellow);outline-offset:2px}
+#copyMatchCode .icon{width:18px;height:18px}
+#matchPanel h3 b{font-family:ui-monospace,monospace;letter-spacing:.12em;color:var(--paper);font-size:15px}
+#matchPanel ul{list-style:none;margin:0 0 8px;padding:0;display:grid;gap:3px}
+#matchPanel li{display:flex;align-items:center;gap:7px;font-weight:700}
+#matchPanel li::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--c)}
+#matchPanel .btnrow{display:flex;flex-wrap:wrap;justify-content:flex-start;gap:6px;border-top:1px solid rgba(255,255,255,.18);margin-top:12px;padding-top:12px}
+#matchPanel .btn{padding:7px 12px;font-size:14px}
+#matchPanel p{margin:8px 0 0;font-size:12px;opacity:.8}
+body:not(.lobby) #mpHud{display:none}
+body.lobby #receiveMissionBtn{display:none}
+#startScreen .name-field{box-sizing:border-box;width:min(300px,100%);margin:0 auto 14px}
+.game-input{box-sizing:border-box;width:100%;height:52px;padding:0 20px;border:2px solid var(--ink);border-radius:26px;font:700 17px/1.4 var(--f-body);background:#fff;color:var(--ink)}
+.game-input:focus-visible{outline:3px solid var(--pop-yellow);outline-offset:2px}
+#startScreen #startBtn{box-sizing:border-box;width:min(300px,100%);height:52px;padding:0 24px;border-radius:26px}
+#startBtn.is-loading{position:relative;color:transparent;cursor:wait}
+#startBtn.is-loading::after{content:"";position:absolute;left:50%;top:50%;width:24px;height:24px;margin:-12px 0 0 -12px;box-sizing:border-box;border:3px solid rgba(255,255,255,.4);border-top-color:#fff;border-radius:50%;animation:matchSpin .7s linear infinite}
+@media(prefers-reduced-motion:reduce){#startBtn.is-loading::after{animation-duration:2s}}
+.mp-tip{margin:14px 0 0;font-size:12px;color:#656779;text-wrap:balance}
+#storeChoice{place-items:center}
+#storeChoice .panel{position:relative;width:min(420px,100%);box-sizing:border-box;text-align:center}
+#storeChoice h2{margin:6px 0 6px;font-family:var(--f-display);font-size:28px;font-weight:400;line-height:1.3}
+#storeChoice .choice-description{margin:0 0 28px;font-size:14px;line-height:1.6;text-wrap:balance}
+#storeChoice .btnrow{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#storeChoice .btnrow .btn{padding:12px 10px;white-space:nowrap;font-size:clamp(16px,4.5vw,20px)}
+#storeChoice .btn:disabled{opacity:.45;cursor:not-allowed}
+#storeChoice .join-entry{margin-top:22px;font-size:13px;color:#656779}
+#joinCodeToggle{min-height:44px;padding:8px 4px;border:0;background:none;color:var(--ink);font:700 14px var(--f-body);text-decoration:underline;text-underline-offset:4px;cursor:pointer}
+#joinCodeToggle:focus-visible{outline:3px solid var(--pop-yellow);outline-offset:3px}
+#joinCodeForm{margin:0;text-align:left}
+#joinCodeDialog{box-sizing:border-box;width:min(420px,calc(100% - 32px));margin:auto;border:0;max-height:calc(100dvh - 40px);overflow:auto;padding:48px 26px 24px}
+#joinCodeDialog::backdrop{background:rgba(18,19,34,.6)}
+#joinCodeDialog h2{margin:0 0 24px;font:400 clamp(21px,5.7vw,26px)/1.4 var(--f-display);text-wrap:balance}
+#joinCodeDialog .btn:disabled{opacity:.45;cursor:not-allowed}
+.join-code-row{display:flex;gap:8px}
+#joinCodeInput{min-width:0;flex:1;text-transform:uppercase}
+.game-input::placeholder{color:#777988;opacity:1;font:inherit}
+.game-input:disabled{opacity:.55;cursor:wait}
+.game-input[aria-invalid="true"]{border-color:#a32720}
+#joinCodeSubmit{flex-shrink:0;padding:10px 16px;font-size:16px}
+#joinCodeStatus{min-height:20px;margin:8px 0 0;font-size:12px;line-height:1.5;color:#a32720}
+#choiceClose,#joinCodeClose{position:absolute;top:12px;right:12px;display:grid;place-items:center;width:36px;height:36px;padding:0;border:0;border-radius:50%;background:transparent;color:var(--ink);cursor:pointer}
+#choiceClose:hover,#joinCodeClose:hover{background:rgba(29,31,51,.08)}
+#choiceClose:focus-visible,#joinCodeClose:focus-visible{outline:3px solid var(--pop-yellow);outline-offset:2px}
+#choiceClose .icon,#joinCodeClose .icon{width:20px;height:20px}
+#mpRank{margin:10px 0;text-align:left}
+#mpRank h3{margin:0 0 6px;font-size:15px}
+#mpRank ol{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+#mpRank li{display:flex;justify-content:space-between;gap:10px;padding:5px 9px;border-radius:8px;background:rgba(0,0,0,.05);font-weight:700}
+#mpRank li.me{background:rgba(224,168,58,.25)}
+#mpRank p{margin:0;font-size:13px;opacity:.7}
+#missionList li.gone{opacity:.5;text-decoration:line-through}
+body.duel-many #briefList{grid-template-columns:repeat(auto-fill,minmax(66px,1fr));gap:5px;max-height:42vh;overflow-y:auto}
+body.duel-many #briefList li{padding:4px 2px;font-size:10px}
+body.duel-many #briefList .thumb{max-width:56px}
+body.duel-many #missionList{max-height:42vh;overflow-y:auto;pointer-events:auto}
 </style>
 
 <!-- Lucide Icons v1.81.0, ISC license: assets/lucide-LICENSE.txt -->
@@ -253,6 +335,7 @@ body.exploring :is(#mission,#statFlight){display:none}
   <path d="M6.084 10H4.5A2.5 2.5 0 0 1 2 7.5V5a1 1 0 0 1 1-1h3" /></symbol>
 <symbol id="icon-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5" /></symbol>
 <symbol id="icon-chevron-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" /></symbol>
+<symbol id="icon-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V4H4v12h4"/></symbol>
 <symbol id="icon-share-2" viewBox="0 0 24 24"><circle cx="18" cy="5" r="3" /><circle cx="6" cy="12" r="3" /><circle cx="18" cy="19" r="3" /><path d="m8.7 10.7 6.6-4.4M8.7 13.3l6.6 4.4" /></symbol>
 <symbol id="icon-x" viewBox="0 0 24 24"><path d="M18 6 6 18" />
   <path d="m6 6 12 12" /></symbol>
@@ -267,7 +350,7 @@ body.exploring :is(#mission,#statFlight){display:none}
   <path d="m12 5 7 7-7 7" /></symbol>
 </defs></svg>
 <div id="game"></div>
-<button class="btn" id="receiveMissionBtn" type="button" hidden>미션 받기</button>
+<button class="btn" id="receiveMissionBtn" type="button" hidden>도톤보리로</button>
 <div id="loadingScreen" role="status" aria-live="polite" aria-busy="true">
   <div>
     <h1 class="loading-title">ドンキ 털기</h1>
@@ -289,25 +372,27 @@ window.addEventListener('error', event => {
 document.getElementById('loadingRetry').addEventListener('click', () => location.reload());
 </script>
 
-<div class="hud card" id="mission"><h3><button id="missionToggle" type="button" aria-expanded="true" aria-controls="missionList"><span>쇼핑 미션</span><span class="mission-head-end"><span class="count" id="missionCount">0/5</span><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-chevron-down"></use></svg></span></button></h3><ul id="missionList"></ul><div id="nextStep"></div></div>
+<div class="hud card" id="mission"><h3><button id="missionToggle" type="button" aria-expanded="true" aria-controls="missionList"><span>쇼핑 미션</span><span class="mission-head-end"><span class="count" id="missionCount">0/5</span><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-chevron-down"></use></svg></span></button></h3><ul id="missionList"></ul><div id="nextStep"></div><button class="btn ghost" id="quitShoppingBtn" type="button" hidden>미션 포기</button></div>
 <div id="statFlight"><span>남은 쇼핑시간</span><b id="timer">4:00</b><div id="clockBar"><div id="clockFill"></div></div></div>
 <div class="hud" id="prompt" hidden></div>
 <div class="hud" id="toast"></div>
-<div class="hud card" id="help"><kbd>W A S D</kbd> 이동 · <kbd>Shift</kbd> 달리기 · <kbd>방향키 / 드래그</kbd> 시점 · <kbd>휠 / 핀치</kbd> 줌<br><kbd>E</kbd> 상품 담기 / 계산 · <kbd>R</kbd> 가방 던지기 · <kbd>Space</kbd> 점프 · 물에서는 수영</div>
+<div id="mpHud"><button class="btn" id="shopBtn" type="button" aria-haspopup="dialog" aria-controls="storeChoice">쇼핑하기</button><div class="hud card" id="matchLoading" hidden role="status" aria-label="대결 방 연결 중"><span class="match-spinner" aria-hidden="true"></span></div><div class="hud card" id="matchPanel" hidden><h3><span class="match-title">대결 방 (<span id="matchCount">1/5</span>)</span><span class="match-code"><b id="matchCode"></b><button id="copyMatchCode" type="button" aria-label="입장 코드 복사" title="입장 코드 복사"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-copy"></use></svg></button></span></h3><ul id="matchMembers"></ul><div class="btnrow"><button class="btn" id="inviteBtn" type="button">링크 복사</button><button class="btn" id="matchStart" type="button">시작!</button><button class="btn ghost" id="matchLeave" type="button">나가기</button></div><p id="matchTip"></p></div></div>
+<div class="hud card" id="help"><kbd>W A S D</kbd> 이동 · <kbd>Shift</kbd> 달리기 · <kbd>방향키 / 드래그</kbd> 시점 · <kbd>휠 / 핀치</kbd> 줌<br><kbd>E</kbd> 친구 밀치기 / 담기 / 계산 · <kbd>R</kbd> 가방 던지기 · <kbd>Space</kbd> 점프 · 물에서는 수영</div>
 <div id="worldControls">
-<button id="bgmBtn" type="button" aria-pressed="true"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-volume-2"></use></svg> BGM</button>
-<button id="nightBtn" type="button"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-moon"></use></svg> 밤으로</button>
+<button id="bgmBtn" type="button" aria-pressed="true" aria-label="배경음악 끄기" title="배경음악 끄기"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-volume-2"></use></svg></button>
+<button id="nightBtn" type="button" aria-label="밤으로" title="밤으로"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-moon"></use></svg></button>
 </div>
 <audio id="bgm" src="bgm.mp3" preload="auto"></audio>
 <div id="joy" hidden><div id="joyKnob"></div></div>
-<button id="actBtn" type="button" hidden>담기</button>
+<button class="mobile-action" id="actBtn" type="button" hidden>밀치기</button>
+<button class="mobile-action" id="jumpBtn" type="button" hidden>점프</button>
 
 <div class="overlay" id="startScreen">
   <div class="panel">
     <h1>ドンキ 털기</h1>
-    <div class="sub">도톤보리 쇼핑 대작전</div>
     <p class="description">정해진 시간내에 친구가 부탁한 물건을 모두 구매하세요</p>
-    <button class="btn" id="startBtn" type="button">친구 만나기</button>
+    <div class="name-field"><input class="game-input" id="nameInput" aria-label="내 이름" maxlength="10" autocomplete="nickname" spellcheck="false"></div>
+    <button class="btn" id="startBtn" type="button">도톤보리로 가기</button>
   </div>
 </div>
 <div class="overlay" id="briefScreen" hidden role="dialog" aria-modal="true" aria-labelledby="friendName" aria-describedby="dialogueText">
@@ -319,20 +404,44 @@ document.getElementById('loadingRetry').addEventListener('click', () => location
     <div class="dialogue-footer"><span id="dialogueHint"></span><button class="btn" id="goBtn" type="button">응, 뭐 사다 줄까?</button></div>
   </div>
 </div>
-<div class="overlay" id="resultScreen" hidden>
+<div class="overlay" id="storeChoice" hidden role="dialog" aria-modal="true" aria-labelledby="choiceTitle" aria-describedby="choiceDescription">
   <div class="panel">
+    <button id="choiceClose" type="button" aria-label="닫기" title="닫기"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-x"></use></svg></button>
+    <h2 id="choiceTitle">어떻게 털까?</h2>
+    <p class="choice-description" id="choiceDescription">정해진 시간안에 친구가 부탁한 물건을 빠르게 찾고<br>카운터에서 계산까지 완료하세요</p>
+    <div class="btnrow"><button class="btn" id="soloBtn" type="button">혼자 하기</button><button class="btn" id="duelBtn" type="button">대결방 만들기</button></div>
+    <div class="join-entry"><span>초대받았나요?</span> <button id="joinCodeToggle" type="button" aria-expanded="false" aria-controls="joinCodeDialog" aria-haspopup="dialog">코드로 참가</button></div>
+
+  </div>
+</div>
+<dialog class="panel" id="joinCodeDialog" aria-labelledby="joinCodeTitle">
+  <button id="joinCodeClose" type="button" aria-label="코드 입력 닫기" title="닫기"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-x"></use></svg></button>
+  <h2 id="joinCodeTitle">입장 코드를 입력하세요</h2>
+    <form id="joinCodeForm" novalidate>
+      <div class="join-code-row"><input class="game-input" id="joinCodeInput" aria-label="입장 코드 5자리" type="text" maxlength="5" placeholder="예: SPZW7" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-describedby="joinCodeStatus"><button class="btn" id="joinCodeSubmit" type="submit">참가하기</button></div>
+      <p id="joinCodeStatus" role="status" aria-live="polite"></p>
+    </form>
+</dialog>
+<dialog class="panel" id="quitShoppingDialog" aria-labelledby="quitShoppingTitle" aria-describedby="quitShoppingDescription">
+  <h2 id="quitShoppingTitle">미션을 포기할까요?</h2>
+  <p id="quitShoppingDescription">이번 쇼핑은 저장되지 않고 거리로 돌아가요.</p>
+  <div class="btnrow"><button class="btn ghost" id="keepShoppingBtn" type="button" autofocus>계속 쇼핑</button><button class="btn" id="confirmQuitShopping" type="button">미션 포기</button></div>
+</dialog>
+<div class="overlay" id="resultScreen" hidden>
+  <div class="receipt-frame"><div class="panel">
     <div class="sub" style="margin-top:0">お会計 · 영수증</div>
     <div class="stars" id="stars"></div>
     <div class="score-value" id="scoreValue">0점</div>
     <p id="scoreBest"></p>
     <div class="receipt" id="receipt"></div>
+    <div id="mpRank" hidden></div>
     <p id="resultMsg"></p>
     <div class="btnrow">
-      <button class="btn" id="againBtn" type="button">새 미션 받기</button>
+      <button class="btn" id="againBtn" type="button">도톤보리로 돌아가기</button>
       <button class="btn ghost" id="exploreBtn" type="button">구경하기</button>
       <button class="btn ghost" id="shareScoreBtn" type="button" aria-label="공유하기" title="공유하기"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-share-2"></use></svg></button>
     </div>
-  </div>
+  </div></div>
 </div>
 
 <div class="overlay" id="shareLayer" hidden role="dialog" aria-modal="true" aria-labelledby="shareLayerTitle">
@@ -536,36 +645,50 @@ scene.add(sun, sun.target);
 
 /* ================= two-level river promenade ================= */
 const X0=-120,X1=120;
-const RIVER={upperNorth:34,waterNorth:39,waterSouth:66,upperSouth:71,lowerY:-3.85,waterY:-4.2};
-const stairs=[{x0:-25,x1:-13,z0:34,z1:36.6},{x0:55,x1:67,z0:34,z1:36.6},{x0:-25,x1:-13,z0:68.4,z1:71},{x0:55,x1:67,z0:68.4,z1:71}];
+const RIVER={upperNorth:36,waterNorth:41,waterSouth:64,upperSouth:69,lowerY:-3.85,waterY:-4.2};
+const stairs=[{x0:-25,x1:-13,z0:36,z1:38.6},{x0:55,x1:67,z0:36,z1:38.6},{x0:-25,x1:-13,z0:66.4,z1:69},{x0:55,x1:67,z0:66.4,z1:69}];
 function groundHeight(p) {
   if (p.x > DK.x0 && p.x < DK.x1 && p.z > DK.z0 && p.z < DK.z1) {
     if (p.x >= ST.x0 && p.x <= ST.x1 && p.z >= ST.z0 && p.z <= ST.z1) return F2 * clamp((ST.z1 - p.z) / (ST.z1 - ST.z0), 0, 1);
     return (p.y || 0) >= F2 - 0.4 ? F2 : 0; // only stand on the 2F slab when actually up there
   }
   const bridge=(p.x>=30&&p.x<=42)||(p.x>=-93&&p.x<=-81);
-  if(bridge&&p.z>=34&&p.z<=71&&p.y>-1) return 0;
+  if(bridge&&p.z>=RIVER.upperNorth&&p.z<=RIVER.upperSouth&&p.y>-1) return 0;
   for(const stair of stairs) if(p.x>=stair.x0&&p.x<=stair.x1&&p.z>=stair.z0&&p.z<=stair.z1)
     return RIVER.lowerY*clamp((p.x-stair.x0-1)/(stair.x1-stair.x0-1),0,1);
-  if((p.z>=34&&p.z<=39)||(p.z>=66&&p.z<=71))return RIVER.lowerY;
-  if(p.z>39&&p.z<66)return RIVER.waterY;
+  if((p.z>=RIVER.upperNorth&&p.z<=RIVER.waterNorth)||(p.z>=RIVER.waterSouth&&p.z<=RIVER.upperSouth))return RIVER.lowerY;
+  if(p.z>RIVER.waterNorth&&p.z<RIVER.waterSouth)return RIVER.waterY;
   return 0;
 }
-block(X0,X1,-3,0,-60,34,'#aaa69f',{cast:false});
-block(X0,X1,-3,0,71,121,'#aaa69f',{cast:false});
-block(X0,X1,-0.1,0.02,28,34,'#b7ac96',{cast:false});
-block(X0,X1,-0.1,0.02,71,77,'#b7ac96',{cast:false});
-for(const [a,b] of [[34,39],[66,71]]) {
+block(X0,X1,-3,0,-60,36,'#aaa69f',{cast:false});
+block(X0,X1,-3,0,69,121,'#aaa69f',{cast:false});
+block(X0,X1,-0.1,0.02,28,36,'#b7ac96',{cast:false});
+block(X0,X1,-0.1,0.02,69,77,'#b7ac96',{cast:false});
+// Shop-front sidewalks (8 m wide): flat low-poly paver texture laid on top, plus a darker curb band by the railing.
+const paverTex=canvasTex(512,512,g=>{
+  // 4×4 large square stone slabs (0.8 m each) with thin grout and gentle tone variation.
+  const tones=['#c2b9a6','#b9b09c','#c9c1ae','#b3aa96','#bfb6a2','#c6bda9'];
+  g.fillStyle='#958d7f';g.fillRect(0,0,512,512);
+  for(let r=0;r<4;r++)for(let c=0;c<4;c++){
+    g.fillStyle=tones[(r*5+c*3+((r*c)%2)*2)%tones.length];g.fillRect(c*128+3,r*128+3,122,122);
+    g.fillStyle='rgba(255,255,255,.08)';g.fillRect(c*128+3,r*128+3,122,5);
+  }
+});
+paverTex.wrapS=paverTex.wrapT=THREE.RepeatWrapping;paverTex.repeat.set((X1-X0)/3.2,8/3.2);
+const paverMat=new THREE.MeshStandardMaterial({map:paverTex,roughness:0.95});
+for(const zc of [32,73]){const pv=new THREE.Mesh(new THREE.PlaneGeometry(X1-X0,8),paverMat);pv.rotation.x=-Math.PI/2;pv.position.set(0,0.028,zc);pv.receiveShadow=true;scene.add(pv);}
+for(const [a,b] of [[35.5,35.95],[69.05,69.5]])block(X0,X1,0,0.035,a,b,'#8a857a',{cast:false});
+for(const [a,b] of [[RIVER.upperNorth,RIVER.waterNorth],[RIVER.waterSouth,RIVER.upperSouth]]) {
   block(X0,X1,-5.5,RIVER.lowerY,a,b,'#9d9584',{cast:false,material:[mat('#4e5e53'),mat('#4e5e53'),mat('#9d9584'),mat('#4e5e53'),mat('#4e5e53'),mat('#4e5e53')]});
   for(let x=X0;x<X1;x+=1.2)block(x,x+0.035,RIVER.lowerY,RIVER.lowerY+0.012,a+0.035,b-0.035,'#77766c',{cast:false});
 }
 // Tall upper retaining wall, lower embankment and deep river bed.
-for(const z of [34,70.8]) block(X0,X1,RIVER.lowerY,0,z,z+0.2,'#797c71',{cast:false});
+for(const z of [36,68.8]) block(X0,X1,RIVER.lowerY,0,z,z+0.2,'#797c71',{cast:false});
 // The promenade slab owns the river-facing surface: no coplanar second wall.
-block(X0,X1,-5.7,-5.5,39,66,'#354c47',{cast:false});
-for(let x=X0;x<X1;x+=2)for(const z of [34.21,70.79])for(let y=RIVER.lowerY+0.2;y<0;y+=0.6)block(x,x+1.8,y,y+0.035,z,z+0.025,'#5c655d',{cast:false});
+block(X0,X1,-5.7,-5.5,41,64,'#354c47',{cast:false});
+for(let x=X0;x<X1;x+=2)for(const z of [36.21,68.79])for(let y=RIVER.lowerY+0.2;y<0;y+=0.6)block(x,x+1.8,y,y+0.035,z,z+0.025,'#5c655d',{cast:false});
 // Water is traversable by swimming; bridge decks remain above it.
-const waterGeo=new THREE.PlaneGeometry(X1-X0,27,80,12).toNonIndexed();waterGeo.rotateX(-Math.PI/2);
+const waterGeo=new THREE.PlaneGeometry(X1-X0,23,80,10).toNonIndexed();waterGeo.rotateX(-Math.PI/2);
 const waterBase=waterGeo.attributes.position.array.slice();
 const water=new THREE.Mesh(waterGeo,new THREE.MeshStandardMaterial({color:0x436c63,flatShading:true,roughness:0.35,metalness:0.05,transparent:true,opacity:0.92}));
 water.position.set(0,RIVER.waterY,52.5);water.receiveShadow=true;scene.add(water);
@@ -576,7 +699,7 @@ function railing(x0,x1,z,color='#414946',base=0,solid=false) {
   if(solid)addCollider(x0,x1,z-0.05,z+0.05,base-0.2,base+1.2);
 }
 // Upper guardrail has openings only at stairs and bridges.
-for(const z of [33.95,71.05])for(const [a,b] of [[X0,-93],[-81,-25],[-23,30],[42,55],[57,X1]])railing(a,b,z,'#515b50',0,true);
+for(const z of [35.95,69.05])for(const [a,b] of [[X0,-93],[-81,-25],[-23,30],[42,55],[57,X1]])railing(a,b,z,'#515b50',0,true);
 
 // Twelve shallow steps run parallel to the river, leaving a continuous lower path.
 for(const stair of stairs) {
@@ -587,7 +710,7 @@ for(const stair of stairs) {
     block(a,b,RIVER.lowerY-0.15,y,stair.z0,stair.z1,'#b8b5a5',{cast:false});
     block(a,a+0.04,y,y+0.025,stair.z0,stair.z1,'#ddd6bb',{cast:false});
   }
-  const edge=stair.z0===34?stair.z1:stair.z0;
+  const edge=stair.z0===RIVER.upperNorth?stair.z1:stair.z0;
   for(let i=0;i<12;i++) {
     const x=stair.x0+i,y=RIVER.lowerY*clamp((x-stair.x0-1)/(len-1),0,1);
     block(x,x+0.05,y,y+0.95,edge,edge+0.05,'#67766a',{cast:false});
@@ -599,17 +722,17 @@ for(const stair of stairs) {
 const lampMats=[];
 // Bridges keep the street level; people can pass beneath on the lower promenade.
 for(const [a,b] of [[30,42],[-93,-81]]) {
-  block(a,b,-0.25,0.06,33.5,71.5,'#a7a099');
+  block(a,b,-0.25,0.06,35.5,69.5,'#a7a099');
   for(const x of [a,b]) {
-    block(x-0.12,x+0.12,0,1.15,34,71,'#7b8277');addCollider(x-0.12,x+0.12,34,71,-0.2,1.5);
+    block(x-0.12,x+0.12,0,1.15,36,69,'#7b8277');addCollider(x-0.12,x+0.12,36,69,-0.2,1.5);
   }
-  for(const x of [a+0.5,b-0.5])for(const z of [34.3,70.7]) {
+  for(const x of [a+0.5,b-0.5])for(const z of [36.3,68.7]) {
     block(x-0.08,x+0.08,0,3.4,z-0.08,z+0.08,'#3e5146');
     const l=new THREE.Mesh(new THREE.IcosahedronGeometry(0.28,0),new THREE.MeshStandardMaterial({color:0xfff3d0,emissive:0xffd890,emissiveIntensity:0.2,flatShading:true}));l.position.set(x,3.6,z);scene.add(l);lampMats.push(l.material);
   }
 }
 // Low walkway lights emphasize the height difference after dark.
-for(const z of [35,70])for(let x=-110;x<115;x+=12) {
+for(const z of [37,68])for(let x=-110;x<115;x+=12) {
   if(stairs.some(t=>x>t.x0-1&&x<t.x1+1))continue;
   block(x-0.08,x+0.08,RIVER.lowerY,RIVER.lowerY+0.9,z-0.08,z+0.08,'#536355');
   const m=new THREE.MeshStandardMaterial({color:'#fff0bd',emissive:'#ffda82',emissiveIntensity:0.2});lampMats.push(m);
@@ -711,7 +834,7 @@ function facadeSign(text, x, y, z, w, h, bg, fg, dir=1, vertical=false) {
   m.position.set(x,y,z); m.rotation.y = dir > 0 ? 0 : Math.PI; scene.add(m); return m;
 }
 // Cruise operator map establishes the east-side Tazaemon-bashi pier.
-facadeSign('太左衛門橋',36,1.1,33.4,5,0.65,'#49443a','#eee2c7',-1);
+facadeSign('太左衛門橋',36,1.1,35.4,5,0.65,'#49443a','#eee2c7',-1);
 facadeSign('とんぼりリバークルーズ',20,2.8,31.7,7,0.8,'#ffd331','#204e7a');
 block(16,24,0.05,0.3,30,33.4,'#8d7960');
 for (const x of [16.3,23.7]) block(x,x+0.08,0.3,3.1,31,31.1,'#6b6c62');
@@ -721,7 +844,7 @@ facadeSign('一乱',-40,12.5,28.35,8,5.5,'#b51c22','#fff3dc');
 facadeSign('天然とんこつラーメン',-40,8.8,28.36,12,1.3,'#172d24','#f6e8c7');
 facadeSign('道頓堀',51,17,28.2,8,3,'#272c31','#e9d7ac');
 
-facadeSign('戎橋',-87,1,33.35,4,0.65,'#66675d','#f5ecd9',-1);
+facadeSign('戎橋',-87,1,35.35,4,0.65,'#66675d','#f5ecd9',-1);
 // A simplified, hand-drawn Glico running-man billboard near Ebisu-bashi.
 const runnerTex = canvasTex(512,768,(g,w,h)=>{
   g.fillStyle='#15348a';g.fillRect(0,0,w,h);
@@ -1210,8 +1333,8 @@ for (const gx of GX) for (const [segmentStart, segmentEnd] of SEGS) {
   }
   block(gx - 0.6, gx + 0.6, fy, fy + 0.3, z0, z1, '#cfd2d8');
   addCollider(gx - 0.62, gx + 0.62, z0, z1, fy - 0.5, fy + 3.4);
-  block(gx - 0.05, gx + 0.05, fy + 0.3, fy + 3.25, z0, z1, '#d9dce2', { blocker: true });
-  { const cb = new THREE.Mesh(new THREE.BoxGeometry(1.3, 3.3, z1 - z0 + 0.1)); cb.position.set(gx, fy + 1.65, cz); cb.visible = false; scene.add(cb); cb.updateMatrixWorld(); blockers.push(cb); }
+  block(gx - 0.05, gx + 0.05, fy + 0.3, fy + 3.25, z0, z1, '#d9dce2', { blocker: true }).userData.seeThrough = true;
+  { const cb = new THREE.Mesh(new THREE.BoxGeometry(1.3, 3.3, z1 - z0 + 0.1)); cb.position.set(gx, fy + 1.65, cz); cb.visible = false; cb.userData.seeThrough = true; scene.add(cb); cb.updateMatrixWorld(); blockers.push(cb); }
   for (const s of [-1, 1]) {
     const prod = fi++ % DISPLAY.length;
     for (const ly of LEVELS) {
@@ -1363,7 +1486,7 @@ wagon(-6, 11.5); wagon(-10.5, 11.5); wagon(-3, 13); wagon(16.3, 10.5, Math.PI / 
   // aisle-side stringer wall (solid below the treads) + handrail; the other side is the shop wall
   for (let i = 0; i < N; i += 2) for (const [xa, xb] of [[ST.x1, ST.x1 + 0.12], [ST.x0 - 0.12, ST.x0]])
     addCollider(xa, xb, ST.z1 - (i + 2) * run, ST.z1 - i * run, -Infinity, (i + 1.5) * rise + 0.95); // jumpable: only blocks below the handrail top
-  for (let i = 0; i < N; i += 2) for (const [xa, xb] of [[ST.x1, ST.x1 + 0.12], [ST.x0 - 0.12, ST.x0]]) block(xa, xb, 0, (i + 1.5) * rise + 0.9, ST.z1 - (i + 2) * run, ST.z1 - i * run, '#e8352b', { cast: false, blocker: true });
+  for (let i = 0; i < N; i += 2) for (const [xa, xb] of [[ST.x1, ST.x1 + 0.12], [ST.x0 - 0.12, ST.x0]]) block(xa, xb, 0, (i + 1.5) * rise + 0.9, ST.z1 - (i + 2) * run, ST.z1 - i * run, '#e8352b', { cast: false, blocker: true }).userData.seeThrough = true;
   addCollider(ST.x0, ST.x1, ST.z0 - 0.1, ST.z0, -Infinity, 3); // 1F: can't slip under the top of the flight
   // 2F guard rails around the stairwell (open at the back, where the stairs arrive on the landing)
   for (const [x0, x1, z0, z1] of [[ST.x1 + 0.12, ST.x1 + 0.24, ST.z0, ST.z1 + 0.24], [ST.x0 - 0.24, ST.x0 - 0.12, ST.z0, ST.z1 + 0.24], [ST.x0 - 0.24, ST.x1 + 0.24, ST.z1 + 0.12, ST.z1 + 0.24]]) {
@@ -1629,7 +1752,7 @@ for (const c of colliders) if (c.maxY === Infinity && c.x0 >= DK.x0 + 0.5 - 1e-6
 const capsule = (r, len, color) => { const m = new THREE.Mesh(new THREE.CapsuleGeometry(r, len, 3, 8), mat(color)); m.castShadow = true; return m; };
 const longHairGeometry = new THREE.IcosahedronGeometry(1, 1);
 function makeChar({ body = '#3a7bd5', skin = '#e9c19f', legs = '#2c2f3e', apron = null, hair = null, hairStyle = 'short', scale = 1 } = {}) {
-  const g = new THREE.Group();
+  const g = new THREE.Group(); g.userData.keepSolid = true; // see-through mask never cuts characters
   const limb = (x, y, r, len, color) => { const pivot = new THREE.Group(); pivot.position.set(x, y, 0); const m = capsule(r, len, color); m.position.y = -len / 2 - r; pivot.add(m); g.add(pivot); return pivot; };
   const legL = limb(-0.15, 1.04, 0.12, 0.78, legs), legR = limb(0.15, 1.04, 0.12, 0.78, legs);
   const knees=[];
@@ -1738,7 +1861,7 @@ const hairs = ['#2a1d16', '#111', '#6b4a2b', '#d9b36b', '#8a8a8a', null];
 function addWalker(path, { speed = rand(1.1, 1.7), apron = null, body = pick(bodyCols), wait = 0 } = {}) {
   const hairStyle = npcs.length % 3 === 0 ? 'long' : 'short';
   const c = makeChar({ body, skin: pick(skins), hair: pick(hairStyle === 'long' ? hairs.filter(Boolean) : hairs), hairStyle, apron, legs: pick(['#2c2f3e', '#4a4f6b', '#3b2e2a']) });
-  c.pushX=0;c.pushZ=0;c.stumble=0;c.shoveCooldown=0;
+  c.pushX=0;c.pushZ=0;c.stumble=0;c.shoveCooldown=0;c.shoveSide=1;
   c.visual=new THREE.Group();for(const part of [...c.g.children])c.visual.add(part);c.g.add(c.visual);
   c.fallAxis=new THREE.Vector3(1,0,0);
   c.path = path; c.i = 1; c.speed = speed * 1.15; c.wait = wait; c.g.position.set(path[0][0], 0, path[0][1]); scene.add(c.g); npcs.push(c); return c;
@@ -1772,9 +1895,19 @@ function frontWalkPath(x0, x1, z) {
   // Retrace the detour on the way back instead of closing the loop through the cart.
   return route.length < 2 ? [route[0], route[0]] : [...route, ...route.slice(1, -1).reverse()];
 }
-for (let i = 0; i < 10; i++) { const z = rand(29, 33); addWalker(frontWalkPath(rand(-90, 90), rand(-90, 90), z)); }
-for (let i = 0; i < 4; i++) { const z = rand(36, 69); addWalker([[rand(31, 41), z], [rand(31, 41), rand(36, 69)]], { speed: 0.7 }); }
-for(const z of [37.6,67.4])for(let i=0;i<6;i++){
+for (let i = 0; i < 10; i++) {
+  const z = rand(29, 35), x0 = rand(-90, 90);
+  let x1 = rand(-90, 90);
+  if (Math.abs(x1 - x0) < 20) x1 = x0 > 0 ? x0 - 20 : x0 + 20;
+  addWalker(frontWalkPath(x0, x1, z));
+}
+for (let i = 0; i < 4; i++) {
+  const z = rand(36, 69);
+  let endZ = rand(36, 69);
+  if (Math.abs(endZ - z) < 10) endZ = z > 52.5 ? z - 10 : z + 10;
+  addWalker([[rand(31, 41), z], [rand(31, 41), endZ]], { speed: .7 });
+}
+for(const z of [39.6,65.4])for(let i=0;i<6;i++){
   const c=addWalker([[-110+i*12,z],[110-i*12,z]],{speed:rand(0.7,1.1)});c.lowerPromenade=true;c.g.position.y=RIVER.lowerY;
 }
 // shoppers inside DONKI
@@ -1783,6 +1916,15 @@ addWalker([[15, 26], [15, -6], [10, -6], [10, 13.2], [-1, 13.2], [-1, 19.9], [10
 addWalker([[-5, 13], [-5, 26], [-9, 26], [-9, 13]], { speed: 0.8 });
 addWalker([[5, 19.9], [5, 26], [10, 26], [10, 19.9]], { speed: 0.85 });
 addWalker([[-14.4,-4],[-14.4,5],[-14.4,8.3],[-3,8.3]],{speed:0.9});
+// A few 2F shoppers browse separate aisles without crossing shelves or the stair landing.
+for (const [path, speed] of [
+  [[[-10, -4.5], [-10, -0.5]], 0.65],
+  [[[0, 3], [0, 6.5]], 0.75],
+  [[[5, 15], [5, 18.5]], 0.7]
+]) {
+  const shopper = addWalker(path, { speed });
+  shopper.g.position.y = F2;
+}
 // register staff with apron (stands still, faces the customer side)
 const staff = makeChar({ body: '#1f3c88', apron: '#ff8a1a', skin: '#d8b08c', hair: '#111' });
 staff.g.position.set(13.5, 0, 22.9); staff.g.rotation.y = -Math.PI / 2; scene.add(staff.g);
@@ -1850,17 +1992,18 @@ for(const sign of [-1,1]) {
 /* ================= input ================= */
 const keys = {};
 addEventListener('keydown', e => {
+  if (document.activeElement?.matches('input, textarea') || !$('storeChoice').hidden || $('quitShoppingDialog').open) return; // store entrance dialog open: no walking, jumping or grabbing
   if (e.code === 'Space' || e.code.startsWith('Arrow')) e.preventDefault();
   keys[e.code] = true;
   if (e.repeat) return;
-  if (e.code === 'KeyE') interact();
+  if (e.code === 'KeyE') usePrimaryAction();
   if (e.code === 'KeyR') throwShoppingBag();
   if (e.code === 'Space' && !e.repeat) jump();
 });
 addEventListener('blur', () => { for (const key in keys) keys[key] = false; });
 addEventListener('keyup', e => { keys[e.code] = false; });
 let yaw = 0, pitch = 0.34, dist = 8;
-const CAMERA_DISTANCE = { min: 1.5, outdoorMax: 120, indoorMax: 8, entry: 3.6 };
+const CAMERA_DISTANCE = { min: 1.5, outdoorMax: 120, indoorMax: 8, entry: 4.9 };
 let outdoorDistance = dist;
 let lastManualCam = -1e9; // ms; auto-follow pauses after drag or arrow-key camera input
 function updateKeyboardCamera(dt) {
@@ -1943,12 +2086,13 @@ cvs.addEventListener('gesturechange', e => {
 cvs.addEventListener('gestureend', e => e.preventDefault(), { passive: false });
 addEventListener('blur', () => { touchPoints.clear(); pinching = false; pinchDistance = 0; drag = null; stopJoy(); });
 const actBtn = document.getElementById('actBtn');
-actBtn.addEventListener('click', interact);
+actBtn.addEventListener('click', usePrimaryAction);
+document.getElementById('jumpBtn').addEventListener('click', () => { if (mpCanAct()) jump(); });
 
 /* ================= audio ================= */
 let actx = null;
-// All effects and the friend's voice go through one boosted bus (with a limiter so loud chords don't clip).
-const SFX_GAIN = 1.9;
+// Keep effects above the music without amplifying every short tone into a spike.
+const SFX_GAIN = 1.3;
 let sfxBus = null;
 function sfxOut() {
   if (!sfxBus || sfxBus.context !== actx) {
@@ -2018,13 +2162,14 @@ async function speakFriend(text) {
 addEventListener('blur', stopFriendVoice);
 document.addEventListener('visibilitychange', () => { if (document.hidden) stopFriendVoice(); });
 const sfx = {
-  bump: (hard) => { tone(hard ? 150 : 190, 0, 0.09, 'triangle', hard ? 0.07 : 0.04); tone(hard ? 95 : 120, 0.02, 0.12, 'sine', hard ? 0.08 : 0.045); },
-  crash: () => { [880, 620, 990, 440, 760, 330, 560].forEach((f, i) => tone(f, i * 0.045, 0.09, i % 2 ? 'square' : 'triangle', 0.05)); tone(90, 0, 0.35, 'sawtooth', 0.06); },
-  pick: () => { tone(880, 0, 0.08); tone(1320, 0.07, 0.1); },
-  drop: () => { tone(500, 0, 0.08, 'triangle'); tone(330, 0.06, 0.1, 'triangle'); },
+  enter: () => { [523, 659, 784].forEach((f, i) => tone(f, i * 0.09, 0.2, 'triangle', 0.06)); },
+  bump: (hard) => { tone(hard ? 150 : 190, 0, 0.09, 'triangle', hard ? 0.06 : 0.045); tone(hard ? 95 : 120, 0.02, 0.12, 'sine', hard ? 0.065 : 0.05); },
+  crash: () => { [880, 620, 990, 440, 760, 330, 560].forEach((f, i) => tone(f, i * 0.045, 0.09, i % 2 ? 'square' : 'triangle', 0.04)); tone(90, 0, 0.35, 'sawtooth', 0.045); },
+  pick: () => { tone(880, 0, 0.08, 'square', 0.04); tone(1320, 0.07, 0.1, 'square', 0.04); },
+  drop: () => { tone(500, 0, 0.08, 'triangle', 0.06); tone(330, 0.06, 0.1, 'triangle', 0.06); },
   jingle: () => { [523, 659, 784, 659, 880, 784, 659, 784].forEach((f, i) => tone(f, i * 0.13, 0.12, 'square', 0.035)); },
-  register: () => { tone(1568, 0, 0.12, 'triangle', 0.08); tone(2093, 0.1, 0.35, 'triangle', 0.08); },
-  alarm: () => { for (let i = 0; i < 6; i++) tone(i % 2 ? 700 : 950, i * 0.14, 0.13, 'sawtooth', 0.04); },
+  register: () => { tone(1568, 0, 0.12, 'triangle', 0.06); tone(2093, 0.1, 0.35, 'triangle', 0.06); },
+  alarm: () => { for (let i = 0; i < 6; i++) tone(i % 2 ? 700 : 950, i * 0.14, 0.13, 'sawtooth', 0.03); },
 };
 
 /* ================= game state ================= */
@@ -2058,8 +2203,27 @@ function renderScore(found, paid, underBudget, ranked = true) {
   $('shareScoreBtn').hidden = !ranked;
   scoreShareText = `돈키호테 쇼핑점수\n🛍️ ${result.total.toLocaleString('ko-KR')}점\n✔️ 구매 완료 ${result.purchased}/5 · 남은 시간 ${fmtTime(result.seconds)}`;
 }
-const state = { exploring: false, started: false, mission: [], cart: [], t: 0, inside: false, paidOnce: false, timerOn: true, bagThrown: false };
+const state = { exploring: false, started: false, mission: [], cart: [], t: 0, inside: false, paidOnce: false, timerOn: true, bagThrown: false, taken: [], lobby: false };
 const $ = id => document.getElementById(id);
+const resultScreen = $('resultScreen');
+const receiptFrame = resultScreen.querySelector('.receipt-frame');
+const receiptPanel = receiptFrame.querySelector('.panel');
+function fitResultReceipt() {
+  if (resultScreen.hidden) return;
+  const style = getComputedStyle(resultScreen);
+  const availableWidth = resultScreen.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
+  const availableHeight = resultScreen.clientHeight - parseFloat(style.paddingTop) - parseFloat(style.paddingBottom);
+  const width = receiptPanel.offsetWidth;
+  const height = receiptPanel.offsetHeight + 9; // Torn paper edge extends below the panel.
+  if (!width || !height) return;
+  const scale = Math.min(1, availableWidth / width, availableHeight / height);
+  receiptPanel.style.setProperty('--receipt-scale', scale);
+  receiptFrame.style.width = `${width * scale}px`;
+  receiptFrame.style.height = `${height * scale}px`;
+}
+new ResizeObserver(fitResultReceipt).observe(receiptPanel);
+new ResizeObserver(fitResultReceipt).observe(resultScreen);
+document.fonts.ready.then(fitResultReceipt);
 $('missionToggle').addEventListener('click', () => {
   const collapsed = $('mission').classList.toggle('collapsed');
   $('missionToggle').setAttribute('aria-expanded', String(!collapsed));
@@ -2765,7 +2929,7 @@ const hiddenFor = id => hiddenItems.find(h => h.id === id);
 function updateHidden(T) {
   const p = player.g.position;
   for (const h of hiddenItems) {
-    const found = state.cart.includes(h.id);
+    const found = state.cart.includes(h.id) || state.taken.includes(h.id);
     h.group.visible = !found;
     if (found) continue;
     const d = Math.hypot(p.x - h.pos.x, p.z - h.pos.z);
@@ -2798,7 +2962,7 @@ function newMission() {
 function cartTotal() { return state.cart.reduce((s, i) => s + CATALOG[i].p, 0); }
 function renderNextStep() {
   const ns = $('nextStep');
-  const complete = state.mission.length > 0 && state.mission.every(id => state.cart.includes(id));
+  const complete = state.cart.length > 0 && state.mission.length > 0 && state.mission.every(id => state.cart.includes(id) || state.taken.includes(id));
   if (complete) ns.innerHTML = `${icon('check')} 다 모았어요! 계산대(레지)로 ${icon('arrow-right')}`;
   else {
     const floors = [{ found: 0, total: 0 }, { found: 0, total: 0 }];
@@ -2813,6 +2977,8 @@ function renderNextStep() {
   ns.classList.toggle('go', complete);
 }
 function renderHUD() {
+  for (const id of ['jumpBtn','actBtn']) $(id).hidden = !isTouch || !state.started || !$('briefScreen').hidden;
+  $('quitShoppingBtn').hidden = state.exploring || !state.mission.length || !state.timerOn;
   document.body.classList.toggle("exploring", state.exploring);
   $('receiveMissionBtn').hidden = !state.exploring;
   const foundN = state.mission.filter(i => state.cart.includes(i)).length;
@@ -2820,7 +2986,7 @@ function renderHUD() {
   state.lastFound = foundN;
   $('missionCount').textContent = `${foundN}/${state.mission.length}`;
   renderNextStep();
-  $('missionList').innerHTML = state.mission.map(i => { const done = state.cart.includes(i); return `<li class="${done ? 'done' : ''}"><span class="box">${done ? icon('check') : ''}</span>${CATALOG[i].n}${done ? '<span class="aisle">찾음</span>' : ''}</li>`; }).join('');
+  $('missionList').innerHTML = mpMissionRows();
   // basket contents
   basket.visible = !state.exploring && (state.cart.length > 0 || (state.inside && !state.bagThrown));
   player.holding = basket.visible;
@@ -2829,7 +2995,12 @@ function renderHUD() {
   state.cart.slice(-8).forEach((id, k) => { const m = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.14, 0.1), mat(CATALOG[id].c)); m.position.set(-0.17 + (k % 4) * 0.11, 0.18, -0.06 + Math.floor(k / 4) * 0.12); basketItems.add(m); });
 }
 let toastT = 0;
-function toast(msg, sec = 1.8, iconName = null) { const t = $('toast'); t.innerHTML = iconName ? icon(iconName) + ' ' : ''; t.append(document.createTextNode(msg)); t.classList.add('show'); toastT = sec; }
+function toast(msg, sec = 1.8, iconName = null, itemId = null) {
+  const t = $('toast'); t.innerHTML = '';
+  if (itemId != null) { const img = new Image(); img.className = 'toast-item'; img.alt = ''; img.src = itemThumb(itemId); img.style.animationDuration = sec + 's'; t.append(img); }
+  const line = document.createElement('div'); line.innerHTML = iconName ? icon(iconName) + ' ' : ''; line.append(document.createTextNode(msg)); t.append(line);
+  t.classList.add('show'); toastT = sec;
+}
 
 // Tossed props own their geometry; cached materials remain shared.
 const thrownObjects = [];
@@ -2928,7 +3099,7 @@ function computeNear() {
   if (state.exploring || !state.inside) return;
   if (p.y < 2 && p.x > 9.2 && p.x < 11.7 && p.z > 20.3 && p.z < 25.4) { near = { type: 'register' }; return; }
   for (const h of hiddenItems) {
-    if (state.cart.includes(h.id)) continue;
+    if (state.cart.includes(h.id) || state.taken.includes(h.id)) continue;
     const dx = (p.x - h.f.x) * h.f.s;
     if (h.f.wagon ? Math.hypot(p.x - h.pos.x, p.z - h.pos.z) < 1.9 && Math.abs(p.y - h.f.fy) < 1.6 : dx > -0.05 && dx < 1.8 && Math.abs(p.z - h.pos.z) < 1.1 && Math.abs(p.y - (h.f.fy || 0)) < 1.6) { near = { type: 'hidden', h }; return; }
   }
@@ -2941,23 +3112,29 @@ function computeNear() {
   }
 }
 function interact() {
-  if (!state.started || !$('resultScreen').hidden) return;
-  if (!near) return;
+  if (!state.started || !$('resultScreen').hidden || !near) return false;
   if (near.type === 'face' && state.mission.includes(near.f.prod) && !state.cart.includes(near.f.prod)) {
     const h = hiddenFor(near.f.prod);
-    toast(`${CATALOG[near.f.prod].n}, 원래 자리엔 없네… 어딘가 숨어 있어!`, 2.2); sfx.drop(); return;
+    toast(`${CATALOG[near.f.prod].n}, 원래 자리엔 없네… 어딘가 숨어 있어!`, 2.2); sfx.drop(); return true;
   }
+  if (mpMatchPick(near)) { startReach(); return true; }
   if (near.type === 'hidden' || near.type === 'face') {
+    startReach();
     const id = near.type === 'hidden' ? near.h.id : near.f.prod; state.bagThrown = false; state.cart.push(id); sfx.pick();
     const firstOfMission = state.mission.includes(id) && state.cart.filter(x => x === id).length === 1;
     const got = state.mission.filter(i => state.cart.includes(i)).length;
-    toast(firstOfMission ? (got === state.mission.length ? '5/5 완료! 계산대로 가세요!' : `미션 ${got}/5 · ${CATALOG[id].n}`) : `+ ${CATALOG[id].n}`, firstOfMission ? 1.8 : 1.2);
+    toast(firstOfMission ? (got === state.mission.length ? '5/5 완료! 계산대로 가세요!' : `미션 ${got}/5 · ${CATALOG[id].n}`) : `+ ${CATALOG[id].n}`, firstOfMission ? 2.2 : 1.6, null, id); // show the picked-up item's model too
     if (firstOfMission) { const c = $('statFlight'); c.classList.remove('bump'); void c.offsetWidth; c.classList.add('bump'); }
     renderHUD();
   } else if (near.type === 'register') {
-    if (!state.cart.length) { toast('장바구니가 비어 있어요'); return; }
+    if (!state.cart.length) { toast('장바구니가 비어 있어요'); return true; }
     checkout();
   }
+  return true;
+}
+function usePrimaryAction() {
+  computeNear();
+  if (!interact()) mpTryPush();
 }
 function missionChecklistRows(paid) {
   return state.mission.map(id => {
@@ -2965,8 +3142,17 @@ function missionChecklistRows(paid) {
     return `<div class="row checklist${bought ? '' : ' missed'}"><span class="item-label"><span class="check" aria-hidden="true">${bought ? icon('check') : ''}</span>${CATALOG[id].n}</span><span class="status">${bought ? '구매' : '못 삼'}</span></div>`;
   }).join('');
 }
+let checkoutPending = false;
 function checkout() {
-  if (state.exploring) return;
+  if (state.exploring || checkoutPending) return;
+  checkoutPending = true;
+  startReach();
+  setTimeout(() => {
+    checkoutPending = false;
+    if (state.started && $('resultScreen').hidden) finishCheckout();
+  }, 500);
+}
+function finishCheckout() {
   const ranked = state.timerOn && !state.paidOnce && state.t > 0;
   sfx.register();
   const sub = cartTotal(); const taxFree = sub >= 5000; const disc = taxFree ? Math.round(sub / 11) : 0; const total = sub - disc;
@@ -2983,7 +3169,9 @@ function checkout() {
   renderScore(found, true, under, ranked);
   $('resultMsg').textContent = msg;
   state.timerOn = false; state.paidOnce = true;
+  mpCheckedOut();
   $('resultScreen').hidden = false;
+  fitResultReceipt();
 }
 $('shareScoreBtn').addEventListener('click', async () => {
   if (navigator.share) {
@@ -3061,10 +3249,12 @@ function beginRun() {
   state.inside = false;
   friend.g.position.set(1.5, 0, 32.5); friend.g.rotation.y = 0.15;
   for (const key in keys) keys[key] = false;
-  state.started = true; state.timerOn = true; if (isTouch) actBtn.hidden = false;
+  state.started = true; state.timerOn = true; mpBegin(); if (isTouch) actBtn.hidden = false;
+  renderHUD();
   toast(state.inside ? '부탁받은 5개, 담고 계산까지!' : '다녀올게!', 2.5);
 }
 function advanceDialogue() {
+  if (mpLockBrief()) return;
   if (dialogueStep < 2) { dialogueStep++; renderDialogue(); }
   else beginRun();
 }
@@ -3083,28 +3273,53 @@ $('exploreBtn').addEventListener('click', () => {
   toast('시간제한 없이 자유롭게 구경하세요');
 });
 function receiveMission() { $('resultScreen').hidden = true; newMission(); showBriefing(); }
-$('againBtn').addEventListener('click', receiveMission);
-$('receiveMissionBtn').addEventListener('click', receiveMission);
+$('againBtn').addEventListener('click', () => enterLobby());
+$('receiveMissionBtn').addEventListener('click', () => enterLobby());
+function resetStartWait(failed = false) {
+  clearTimeout(mp.startTimer);
+  mp.startWaiting = false; mp.startOpening = false; mp.startReadyFrames = 0;
+  const btn = $('startBtn');
+  btn.classList.remove('is-loading'); btn.disabled = false; btn.removeAttribute('aria-busy');
+  if (failed) btn.textContent = '연결 실패 · 다시 시도';
+}
+function finishStart() {
+  resetStartWait();
+  $('startScreen').hidden = true;
+  sfx.enter();
+  if (mp.pendingCode && mp.status === 'on') mpSend({ t: 'join', code: mp.pendingCode });
+}
 $('startBtn').addEventListener('click', () => {
   try { actx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {}
-  $('startScreen').hidden = true; showBriefing();
+  $('nameInput').dispatchEvent(new Event('change'));
+  const btn = $('startBtn');
+  btn.classList.add('is-loading'); btn.disabled = true; btn.setAttribute('aria-busy', 'true');
+  mp.startWaiting = true; mp.startOpening = false; mp.startReadyFrames = 0; mp.entered = true;
+  if (mp.pendingCode && mp.status !== 'on') mp.colorReady = false;
+  enterLobby(); // Prepare the street and camera behind the start panel.
+  if (mp.status !== 'on') { clearTimeout(mp.retryTimer); mpConnect(); }
+  mp.startTimer = setTimeout(() => {
+    if (!mp.startWaiting || mp.status === 'on') return;
+    const ws = mp.ws; mpLost(); try { ws?.close(); } catch (e) {}
+  }, 10000);
 });
 const fmtTime = t => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
 function missedFlight() {
-  state.timerOn = false; sfx.alarm();
+  if ($('quitShoppingDialog').open) $('quitShoppingDialog').close();
+  state.timerOn = false; sfx.alarm(); mpTimeUp();
   const found = state.mission.filter(i => state.cart.includes(i)).length;
   renderStars(0);
   $('receipt').innerHTML = missionChecklistRows(false) + `<div class="receipt-divider"></div><div class="row"><span>담은 기념품</span><span>${found}/5</span></div><div class="row"><span>장바구니</span><span>${state.cart.length}개 · ${yen(cartTotal())}</span></div><div class="row total"><span>쇼핑시간</span><span>종료</span></div>`;
   $('resultMsg').textContent = '쇼핑시간이 끝났어요! 4분 안에 상품을 담고 계산까지 마쳐야 해요.';
   renderScore(found, false, false);
   $('resultScreen').hidden = false;
+  fitResultReceipt();
 }
 
 /* ================= day / night ================= */
 let night = false;
 function toggleNight() {
   night = !night;
-  $('nightBtn').innerHTML = night ? `${icon('sun')} 낮으로` : `${icon('moon')} 밤으로`;
+  $('nightBtn').innerHTML = night ? icon('sun') : icon('moon'); { const l = night ? '낮으로' : '밤으로'; $('nightBtn').setAttribute('aria-label', l); $('nightBtn').title = l; }
   skyU.top.value.set(night ? 0x141a4a : 0x6fa8dc); skyU.bottom.value.set(night ? 0x6a4a7a : 0xe9eef0);
   scene.fog.color.set(night ? 0x2a2648 : 0xdbe6ee);
   hemi.intensity = night ? 1.15 : 1.5; hemi.color.set(night ? 0x7d86d8 : 0xe6f0ff); hemi.groundColor.set(night ? 0x4a3550 : 0xcdb89a);
@@ -3115,6 +3330,150 @@ function toggleNight() {
 }
 $('nightBtn').addEventListener('click', toggleNight);
 
+/* ================= see-through mask =================
+   Anything between the camera and the player (shelves, stair rails, signs, NPCs...) is cut open
+   with a soft, dithered hole so the player is always visible. Floors under the player stay. */
+const seeU = {
+  uSeeC: { value: new THREE.Vector3() },   // camera position
+  uSeeP: { value: new THREE.Vector3() },   // player chest
+  uSeeR: { value: 0.95 },                  // hole radius near the player (m)
+  uSeeFloor: { value: 0.12 },              // keep everything below this world y
+  uSeeOn: { value: 0 },                   // player hole: only while something really hides the player
+  uSeeTop: { value: 0 },                   // overhead decor fade near the lens
+};
+const SEE_VERT_DECL = 'varying vec3 vSeeWorld;\n';
+const SEE_VERT = `
+  { vec4 sw = vec4(transformed, 1.0);
+  #ifdef USE_INSTANCING
+    sw = instanceMatrix * sw;
+  #endif
+    vSeeWorld = (modelMatrix * sw).xyz; }`;
+const SEE_FRAG_DECL = `varying vec3 vSeeWorld;
+uniform vec3 uSeeC; uniform vec3 uSeeP; uniform float uSeeR; uniform float uSeeFloor; uniform float uSeeOn; uniform float uSeeTop;
+float seeBayer(vec2 f) {
+  vec2 q = mod(floor(f), 4.0);
+  float a = mod(q.x + q.y * 2.0, 4.0); // cheap ordered pattern
+  float b = mod(floor(q.x * 0.5) + floor(q.y * 0.5) * 2.0, 4.0);
+  return (a * 4.0 + b + 0.5) / 16.0;
+}
+`;
+const SEE_FRAG = `
+  if (uSeeOn > 0.0 && vSeeWorld.y > uSeeFloor) {
+    vec3 seg = uSeeP - uSeeC; float L = length(seg);
+    vec3 dir = seg / max(L, 1e-4);
+    float along = dot(vSeeWorld - uSeeC, dir);
+    if (along > 0.0 && along < L - 0.3) {
+      float d = length(vSeeWorld - (uSeeC + dir * along));
+      // pure cone (no minimum radius): surfaces right beside the lens are only cut where they actually cover the player
+      // cone from the lens sized a bit wider than the player (~2.3 m radius at the player)
+      float r = (along / L) * uSeeR * 2.4;
+      float k = (1.0 - smoothstep(r * 0.7, r, d)) * uSeeOn;
+      k *= smoothstep(L - 0.3, L - 0.55, along); // fade in just in front of the player
+      if (k > seeBayer(gl_FragCoord.xy)) discard;
+    }
+  }
+  #ifdef SEE_OVERHEAD
+  // hanging POPs / banners / garlands right next to the lens dissolve so they never fill the screen
+  if (uSeeTop > 0.0) {
+    float kc = smoothstep(3.0, 1.9, distance(vSeeWorld, uSeeC)) * uSeeTop;
+    if (kc > seeBayer(gl_FragCoord.xy + 1.0)) discard;
+  }
+  #endif`;
+const seePatched = new WeakSet();
+function patchSeeThrough(m) {
+  if (!m || seePatched.has(m)) return;
+  seePatched.add(m);
+  if (m.isShaderMaterial || m.isSpriteMaterial || m.isPointsMaterial || m.isLineBasicMaterial || m.isMeshDepthMaterial || m.isMeshDistanceMaterial) return;
+  if (!(m.isMeshStandardMaterial || m.isMeshBasicMaterial || m.isMeshLambertMaterial || m.isMeshPhongMaterial || m.isMeshToonMaterial || m.isMeshPhysicalMaterial)) return;
+  const prev = m.onBeforeCompile;
+  m.onBeforeCompile = (sh, r) => {
+    if (prev) prev.call(m, sh, r);
+    Object.assign(sh.uniforms, seeU);
+    sh.vertexShader = SEE_VERT_DECL + sh.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>' + SEE_VERT);
+    sh.fragmentShader = SEE_FRAG_DECL + sh.fragmentShader.replace('#include <clipping_planes_fragment>', '#include <clipping_planes_fragment>' + SEE_FRAG);
+  };
+  const prevKey = m.customProgramCacheKey;
+  m.customProgramCacheKey = () => (prevKey ? prevKey.call(m) : '') + '|see1';
+  m.needsUpdate = true;
+}
+const seeOwnMats = new Map(), seeOwnSet = new Set();
+function keepSolid(root) {
+  root.traverse(o => {
+    if (!o.isMesh || Array.isArray(o.material) || seeOwnSet.has(o.material)) return;
+    let c = seeOwnMats.get(o.material);
+    if (!c) { c = o.material.clone(); seePatched.add(c); seeOwnSet.add(c); seeOwnMats.set(o.material, c); }
+    o.material = c;
+  });
+}
+// The player and every NPC (all built by makeChar) never get cut: they use private, unpatched material copies.
+function keepPlayerSolid() {
+  scene.traverse(o => { if (o.userData.keepSolid) keepSolid(o); });
+}
+// Ceiling-hung decorations: meshes that sit entirely in the band between head height and the ceiling.
+let seeOverheadMarked = false;
+function markOverheadDecor() {
+  seeOverheadMarked = true;
+  const box = new THREE.Box3(), own = new Map();
+  scene.updateMatrixWorld(true);
+  scene.traverse(o => {
+    if (!o.isMesh || o === sky || o.userData.seeThrough) return;
+    if (o.isInstancedMesh) { if (!o.boundingBox) o.computeBoundingBox(); box.copy(o.boundingBox).applyMatrix4(o.matrixWorld); }
+    else box.setFromObject(o);
+    if (box.isEmpty()) return;
+    const inBand = (fy, ceil) => box.min.y >= fy + 3.2 && box.max.y <= ceil - 0.02;
+    if (!(inBand(0, DK.ceil) || inBand(F2, F2 + 5.2))) return;
+    if (box.min.x < DK.x0 || box.max.x > DK.x1 || box.min.z < DK.z0 || box.max.z > DK.z1) return; // inside the store only
+    // private copy so shared scenery using the same material is unaffected
+    const fade = m => {
+      let c = own.get(m);
+      if (!c) { c = m.clone(); c.defines = { ...(c.defines || {}), SEE_OVERHEAD: '' }; own.set(m, c); }
+      return c;
+    };
+    o.material = Array.isArray(o.material) ? o.material.map(fade) : fade(o.material);
+  });
+}
+// Occluder boxes for the "is the player actually hidden?" test (cheap ray-vs-box, a few times a second).
+const seeOccluders = [];
+function collectSeeOccluders() {
+  seeOccluders.length = 0;
+  const solid = new Set();
+  scene.traverse(o => { if (o.userData.keepSolid) o.traverse(c => solid.add(c)); });
+  for (const b of blockers) if (b.userData.seeThrough) { b.updateWorldMatrix(true, false); seeOccluders.push(new THREE.Box3().setFromObject(b)); }
+  scene.traverse(o => {
+    if (!o.isMesh || o.isInstancedMesh || o === sky || solid.has(o) || !o.visible && !o.userData.seeThrough) return;
+    if (o.userData.seeThrough) return; // already added
+    const bx = new THREE.Box3().setFromObject(o);
+    if (bx.isEmpty()) return;
+    const sz = bx.getSize(new THREE.Vector3());
+    if (Math.max(sz.x, sz.y, sz.z) < 0.6 || sz.y < 0.25) return; // skip small props and flat floors
+    seeOccluders.push(bx);
+  });
+}
+const seeRay = new THREE.Ray(), seeHitPt = new THREE.Vector3(), seeTgt = new THREE.Vector3();
+let seeHidden = false, nextSeeOcc = 0;
+function playerHidden(p) {
+  const C = camera.position;
+  for (const dy of [0.35, 1.0, 1.75]) {
+    seeTgt.set(p.x, p.y + dy, p.z);
+    const L = C.distanceTo(seeTgt);
+    seeRay.origin.copy(C); seeRay.direction.subVectors(seeTgt, C).normalize();
+    for (const bx of seeOccluders) {
+      if (bx.containsPoint(seeTgt) || bx.containsPoint(C)) continue;
+      if (seeRay.intersectBox(bx, seeHitPt) && seeHitPt.distanceTo(C) < L - 0.35) return true;
+    }
+  }
+  return false;
+}
+function patchSeeThroughScene() {
+  if (!seeOverheadMarked) markOverheadDecor();
+  keepPlayerSolid();
+  scene.traverse(o => {
+    if (!o.isMesh || o === sky) return;
+    if (Array.isArray(o.material)) o.material.forEach(patchSeeThrough); else patchSeeThrough(o.material);
+  });
+}
+let nextSeePatch = 0;
+
 /* ================= loop ================= */
 const ray = new THREE.Raycaster();
 const tmpV = new THREE.Vector3(), camTarget = new THREE.Vector3();
@@ -3122,7 +3481,8 @@ let camDist = dist, insideBlend = 0, camPitchEff = 0.34;
 const camProbe = new THREE.Vector3();
 const clock = new THREE.Clock();
 // Blockers are static boxes: cache world bounds once, then raycast only nearby meshes.
-const cameraBlockerBounds = blockers.map(mesh => {
+// Aisle shelves and stair rails no longer push the camera; they are cut open by the see-through mask instead.
+const cameraBlockerBounds = blockers.filter(mesh => !mesh.userData.seeThrough).map(mesh => {
   mesh.updateWorldMatrix(true, false);
   mesh.geometry.computeBoundingBox();
   return { mesh, box: mesh.geometry.boundingBox.clone().applyMatrix4(mesh.matrixWorld) };
@@ -3147,6 +3507,20 @@ function collide(p, r) {
       if (m === l) p.x = c.x0 - r; else if (m === rr) p.x = c.x1 + r; else if (m === t) p.z = c.z0 - r; else p.z = c.z1 + r; }
   }
 }
+function shoveNpc(c, nx, nz, knockdown = false) {
+  c.knockdown=knockdown;
+  const force=knockdown?7.5:3;
+  c.pushX=nx*force;c.pushZ=nz*force;c.stumble=knockdown?2.1:.65;c.shoveCooldown=knockdown?2.6:.9;sfx.bump(knockdown);
+  const yaw=c.g.rotation.y,lx=nx*Math.cos(yaw)-nz*Math.sin(yaw),lz=nx*Math.sin(yaw)+nz*Math.cos(yaw);
+  c.fallAxis.set(lz,0,-lx).normalize();
+  c.shoveSide=lx < -.12 ? -1 : 1;
+}
+function shoveSway(progress) {
+  const ease = t => t * t * (3 - 2 * t);
+  if (progress < .12) return ease(progress / .12);
+  if (progress < .6) return 1 - 1.3 * ease((progress - .12) / .48);
+  return -.3 * (1 - ease((progress - .6) / .4));
+}
 function updateNpcShove(c,p,running,dt) {
   const q=c.g.position;
   c.shoveCooldown=Math.max(0,c.shoveCooldown-dt);
@@ -3158,9 +3532,7 @@ function updateNpcShove(c,p,running,dt) {
       if(c.shoveCooldown===0) {
         const nx=d>0.001?dx/d:Math.sin(player.g.rotation.y);
         const nz=d>0.001?dz/d:Math.cos(player.g.rotation.y);
-        c.pushX=nx*7.5;c.pushZ=nz*7.5;c.stumble=2.1;c.shoveCooldown=2.6;sfx.bump(true);
-        const yaw=c.g.rotation.y,lx=nx*Math.cos(yaw)-nz*Math.sin(yaw),lz=nx*Math.sin(yaw)+nz*Math.cos(yaw);
-        c.fallAxis.set(lz,0,-lx).normalize();
+        shoveNpc(c, nx, nz, true);
       }
     } else if(d>0.001&&d<0.7) {p.x-=dx/d*(0.7-d);p.z-=dz/d*(0.7-d);if(!(c.bumpCd>0)){sfx.bump(false);c.bumpCd=0.8;}}
   }
@@ -3172,25 +3544,44 @@ function updateNpcShove(c,p,running,dt) {
     if(Math.abs(groundHeight(q)-q.y)>0.4) {q.x=x;q.z=z;c.pushX=c.pushZ=0;}
     c.pushX*=Math.exp(-4.5*dt);c.pushZ*=Math.exp(-4.5*dt);
   }
-  const elapsed=2.1-c.stumble;
-  const fall=c.stumble<=0?0:elapsed<0.25?Math.sin(elapsed/0.25*Math.PI/2):elapsed<1.15?1:Math.pow(c.stumble/0.95,0.7);
-  c.visual.quaternion.setFromAxisAngle(c.fallAxis,fall*1.48);
-  c.visual.position.y=fall*0.24;
+  if(c.knockdown) {
+    const elapsed=2.1-c.stumble;
+    const fall=c.stumble<=0?0:elapsed<.25?Math.sin(elapsed/.25*Math.PI/2):elapsed<1.15?1:Math.pow(c.stumble/.95,.7);
+    c.visual.quaternion.setFromAxisAngle(c.fallAxis,fall*1.48);
+    c.visual.position.x=0;
+    c.visual.position.y=fall*.24;
+    if(c.stumble>0) {
+      c.armL.rotation.x=-.7*fall;c.armR.rotation.x=-1.1*fall;
+      c.armL.rotation.z=-1.05*fall;c.armR.rotation.z=.8*fall;
+      c.legL.rotation.x=-.2*fall;c.legR.rotation.x=.25*fall;
+      c.knees[0].rotation.x=.65*fall;c.knees[1].rotation.x=.35*fall;
+    } else {c.armL.rotation.z=0;c.armR.rotation.z=0;}
+    return;
+  }
+  // A deliberate shove rocks the pedestrian sideways and briefly back the other way.
+  const progress=clamp(1-c.stumble/.65,0,1);
+  const wobble=c.stumble>0?shoveSway(progress):0;
+  const shoveSide=c.shoveSide || 1;
+  c.visual.rotation.set(0,0,-shoveSide*wobble*.52);
+  c.visual.position.x=shoveSide*wobble*.03;
+  c.visual.position.y=0;
   if(c.stumble>0) {
-    c.armL.rotation.x=-0.7*fall;c.armR.rotation.x=-1.1*fall;
-    c.armL.rotation.z=-1.05*fall;c.armR.rotation.z=0.8*fall;
-    c.legL.rotation.x=-0.2*fall;c.legR.rotation.x=0.25*fall;
-    c.knees[0].rotation.x=0.65*fall;c.knees[1].rotation.x=0.35*fall;
+    c.armL.rotation.x=-.2*wobble;c.armR.rotation.x=-.25*wobble;
+    c.armL.rotation.z=-.3*wobble;c.armR.rotation.z=.3*wobble;
+    c.legL.rotation.x=-.1*wobble;c.legR.rotation.x=.12*wobble;
+    c.knees[0].rotation.x=.12*wobble;c.knees[1].rotation.x=.08*wobble;
   } else {c.armL.rotation.z=0;c.armR.rotation.z=0;}
 
 }
+// Match the full walkable doorway, including its edges, before crossing the store/music boundary.
+function atStoreEntrance(x, z) { return Math.abs(x) < DK.riverDoor - 0.38 && z > DK.z1 && z < DK.z1 + 2.3; }
 function insideDK(p) { return p.x > DK.x0 + 0.5 && p.x < DK.x1 - 0.5 && p.z > DK.z0 + 0.5 && p.z < DK.z1 - 0.5; }
 let vel = 0;
 function tick() {
   const dt = Math.min(clock.getDelta(), 0.05), T = clock.elapsedTime;
   // player movement
   let ix = 0, iz = 0;
-  if (state.started && $('resultScreen').hidden) {
+  if (state.started && $('startScreen').hidden && $('resultScreen').hidden && $('storeChoice').hidden && !$('quitShoppingDialog').open) {
     if (keys.KeyW) iz -= 1; if (keys.KeyS) iz += 1;
     if (keys.KeyA) ix -= 1; if (keys.KeyD) ix += 1;
     ix += joy.x; iz += joy.y;
@@ -3210,6 +3601,10 @@ function tick() {
     const target = Math.atan2(wx, wz); let d = target - player.g.rotation.y; d = Math.atan2(Math.sin(d), Math.cos(d));
     player.g.rotation.y += d * Math.min(1, dt * 12);
   } else vel = Math.max(0, vel - dt * 20);
+  if (mpCanAct()) {
+    p.x += mpPushVelocity.x * dt; p.z += mpPushVelocity.z * dt;
+  }
+  mpPushVelocity.multiplyScalar(Math.exp(-7 * dt));
   collide(p,0.38);
   let floorY=groundHeight(p);
   const waterHere=inRiver(p);
@@ -3220,7 +3615,6 @@ function tick() {
   swimming=inRiver(p)&&p.y<=RIVER.waterY+0.5;
   if(swimming) {
     jumpVelocity=0;p.y=RIVER.waterY+0.14+Math.sin(T*3.5)*0.045;
-    if(!wasSwimming)toast('첨벙! WASD로 수영 · 낮은 산책로로 올라가기',2);
   } else if(wasSwimming||(wasGrounded&&Math.abs(floorY-oldFloor)<0.35)) {p.y=floorY;jumpVelocity=0;}
   else {if(wasGrounded&&!canDoubleJump)canDoubleJump=true; /* walked off a ledge: one air jump */ jumpVelocity-=25*dt;p.y+=jumpVelocity*dt;if(p.y<=floorY){p.y=floorY;jumpVelocity=0;}}
   updateThrownObjects(dt);
@@ -3264,12 +3658,14 @@ function tick() {
   throwPose=Math.max(0,throwPose-dt);
   // inside / outside events
   state.inside = insideDK(p);
-  if (state.inside && !prevInside) { state.bagThrown = false; sfx.jingle(); toast('いらっしゃいませ! 어서오세요', 1.6); }
+  if (state.lobby && state.started && $('resultScreen').hidden &&
+      ((atStoreEntrance(p.x, p.z) && !atStoreEntrance(oldX, oldZ)) || (state.inside && !prevInside))) mpEnterStore();
+  if (state.inside && !prevInside && $('storeChoice').hidden) mpWelcome(); // with the solo/duel dialog open, the greeting waits for the answer
   if (!state.inside && prevInside && state.cart.length) {
     sfx.alarm(); toast('계산을 완료하거나 R로 가방을 던지세요', 2); p.set(clamp(p.x,DK.x0+1,DK.x1-1),p.y,clamp(p.z,DK.z0+1.6,DK.z1-1.6)); state.inside = true;
   }
   if (state.inside !== prevInside) { updateCameraZone(state.inside); renderHUD(); }
-  if (state.started && state.timerOn && $('resultScreen').hidden) {
+  if (state.started && state.timerOn && $('resultScreen').hidden && (!$('quitShoppingDialog').open || mpInRun())) {
     state.t = Math.max(0, state.t - dt);
     for (const [s, msg] of [[60, '쇼핑시간 1분 남았어요!'], [30, '30초! 계산대로!']]) if (state.t <= s && !state.warned[s]) { state.warned[s] = true; toast(msg, 2, 'alarm-clock'); [880, 660, 880, 660].forEach((f, i) => tone(f, i * 0.12, 0.1, 'square', 0.03)); }
     if (state.t <= 0) missedFlight();
@@ -3283,24 +3679,25 @@ function tick() {
   if (clockWidth !== lastClockWidth) { $('clockFill').style.width = clockWidth; lastClockWidth = clockWidth; }
   // floating guide marker: entrance while outside, register once all five are in the basket
   const allIn = state.mission.length && state.mission.every(i => state.cart.includes(i));
-  guide.visible = state.started && !state.exploring && $('resultScreen').hidden && (!state.inside || allIn);
+  guide.visible = state.started && (!state.exploring || state.lobby) && $('resultScreen').hidden && (!state.inside || allIn);
   if (guide.visible) { if (state.inside) guide.position.set(10.4, 3.1, 22.9); else guide.position.set(0, 3.2, 30.6); guide.position.y += Math.sin(T * 3) * 0.18; guide.rotation.y = T * 1.5; }
   // interaction prompt
   computeNear();
   const pr = $('prompt');
-  let promptHTML = '', actionText = '';
+  let promptHTML = '', actionText = '밀치기';
   if (state.started && near && $('resultScreen').hidden) {
     if (near.type === 'hidden') { const P = CATALOG[near.h.id]; promptHTML = `<kbd>E</kbd> 찾았다! ${P.n} <b>${yen(P.p)}</b><span class="tag">미션</span>`; actionText = '담기'; }
     else if (near.type === 'face' && state.mission.includes(near.f.prod) && !state.cart.includes(near.f.prod)) { promptHTML = `${CATALOG[near.f.prod].n} <span class="tag">품절?</span> 어딘가 숨어 있어요`; actionText = '보기'; }
     else if (near.type === 'face') { const P = CATALOG[near.f.prod]; promptHTML = `<kbd>E</kbd> 담기 · ${P.n} <b>${yen(P.p)}</b>${state.mission.includes(near.f.prod) ? '<span class="tag">미션</span>' : ''}`; actionText = '담기'; }
-    else { promptHTML = `<kbd>E</kbd> 계산하기 · ${state.cart.length}개 ${yen(cartTotal())}`; actionText = '계산'; }
+    else { promptHTML = `<kbd>E</kbd> 계산하기 · ${state.cart.length}개 ${yen(cartTotal())}`; actionText = '사기'; }
   }
   if (promptHTML !== lastPromptHTML) { pr.innerHTML = promptHTML; lastPromptHTML = promptHTML; }
   const promptHidden = !promptHTML;
   if (pr.hidden !== promptHidden) pr.hidden = promptHidden;
-  if (actionText && actBtn.textContent !== actionText) actBtn.textContent = actionText;
+  if (actBtn.textContent !== actionText) actBtn.textContent = actionText;
   updateHidden(T);
   updateWagons(dt);
+  mpTick(dt);
   faces.forEach(f => { const on = near && near.type === 'face' && near.f === f; f.pop.scale.setScalar(on ? 1.12 + Math.sin(T * 8) * 0.03 : 1); });
   if (toastT > 0) { toastT -= dt; if (toastT <= 0) $('toast').classList.remove('show'); }
 
@@ -3309,9 +3706,16 @@ function tick() {
   // NPCs
   for (const c of npcs) {
     if (!c.g.visible || (!animateOutdoors && c.path.every(point => point[1] >= DK.z1))) continue;
-    const tgt = c.path[c.i], q = c.g.position; const dx = tgt[0] - q.x, dz = tgt[1] - q.z, d = Math.hypot(dx, dz);
-    if (d < 0.3 && c.stumble<=0) { c.i = (c.i + 1) % c.path.length; continue; }
-    const s = c.speed*(c.stumble>0?0:1); q.x += dx / Math.max(d,.001) * s * dt; q.z += dz / Math.max(d,.001) * s * dt;
+    const q = c.g.position;
+    let tgt = c.path[c.i], dx = tgt[0] - q.x, dz = tgt[1] - q.z, d = Math.hypot(dx, dz);
+    if (d < .3 && c.stumble<=0) {
+      c.i = (c.i + 1) % c.path.length;
+      tgt = c.path[c.i]; dx = tgt[0] - q.x; dz = tgt[1] - q.z; d = Math.hypot(dx, dz);
+    }
+    // Finish knockback before returning to the route, so the two motions don't fight.
+    const s = c.speed*(c.stumble>0 || Math.hypot(c.pushX,c.pushZ)>.02 ? 0 : 1);
+    const step = Math.min(d, s * dt);
+    q.x += dx / Math.max(d,.001) * step; q.z += dz / Math.max(d,.001) * step;
     let r = Math.atan2(dx, dz) - c.g.rotation.y; r = Math.atan2(Math.sin(r), Math.cos(r)); if(c.stumble<=0)c.g.rotation.y += r * Math.min(1, dt * 6);
     if(c.lowerPromenade)q.y=RIVER.lowerY;
     animChar(c, s, dt);
@@ -3359,7 +3763,7 @@ function tick() {
   if (state.started && performance.now() - lastManualCam > 1200 && vel > 0.5) {
     let d = player.g.rotation.y + Math.PI - yaw; d = Math.atan2(Math.sin(d), Math.cos(d));
     if (Math.abs(d) < 2.3) yaw += d * Math.min(1, dt * (state.inside ? 2.6 : 2.0));
-    const wantPitch = state.inside ? 0.32 : 0.42; // a little more top-down
+    const wantPitch = state.inside ? 0.39 : 0.42; // a little more top-down
     pitch += (wantPitch - pitch) * Math.min(1, dt * 1.2);
   }
   insideBlend += ((state.inside ? 1 : 0) - insideBlend) * Math.min(1, dt * 3);
@@ -3376,7 +3780,7 @@ function tick() {
     camTarget.addScaledVector(tmpV, Math.min(0.42, sh ? Math.max(0, sh.distance - 0.18) : 0.42) * insideBlend);
   }
   const maxD = dist;
-  const basePt = state.inside ? clamp(pitch, 0.08, 0.42) : pitch;
+  const basePt = state.inside ? clamp(pitch, 0.08, 0.5) : pitch;
   // probe a small cluster of rays so the lens never slips through a shelf edge
   const probe = (ptTry, yw = yaw) => {
     tmpV.set(Math.sin(yw) * Math.cos(ptTry), Math.sin(ptTry), Math.cos(yw) * Math.cos(ptTry));
@@ -3423,7 +3827,7 @@ function tick() {
   camDist += (want - camDist) * Math.min(1, dt * (want < camDist ? 20 : 4));
   camera.position.copy(camTarget).addScaledVector(tmpV, camDist);
   camera.position.y = Math.max(p.y + 0.45, camera.position.y);
-  player.g.visible = !state.inside || camDist > 0.95;
+  player.g.visible = (!state.lobby || mp.colorReady) && (!state.inside || camDist > 0.95);
   camera.lookAt(camTarget);
   if (camera.view?.enabled && (state.started || !$('briefScreen').hidden)) camera.clearViewOffset();
   if ((state.started || !$('briefScreen').hidden) && camera.fov !== 55) { camera.fov = 55; camera.updateProjectionMatrix(); }
@@ -3460,7 +3864,24 @@ function tick() {
   sun.position.set(p.x + 30, 60, p.z + 22); sun.target.position.set(p.x, 0, p.z);
   sky.position.copy(camera.position);
 
+  if (T >= nextSeePatch) { nextSeePatch = T + 1; patchSeeThroughScene(); } // picks up items/NPCs spawned later
+  seeU.uSeeC.value.copy(camera.position);
+  seeU.uSeeP.value.set(p.x, p.y + (swimming ? 0.5 : 1.1), p.z);
+  seeU.uSeeFloor.value = p.y + 0.12;
+  if (state.started && T >= nextSeeOcc) { nextSeeOcc = T + 0.1; if (!seeOccluders.length) collectSeeOccluders(); seeHidden = playerHidden(p); }
+  seeU.uSeeOn.value += ((state.started && seeHidden ? 1 : 0) - seeU.uSeeOn.value) * Math.min(1, dt * 7);
+  seeU.uSeeTop.value += ((state.started ? 1 : 0) - seeU.uSeeTop.value) * Math.min(1, dt * 6);
   renderer.render(scene, camera);
+  // Keep the button spinner until the lobby has rendered the visible player twice.
+  if (mp.startWaiting && mp.colorReady && (!mp.pendingCode || mp.status === 'on') && player.g.visible && state.lobby) {
+    if (++mp.startReadyFrames >= 2 && !mp.startOpening) {
+      mp.startOpening = true;
+      requestAnimationFrame(() => {
+        mp.startOpening = false;
+        if (mp.startWaiting && mp.colorReady && (!mp.pendingCode || mp.status === 'on') && player.g.visible) finishStart();
+      });
+    }
+  } else mp.startReadyFrames = 0;
   if (!firstFrameReady) {
     firstFrameReady = true;
     requestAnimationFrame(() => {
@@ -3609,29 +4030,675 @@ function updateWagons(dt) {
   }
 }
 
-/* ---- in-store BGM: starts at 1:11 (skipping the slow intro), loops from there, fades on enter/exit ---- */
-const BGM_START = 71, BGM_VOL = 0.11; // kept low so voices and SFX stay on top
+/* ---- Music: the store track and a quiet, synthesized street loop crossfade at the entrance. ---- */
+const BGM_VOL = 0.09; // matches the synthesized street loop while leaving room for effects
 const bgm = $('bgm');
 let bgmMuted = false, bgmUnlocked = false;
 try { bgmMuted = localStorage.getItem('donki-bgm-muted') === '1'; } catch (e) {}
-function renderBgmBtn() { $('bgmBtn').innerHTML = `${icon(bgmMuted ? 'volume-off' : 'volume-2')} ${bgmMuted ? 'BGM 꺼짐' : 'BGM'}`; $('bgmBtn').setAttribute('aria-pressed', String(!bgmMuted)); }
+function renderBgmBtn() { $('bgmBtn').innerHTML = icon(bgmMuted ? 'volume-off' : 'volume-2'); { const l = bgmMuted ? '배경음악 켜기' : '배경음악 끄기'; $('bgmBtn').setAttribute('aria-label', l); $('bgmBtn').title = l; } $('bgmBtn').setAttribute('aria-pressed', String(!bgmMuted)); }
 function toggleBgm() { bgmMuted = !bgmMuted; try { localStorage.setItem('donki-bgm-muted', bgmMuted ? '1' : '0'); } catch (e) {} renderBgmBtn(); }
 $('bgmBtn').addEventListener('click', e => { toggleBgm(); e.currentTarget.blur(); });
 addEventListener('keydown', e => { if (e.code === 'KeyM' && !e.repeat) toggleBgm(); });
 for (const ev of ['pointerdown', 'keydown', 'touchstart']) addEventListener(ev, () => { bgmUnlocked = true; }, { capture: true });
-bgm.addEventListener('timeupdate', () => { if (bgm.duration && bgm.currentTime > bgm.duration - 0.3) bgm.currentTime = BGM_START; });
-bgm.addEventListener('ended', () => { bgm.currentTime = BGM_START; bgm.play().catch(() => {}); });
-bgm.addEventListener('loadedmetadata', () => { if (bgm.currentTime < BGM_START) bgm.currentTime = BGM_START; });
+bgm.loop = true;
 bgm.volume = 0; renderBgmBtn();
+let streetBus = null, streetNextBeat = 0, streetBeat = 0, streetTarget = -1;
+const STREET_BEAT = 60 / 76;
+const STREET_CHORDS = [
+  [48, 55, 59, 64], // Cmaj7
+  [45, 52, 55, 60], // Am7
+  [41, 48, 52, 57], // Fmaj7
+  [43, 50, 55, 59]  // G6
+];
+function streetNote(midi, when, duration, volume, type) {
+  const oscillator = actx.createOscillator(), envelope = actx.createGain();
+  oscillator.type = type;
+  oscillator.frequency.value = 440 * 2 ** ((midi - 69) / 12);
+  envelope.gain.setValueAtTime(0, when);
+  envelope.gain.linearRampToValueAtTime(volume, when + 0.045);
+  envelope.gain.exponentialRampToValueAtTime(0.0001, when + duration);
+  oscillator.connect(envelope).connect(streetBus);
+  oscillator.onended = () => { oscillator.disconnect(); envelope.disconnect(); };
+  oscillator.start(when); oscillator.stop(when + duration + 0.02);
+}
+function updateStreetMusic(want) {
+  if (!actx || actx.state !== 'running') return;
+  if (!streetBus || streetBus.context !== actx) {
+    streetBus = actx.createGain(); streetBus.gain.value = 0;
+    streetBus.connect(actx.destination);
+    streetNextBeat = 0; streetBeat = 0; streetTarget = -1;
+  }
+  if (want !== streetTarget) {
+    streetBus.gain.setTargetAtTime(0.7 * want, actx.currentTime, 0.35);
+    streetTarget = want;
+  }
+  if (!want) { streetNextBeat = 0; return; }
+  if (!streetNextBeat) streetNextBeat = actx.currentTime + 0.05;
+  while (streetNextBeat < actx.currentTime + 0.35) {
+    const chord = STREET_CHORDS[Math.floor(streetBeat / 4) % STREET_CHORDS.length];
+    if (streetBeat % 4 === 0) {
+      for (const note of chord) streetNote(note, streetNextBeat, STREET_BEAT * 3.9, 0.018, 'sine');
+    }
+    const melody = [2, 3, 1, 2][streetBeat % 4];
+    streetNote(chord[melody] + 12, streetNextBeat, STREET_BEAT * 0.8, 0.055, 'triangle');
+    streetBeat = (streetBeat + 1) % 16;
+    streetNextBeat += STREET_BEAT;
+  }
+}
 function updateBgm(dt) {
   const duck = !$('resultScreen').hidden || !$('briefScreen').hidden ? 0.5 : 1;
-  const want = bgmUnlocked && !bgmMuted && state.started && state.inside ? BGM_VOL * duck : 0;
-  if (bgm.readyState >= 1 && bgm.currentTime < BGM_START - 0.5) bgm.currentTime = BGM_START;
+  const enabled = bgmUnlocked && !bgmMuted && state.started && !document.hidden;
+  const want = enabled && state.inside ? BGM_VOL * duck : 0;
+  updateStreetMusic(enabled && !state.inside ? duck : 0);
   if (want > 0 && bgm.paused) bgm.play().catch(() => {});
   bgm.volume = clamp(bgm.volume + clamp(want - bgm.volume, -dt * 0.6, dt * 0.6), 0, 1);
   if (want === 0 && bgm.volume < 0.01 && !bgm.paused) bgm.pause();
 }
 setInterval(() => updateBgm(0.1), 100); // independent of rAF so fades keep going
+/* ================= multiplayer: public Dotonbori street + invite-link duels (Cloudflare Worker / Durable Object) ================= */
+const MP_PUBLIC = 'https://donki-teolgi.songsari722.workers.dev';
+const mpQS = new URLSearchParams(location.search);
+const mpLocal = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname) || location.protocol === 'file:';
+const MP_WS = (mpQS.get('server') || (mpLocal ? MP_PUBLIC : location.origin)).replace(/^http/, 'ws').replace(/\/$/, '') + '/ws';
+const MP_SPAWN = { x: 6.5, z: 33.2 };
+const mp = { entered: false, startWaiting: false, startOpening: false, startReadyFrames: 0, ws: null, id: null, status: 'connecting', colorReady: false, remotes: new Map(), match: null, creating: false, pendingCode: (mpQS.get('match') || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 8), sendT: 0, idleT: 0, last: '', tries: 0, picking: new Set() };
+let mpName = ''; try { mpName = localStorage.getItem('donki-name') || ''; } catch (e) {}
+if (!mpName) mpName = '손님' + Math.floor(1000 + Math.random() * 9000);
+state.lobby = false; state.taken = [];
+const mpNow = () => performance.now();
+const mpRng = seed => () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+const mpCleanName = n => String(n ?? '').replace(/\s+/g, ' ').trim().slice(0, 10) || '손님';
+const mpValidId = i => Number.isInteger(i) && i >= 0 && i < CATALOG.length;
+const mpValidColor = color => typeof color === 'string' && /^#[0-9a-f]{6}$/i.test(color);
+function mpSetBodyColor(c, color) {
+  if (!mpValidColor(color) || c.shirtColor === color) return false;
+  // Character meshes start with cached materials; changing a cached color also recolors other players.
+  const shirt = c.torso.material.clone();
+  shirt.color.set(color);
+  c.torso.material = c.armL.children[0].material = c.armR.children[0].material = shirt;
+  c.shirtColor = color;
+  return true;
+}
+const mpInRun = () => mp.match && mp.match.phase === 'run' && !state.lobby;
+const mpNameOf = id => id === mp.id ? mpName : (mp.remotes.get(id)?.name || mp.match?.members?.find(m => m.id === id)?.name || '친구');
+function mpNameTag(text, color) {
+  const tex = canvasTex(512, 128, g => {
+    g.font = 'bold 55px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+    const w = Math.min(500, g.measureText(text).width + 60);
+    g.fillStyle = mpValidColor(color) ? color : '#1c1e30'; g.beginPath(); g.roundRect(256 - w / 2, 14, w, 100, 50); g.fill();
+    g.fillStyle = color?.toLowerCase() === '#f0f0f0' ? '#1d1f33' : '#fff'; g.fillText(text, 256, 66);
+  });
+  // sizeAttenuation off: the tag keeps the same on-screen size at any camera distance or zoom.
+  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthTest: false, sizeAttenuation: false }));
+  s.scale.set(0.16, 0.04, 1); s.center.set(0.5, 0); s.position.y = 2.2; s.renderOrder = 20; return s;
+}
+function mpSetTag(c, name) {
+  if (c.tag) { c.g.remove(c.tag); c.tag.material.map.dispose(); c.tag.material.dispose(); }
+  c.name = mpCleanName(name); c.tag = mpNameTag(c.name, c.shirtColor); c.g.add(c.tag);
+}
+function mpUpsert(d, announce) {
+  if (!d || typeof d.id !== 'string' || d.id === mp.id || ![d.x, d.y, d.z, d.r].every(Number.isFinite)) return;
+  let c = mp.remotes.get(d.id);
+  if (!c) {
+    c = makeChar({ body: mpValidColor(d.color) ? d.color : '#e0a83a', legs: '#34405a', hair: '#2a1d16' });
+    mpSetBodyColor(c, d.color);
+    mpSetTag(c, d.name); c.target = new THREE.Vector3(d.x, d.y, d.z); c.g.position.copy(c.target); c.ry = d.r; c.v = 0;
+    scene.add(c.g); mp.remotes.set(d.id, c); mpRenderHud();
+    if (announce) toast(`${c.name}님이 입장했어요`, 2.2);
+  } else {
+    const nameChanged = d.name && mpCleanName(d.name) !== c.name;
+    const colorChanged = mpSetBodyColor(c, d.color);
+    if (nameChanged || colorChanged) { mpSetTag(c, d.name || c.name); mpRenderHud(); }
+  }
+  c.target.set(d.x, d.y, d.z); c.ry = d.r; c.v = Number.isFinite(d.v) ? d.v : 0;
+}
+function mpRemove(id) {
+  const c = mp.remotes.get(id); if (!c) return;
+  scene.remove(c.g); c.tag.material.map.dispose(); c.tag.material.dispose();
+  mp.remotes.delete(id); mpRenderHud();
+}
+/* ---- connection ---- */
+function mpSend(msg) { if (mp.ws?.readyState === 1) mp.ws.send(JSON.stringify(msg)); }
+function mpConnect() {
+  if (!mp.entered) return;
+  let ws; try { ws = new WebSocket(MP_WS); } catch (e) { mpLost(); return; }
+  mp.ws = ws; mp.status = 'connecting'; mpRenderHud();
+  ws.onopen = () => { mp.tries = 0; mpSend({ t: 'hello', name: mpName }); };
+  ws.onmessage = e => { if (mp.ws !== ws) return; let d; try { d = JSON.parse(e.data); } catch { return; } mpRecv(d); };
+  ws.onclose = () => { if (mp.ws === ws) mpLost(); };
+  ws.onerror = () => {};
+}
+function mpLost() {
+  mp.ws = null; mp.id = null; mp.status = 'off';
+  if (mp.startWaiting && mp.pendingCode) { resetStartWait(true); mp.entered = false; }
+  if (!mp.colorReady) mp.colorReady = true; // Keep solo play usable if the server is unavailable.
+  if (mp.creating) { mp.creating = false; clearTimeout(mp.createTimer); toast('방을 만들지 못했어요. 다시 시도해주세요.', 3); }
+  if (mp.joining) { mp.pendingCode = ''; mpFinishJoin('연결이 끊겼어요. 잠시 후 다시 참가해주세요.'); }
+  for (const id of [...mp.remotes.keys()]) mpRemove(id);
+  if (mp.match && mp.match.phase === 'wait') mp.match = null;
+  mpRenderHud();
+  mp.tries++;
+  mp.retryTimer = setTimeout(mpConnect, Math.min(30000, 1000 * 2 ** Math.min(mp.tries, 5)));
+}
+function mpRecv(d) {
+  switch (d.t) {
+    case 'welcome':
+      mp.id = d.id; mp.status = 'on';
+      mpSetBodyColor(player, d.color);
+      mp.colorReady = true;
+      mpRenderMyTag();
+      (d.players || []).forEach(p => mpUpsert(p, false));
+      if (mp.entered && mp.pendingCode && $('startScreen').hidden) { mpSend({ t: 'join', code: mp.pendingCode }); }
+      mpRenderHud(); break;
+    case 'join': mpUpsert(d, true); break;
+    case 'p': mpUpsert(d, false); break;
+    case 'bye': mpRemove(d.id); break;
+    case 'match':
+      if (mp.creating) { mp.creating = false; clearTimeout(mp.createTimer); }
+      if (mp.pendingCode === d.code && !$('storeChoice').hidden) { mpFinishJoin(); mpCloseChoice(); }
+      if (mp.pendingCode === d.code) { mp.pendingCode = ''; toast(`${mpNameOf(d.owner)} 님의 대결 방에 들어왔어요`, 2.6); }
+      mp.match = { ...(mp.match?.code === d.code ? mp.match : {}), code: d.code, owner: d.owner, phase: d.phase === 'wait' ? 'wait' : (mp.match?.phase || d.phase), members: d.members || [], capacity: d.capacity || 5 };
+      mpRenderHud(); break;
+    case 'nomatch': if (mp.pendingCode) { mp.pendingCode = ''; if (mp.joining) mpFinishJoin(d.reason || '입장 코드를 다시 확인해주세요.'); else toast(`초대 방에 못 들어갔어요: ${d.reason || ''}`, 3); mpRenderHud(); } break;
+    case 'left': mp.match = null; mpRenderHud(); break;
+    case 'start': mpStartMatch(d); break;
+    case 'taken': mpTaken(d); break;
+    case 'shove':
+      if (d.by === mp.id) { sfx.bump(true); }
+      else if (mp.remotes.has(d.by)) mp.remotes.get(d.by).pushPose = PUSH_CONTACT_REMAINING;
+      if (d.by !== mp.id && (d.id === mp.id || mp.remotes.has(d.id))) {
+        const victim = d.id === mp.id ? player : mp.remotes.get(d.id);
+        if (victim && [d.dx, d.dz].every(Number.isFinite)) {
+          const side = d.dx * Math.cos(victim.g.rotation.y) - d.dz * Math.sin(victim.g.rotation.y);
+          victim.hitSide = side < -.12 ? -1 : 1;
+          victim.hitPose = HIT_DURATION;
+        }
+      }
+      if (d.id === mp.id && mpCanAct() && [d.dx, d.dz, d.power].every(Number.isFinite)) {
+        const length = Math.hypot(d.dx, d.dz);
+        if (length > 0) mpPushVelocity.set(d.dx / length, 0, d.dz / length).multiplyScalar(Math.min(6, Math.max(0, d.power)));
+        toast(`${mpNameOf(d.by)} 님이 밀쳤어요!`, 1.2);
+      }
+      break;
+    case 'denied':
+      mp.picking.delete(d.id);
+      if (d.by && d.by !== mp.id && !state.taken.includes(d.id)) { state.taken.push(d.id); renderHUD(); }
+      if (mpValidId(d.id)) toast(`앗, ${CATALOG[d.id].n}은(는) 이미 누가 가져갔어요`, 2);
+      break;
+    case 'results': mpResults(d); break;
+  }
+}
+/* ---- HUD: duel room card ---- */
+function mpInviteURL(code) { return (mpLocal ? MP_PUBLIC + '/' : location.origin + location.pathname) + '?match=' + code; }
+const mpCanShareInvite = () => isTouch && typeof navigator.share === 'function';
+function mpRenderHud() {
+  $('inviteBtn').textContent = mpCanShareInvite() ? '초대 링크 공유' : '링크 복사';
+  $('duelBtn').disabled = mp.status !== 'on' || !!mp.joining || mp.creating;
+  $('joinCodeSubmit').disabled = !!mp.joining;
+  const panel = $('matchPanel'), m = mp.match;
+  const waiting = mp.creating || !!mp.joining || !!mp.pendingCode;
+  $('matchLoading').hidden = !waiting;
+  panel.hidden = waiting || !(m && m.phase === 'wait');
+  if (panel.hidden) return;
+  $('matchCount').textContent = `${m.members.length}/${m.capacity}`;
+  $('matchCode').textContent = m.code;
+  $('matchMembers').innerHTML = '';
+  for (const p of m.members) {
+    const li = document.createElement('li'); li.style.setProperty('--c', mpValidColor(p.color) ? p.color : '#999');
+    li.textContent = (p.id === mp.id ? `${p.name} (나)` : p.name) + (p.id === m.owner ? ' · 방장' : '');
+    $('matchMembers').append(li);
+  }
+  const owner = m.owner === mp.id;
+  $('matchStart').hidden = !owner;
+  $('matchTip').textContent = owner ? '초대 링크를 보내거나 입장 코드를 알려주세요. 친구가 들어오면 시작을 누르세요!' : '방장이 시작하면 바로 출발해요.';
+}
+/* ---- store entrance: solo or duel ---- */
+function mpOpenChoice() {
+  // Keep the player and camera exactly where they are; the dialog just pauses movement.
+  for (const key in keys) keys[key] = false; joy.x = joy.y = 0; stopJoy(); vel = 0;
+  $('duelBtn').disabled = mp.status !== 'on';
+  if (!mp.joining) { mpCloseCodeDialog(false); $('joinCodeToggle').setAttribute('aria-expanded', 'false'); $('joinCodeStatus').textContent = ''; }
+  $('storeChoice').hidden = false; $('soloBtn').focus();
+}
+function mpWelcome() { state.bagThrown = false; sfx.jingle(); toast('いらっしゃいませ! 어서오세요', 1.6); }
+function mpCloseChoice() { mpCloseCodeDialog(false); $('storeChoice').hidden = true; mpWelcome(); }
+addEventListener('keydown', e => { if (e.code === 'Escape' && !$('joinCodeDialog').open && !$('storeChoice').hidden) mpCloseChoice(); });
+$('choiceClose').addEventListener('click', mpCloseChoice);
+$('storeChoice').addEventListener('click', e => { if (e.target === e.currentTarget) mpCloseChoice(); });
+$('soloBtn').addEventListener('click', () => {
+  $('storeChoice').hidden = true;
+  const ids = [...CATALOG.keys()].sort(() => Math.random() - 0.5).filter(i => CATALOG[i].p <= 2000).slice(0, 5);
+  mpSetupRound(ids, Math.floor(Math.random() * 2147483647));
+  showBriefing();
+});
+function mpFinishJoin(message = '') {
+  clearTimeout(mp.joinTimer); mp.joining = false;
+  if (message) mp.pendingCode = '';
+  $('joinCodeSubmit').disabled = false; $('joinCodeSubmit').textContent = '참가하기';
+  $('joinCodeInput').disabled = false; $('soloBtn').disabled = false;
+  $('duelBtn').disabled = mp.status !== 'on';
+  $('joinCodeStatus').textContent = message;
+  if (message && $('joinCodeDialog').open) $('joinCodeInput').focus();
+  mpRenderHud();
+}
+function mpCloseCodeDialog(restoreFocus = true) {
+  if ($('joinCodeDialog').open) $('joinCodeDialog').close();
+  $('joinCodeToggle').setAttribute('aria-expanded', 'false');
+  if (restoreFocus && !$('storeChoice').hidden) $('joinCodeToggle').focus();
+}
+$('joinCodeToggle').addEventListener('click', () => {
+  $('joinCodeDialog').showModal();
+  $('joinCodeToggle').setAttribute('aria-expanded', 'true');
+  $('joinCodeInput').focus();
+});
+$('joinCodeClose').addEventListener('click', () => mpCloseCodeDialog());
+$('joinCodeDialog').addEventListener('cancel', e => { e.preventDefault(); mpCloseCodeDialog(); });
+$('joinCodeDialog').addEventListener('keydown', e => { if (e.key === 'Escape') e.stopPropagation(); });
+$('joinCodeDialog').addEventListener('click', e => {
+  const r = e.currentTarget.getBoundingClientRect();
+  if (e.target === e.currentTarget && (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom)) mpCloseCodeDialog();
+});
+$('joinCodeInput').addEventListener('input', e => {
+  e.target.value = e.target.value.toUpperCase().replace(/\s/g, '');
+  $('joinCodeStatus').textContent = ''; e.target.removeAttribute('aria-invalid');
+});
+$('joinCodeInput').addEventListener('keydown', e => { if (e.key !== 'Escape') e.stopPropagation(); });
+$('joinCodeForm').addEventListener('submit', e => {
+  e.preventDefault();
+  if (mp.joining) return;
+  const code = $('joinCodeInput').value.trim().toUpperCase();
+  if (!/^[A-Z0-9]{5}$/.test(code)) {
+    $('joinCodeStatus').textContent = '영문과 숫자로 된 입장 코드 5자리를 입력해주세요.';
+    $('joinCodeInput').setAttribute('aria-invalid', 'true'); $('joinCodeInput').focus(); return;
+  }
+  if (mp.status !== 'on' || mp.ws?.readyState !== 1) {
+    $('joinCodeStatus').textContent = '서버에 연결 중이에요. 잠시 후 다시 참가해주세요.'; return;
+  }
+  mp.pendingCode = code; mp.joining = true;
+  mpRenderHud();
+  $('joinCodeInput').disabled = true; $('joinCodeSubmit').disabled = true;
+  $('soloBtn').disabled = true; $('duelBtn').disabled = true;
+  $('joinCodeSubmit').textContent = '참가 중…'; $('joinCodeStatus').textContent = '';
+  mpSend({ t: 'join', code });
+  mp.joinTimer = setTimeout(() => mpFinishJoin('응답이 늦어지고 있어요. 연결을 확인하고 다시 시도해주세요.'), 10000);
+});
+$('duelBtn').addEventListener('click', () => {
+  mpCloseChoice();
+  if (mp.status !== 'on' || mp.ws?.readyState !== WebSocket.OPEN) { toast('서버에 연결 중이에요. 잠시 후 다시 시도해주세요.', 3); return; }
+  mp.creating = true; mpRenderHud(); mpSend({ t: 'create' });
+  clearTimeout(mp.createTimer);
+  mp.createTimer = setTimeout(() => {
+    if (!mp.creating) return;
+    mp.creating = false; mpRenderHud(); toast('방 생성이 늦어지고 있어요. 다시 시도해주세요.', 3);
+  }, 10000);
+});
+$('copyMatchCode').addEventListener('click', async () => {
+  const code = mp.match?.code;
+  if (!code) return;
+  try {
+    await navigator.clipboard.writeText(code);
+    toast('입장 코드를 복사했어요', 2);
+  } catch {
+    prompt('입장 코드를 복사해주세요', code);
+  }
+});
+$('inviteBtn').addEventListener('click', async () => {
+  if (!mp.match) return;
+  const url = mpInviteURL(mp.match.code), text = `${mpName} 님이 돈키털기 대결에 초대했어요!`;
+  if (mpCanShareInvite()) { try { await navigator.share({ title: '돈키털기', text, url }); return; } catch (e) { if (e.name === 'AbortError') return; } }
+  try { await navigator.clipboard.writeText(url); toast('초대 링크를 복사했어요.', 2.6); }
+  catch { prompt('이 링크를 복사해서 보내세요', url); }
+});
+$('matchStart').addEventListener('click', () => {
+  // Five quest items per player, all on one shared list: whoever grabs an item first keeps it.
+  const ids = [...CATALOG.keys()].sort(() => Math.random() - 0.5).filter(i => CATALOG[i].p <= 2000).slice(0, 5 * Math.max(1, mp.match?.members?.length || 1));
+  mpSend({ t: 'start', ids });
+});
+$('matchLeave').addEventListener('click', () => { mpSend({ t: 'leave' }); mp.match = null; mpRenderHud(); toast('방에서 나왔어요', 2); });
+/* ---- rounds ---- */
+function mpSetupRound(ids, seed) {
+  state.lobby = false; document.body.classList.remove('lobby');
+  state.exploring = false; clearThrownObjects(); state.bagThrown = false; state.paidOnce = false;
+  state.mission = ids.slice(); state.cart = []; state.taken = []; mp.picking.clear();
+  state.t = FLIGHT_TIME; state.timerOn = true; state.warned = {}; state.lastFound = undefined;
+  faces.forEach(f => f.pop.scale.setScalar(1));
+  // Everyone in a duel gets the same hiding spots from the shared seed.
+  const random = Math.random; Math.random = mpRng(seed);
+  try { placeHidden(); } finally { Math.random = random; }
+  $('mpRank').hidden = true;
+  renderHUD();
+}
+function mpStartMatch(d) {
+  if (!Array.isArray(d.ids) || d.ids.length < 5 || d.ids.length > 30 || !d.ids.every(mpValidId) || !Number.isInteger(d.seed)) return;
+  mp.match = { ...(mp.match || {}), code: d.code, phase: 'run', members: d.members || mp.match?.members || [], goAt: mpNow() + (d.goIn || 0), endAt: mpNow() + (d.goIn || 0) + (d.dur || FLIGHT_TIME * 1000), list: null };
+  $('storeChoice').hidden = true; $('resultScreen').hidden = true;
+  document.body.classList.toggle('duel-many', d.ids.length > 5);
+  mpSetupRound(d.ids, d.seed);
+  showBriefing();
+  dialogueStep = 1; renderDialogue();
+  $('dialogueText').textContent = `대결이야! 이 ${d.ids.length}개, 먼저 집는 사람이 임자.\n많이, 빨리 계산하고 나오는 사람이 이기는 거야!`;
+  $('goBtn').disabled = true;
+}
+function mpLockBrief() { return !!(mp.match && mp.match.phase === 'run' && !$('briefScreen').hidden); }
+function mpBegin() {
+  if (!mpInRun()) return;
+  $('goBtn').disabled = false;
+  state.t = clamp((mp.match.endAt - mpNow()) / 1000, 1, FLIGHT_TIME);
+  const ids = mp.match.members.map(m => m.id), k = Math.max(0, ids.indexOf(mp.id));
+  player.g.position.x = (k - (ids.length - 1) / 2) * 1.3;
+  toast('먼저 찾는 사람이 임자! 출발!', 2.4);
+}
+function mpMatchPick(nr) {
+  if (!mpInRun() || nr.type !== 'hidden') return false;
+  const id = nr.h.id;
+  if (!mp.picking.has(id)) { mp.picking.add(id); mpSend({ t: 'pick', id }); }
+  return true;
+}
+function mpTaken(d) {
+  if (!mpInRun() || !mpValidId(d.id)) return;
+  const id = d.id; mp.picking.delete(id);
+  if (d.by === mp.id) {
+    if (state.cart.includes(id)) return;
+    state.bagThrown = false; state.cart.push(id); sfx.pick();
+    const mine = state.cart.filter(i => state.mission.includes(i)).length;
+    toast(`겟! ${CATALOG[id].n} · 내 것 ${mine}개`, 2.2, null, id);
+    const c = $('statFlight'); c.classList.remove('bump'); void c.offsetWidth; c.classList.add('bump');
+  } else {
+    if (!state.taken.includes(id)) state.taken.push(id);
+    toast(`${mpCleanName(d.name || mpNameOf(d.by))} 님이 ${CATALOG[id].n}을(를) 가져갔어요!`, 2.4, null, id);
+    sfx.drop();
+  }
+  renderHUD();
+}
+function mpMissionRows() {
+  return state.mission.map(i => {
+    const mine = state.cart.includes(i), gone = !mine && state.taken.includes(i);
+    return `<li class="${mine ? 'done' : gone ? 'gone' : ''}"><span class="box">${mine ? icon('check') : gone ? icon('x') : ''}</span>${CATALOG[i].n}${gone ? '<span class="aisle">뺏김</span>' : ''}</li>`;
+  }).join('');
+}
+function mpCheckedOut() {
+  if (!mpInRun()) return;
+  mpSend({ t: 'paid' }); mpShowRank();
+  const mine = state.mission.filter(i => state.cart.includes(i)).length;
+  $('resultMsg').textContent = `계산 완료! 내가 산 기념품 ${mine}개. 순위는 다른 친구들이 계산하면 정해져요.`;
+}
+function mpTimeUp() { if (mpInRun()) { mpSend({ t: 'timeup' }); mpShowRank(); $('resultMsg').textContent = '시간 끝! 계산을 못 해서 이번 대결은 0개로 기록돼요.'; } }
+function mpShowRank() {
+  $('mpRank').hidden = false;
+  if (!mp.match.list) $('mpRank').innerHTML = '<h3>대결 순위</h3><p>다른 친구들 기다리는 중…</p>';
+}
+function mpRankFor(list, player) {
+  if (!player?.done || player.items <= 0) return null;
+  return {
+    place: 1 + list.filter(r => r.done && r.items > player.items).length,
+    tied: list.filter(r => r.done && r.items === player.items).length > 1,
+  };
+}
+function mpResults(d) {
+  if (!mp.match || mp.match.code !== d.code || !Array.isArray(d.list)) return;
+  mp.match.list = d.list;
+  const done = d.phase === 'done';
+  if (done) mp.match.phase = 'done';
+  const box = $('mpRank'); box.innerHTML = '';
+  const h = document.createElement('h3'); h.textContent = done ? '최종 순위' : '대결 순위 (진행 중)'; box.append(h);
+  const ol = document.createElement('ol');
+  d.list.forEach(r => {
+    const li = document.createElement('li'); if (r.id === mp.id) li.className = 'me';
+    const rank = mpRankFor(d.list, r);
+    const name = document.createElement('span'); name.textContent = `${rank ? `${rank.tied ? '공동 ' : ''}${rank.place}위` : '-'} ${mpCleanName(r.name)}${r.id === mp.id ? ' (나)' : ''}`;
+    const stat = document.createElement('span'); stat.textContent = r.done ? `${r.items}개 · ${fmtTime(Math.floor((r.ms || 0) / 1000))}` : (done ? '계산 못 함' : `${r.picked}개 담는 중`);
+    li.append(name, stat); ol.append(li);
+  });
+  box.append(ol);
+  const me = d.list.find(r => r.id === mp.id);
+  const myRank = mpRankFor(d.list, me);
+  if (done && myRank?.place === 1 && d.list.length > 1) toast(myRank.tied ? '대결 공동 1등!' : '대결 1등! 돈키털기 왕', 3, 'trophy');
+  if (done && me && d.list.length > 1 && !$('resultScreen').hidden) {
+    $('resultMsg').textContent = !myRank
+      ? (me.done ? '구매한 기념품이 없어 이번 대결은 순위가 없어요.' : '계산을 못 해서 이번 대결은 순위가 없어요.')
+      : myRank.tied ? `대결 공동 ${myRank.place}등! 같은 개수의 기념품을 샀어요.`
+      : myRank.place === 1 ? '대결 1등! 가장 많은 기념품을 샀어요.'
+      : `대결 ${myRank.place}등! 다음엔 더 많이 찾아봐요.`;
+  }
+  if (!$('resultScreen').hidden) box.hidden = false;
+}
+$('quitShoppingBtn').addEventListener('click', () => {
+  if (state.exploring || !state.timerOn) return;
+  for (const key in keys) keys[key] = false;
+  stopJoy(); joy.x = joy.y = 0; vel = 0;
+  $('quitShoppingDescription').textContent = mpInRun()
+    ? '대결에서 나가고 거리로 돌아가요. 다른 친구들의 대결과 제한 시간은 계속 진행돼요.'
+    : '이번 쇼핑은 저장되지 않고 거리로 돌아가요.';
+  $('quitShoppingDialog').showModal();
+  $('keepShoppingBtn').focus();
+});
+$('keepShoppingBtn').addEventListener('click', () => $('quitShoppingDialog').close());
+$('quitShoppingDialog').addEventListener('keydown', e => e.stopPropagation());
+$('confirmQuitShopping').addEventListener('click', () => {
+  $('quitShoppingDialog').close();
+  const leftMatch = !!mp.match;
+  mp.picking.clear();
+  enterLobby();
+  toast(leftMatch ? '방에서 나왔어요' : '미션을 포기하고 거리로 돌아왔어요', 2);
+});
+function enterLobby() {
+  mpPushVelocity.set(0, 0, 0);
+  mpPendingPush = null;
+  $('resultScreen').hidden = true; $('briefScreen').hidden = true; document.body.classList.remove('briefing');
+  stopFriendVoice(); friendBanknote.visible = false; $('goBtn').disabled = false; document.body.classList.remove('duel-many');
+  if (mp.match && mp.match.phase !== 'wait') { mpSend({ t: 'leave' }); mp.match = null; }
+  state.lobby = true; state.exploring = true; state.started = true; state.timerOn = false;
+  state.mission = []; state.cart = []; state.taken = []; state.bagThrown = false; state.paidOnce = false;
+  clearHidden(); clearThrownObjects(); near = null;
+  npcs.forEach(c => { c.g.visible = true; });
+  for (const key in keys) keys[key] = false;
+  jumpVelocity = 0; swimming = false; vel = 0; player.g.rotation.set(0, Math.PI, 0);
+  player.g.position.set(MP_SPAWN.x + (Math.random() - 0.5) * 2, 0, MP_SPAWN.z);
+  friend.g.position.set(1.5, 0, 32.5); friend.g.rotation.y = 0.15;
+  state.inside = false; updateCameraZone(false);
+  yaw = 0; pitch = 0.34; dist = outdoorDistance = camDist = 8;
+  document.body.classList.add('lobby');
+  if (isTouch) actBtn.hidden = false;
+  renderHUD(); mpRenderHud();
+  toast(mp.match ? '대결 방 대기 중 · 친구가 오면 시작!' : '도톤보리 도착! 돈키호테에 들어가면 게임 시작', 3);
+}
+function mpEnterStore() {
+  if (mp.match && mp.match.phase === 'wait') { toast(mp.match.owner === mp.id ? '친구가 다 오면 왼쪽 위 시작을 눌러요' : '방장이 시작하길 기다리는 중이에요', 2.4); return; }
+  mpOpenChoice();
+}
+$('shopBtn').addEventListener('click', mpEnterStore);
+const mpPushVelocity = new THREE.Vector3();
+const PUSH_DURATION = .65, PUSH_CONTACT_REMAINING = .325, HIT_DURATION = 1.05, REACH_DURATION = .7;
+let mpLastPush = -Infinity, mpPushPose = 0, mpPendingPush = null, mpReachPose = 0, reachArm = null, reachAnimating = false;
+function startReach() {
+  if (!mpCanAct()) return;
+  mpReachPose = REACH_DURATION;
+  reachArm = player.holding ? player.armL : player.armR;
+}
+function mpCanAct() {
+  return state.started && $('startScreen').hidden && $('briefScreen').hidden && $('resultScreen').hidden && $('storeChoice').hidden && !$('quitShoppingDialog').open && !$('joinCodeDialog').open;
+}
+function mpTryPush() {
+  if (!mpCanAct()) return false;
+  const p = player.g.position, r = player.g.rotation.y;
+  let target = null, npc = null, best = 2.2;
+  const candidates = [
+    ...(mp.status === 'on' ? [...mp.remotes].map(([id, c]) => ({ id, c })) : []),
+    ...npcs.filter(c => c.g.visible).map(c => ({ c }))
+  ];
+  for (const candidate of candidates) {
+    const { c } = candidate;
+    const dx = c.g.position.x - p.x, dz = c.g.position.z - p.z, distance = Math.hypot(dx, dz);
+    if (distance > best || Math.abs(c.g.position.y - p.y) > 1.5) continue;
+    if (distance > .1 && (dx * Math.sin(r) + dz * Math.cos(r)) / distance < .15) continue;
+    target = candidate.id || null; npc = candidate.id ? null : c; best = distance;
+  }
+  if (mpNow() - mpLastPush < 900) return true;
+  mpLastPush = mpNow();
+  // Animate immediately; contact is checked again when the hand reaches out.
+  mpPushPose = PUSH_DURATION;
+  mpPendingPush = { target, npc };
+  return true;
+}
+// Animate the upper body independently of movement, swimming and collision roots.
+function ensureUpperBody(c) {
+  if (!c.pushBody) {
+    c.pushBody = new THREE.Group();
+    c.pushBody.position.y = 1.1;
+    for (const part of [...c.g.children]) {
+      if (part === c.legL || part === c.legR || part.isSprite) continue;
+      c.pushBody.add(part); part.position.y -= 1.1;
+    }
+    c.g.add(c.pushBody);
+    c.torsoY = (c.torsoY ?? 1.36) - 1.1;
+  }
+}
+function ensureHitBody(c) {
+  if (c.hitBody) return;
+  ensureUpperBody(c);
+  c.hitBody = new THREE.Group();
+  for (const part of [...c.g.children]) {
+    if (!part.isSprite) c.hitBody.add(part);
+  }
+  c.g.add(c.hitBody);
+}
+function animatePush(c, remaining) {
+  if (!remaining && !c.pushAnimating) return;
+  c.pushAnimating = remaining > 0;
+  ensureUpperBody(c);
+  c.armL.rotation.order = c.armR.rotation.order = 'YXZ';
+  const t = 1 - remaining / PUSH_DURATION;
+  const ease = v => v * v * (3 - 2 * v);
+  let reach = 0, sweep = 0, twist = 0, lean = 0;
+  if (remaining > 0) {
+    if (t < .2) {
+      const k = ease(t / .2);
+      reach = 1.35 * k; sweep = -.5 * k; twist = -.25 * k; lean = -.08 * k;
+    } else if (t < .5) {
+      const k = ease((t - .2) / .3);
+      reach = 1.35; sweep = -.5 + 1.05 * k; twist = -.25 + .58 * k; lean = -.08 + .46 * k;
+    } else {
+      const k = 1 - ease((t - .5) / .5);
+      reach = 1.35 * k; sweep = .55 * k; twist = .33 * k; lean = .38 * k;
+    }
+    c.armL.rotation.x = -reach;
+    c.armR.rotation.x = -reach;
+  }
+  c.armL.rotation.y = sweep;
+  c.armR.rotation.y = sweep * .9;
+  c.armL.rotation.z = -.08 * reach / 1.35;
+  c.armR.rotation.z = .08 * reach / 1.35;
+  c.pushBody.rotation.x = lean;
+  c.pushBody.rotation.y = twist;
+  c.pushBody.rotation.z = -.12 * twist / .33;
+  c.pushBody.position.x = .08 * twist / .33;
+  c.pushBody.position.z = Math.max(0, lean) * .2;
+}
+function animateReach(remaining) {
+  if (!remaining && !reachAnimating) return;
+  reachAnimating = remaining > 0;
+  ensureUpperBody(player);
+  const t = 1 - remaining / REACH_DURATION;
+  const smooth = v => v * v * (3 - 2 * v);
+  const reach = remaining > 0 ? smooth(Math.min(1, t / .3)) * (1 - smooth(Math.max(0, (t - .55) / .45))) : 0;
+  if (reachArm) {
+    reachArm.rotation.x = -1.4 * reach;
+    reachArm.rotation.z = (reachArm === player.armL ? -.12 : .12) * reach;
+  }
+  player.pushBody.rotation.x = .18 * reach;
+  player.pushBody.position.z = .12 * reach;
+}
+function animateShoveHit(c, remaining) {
+  if (!remaining && !c.hitAnimating) return;
+  c.hitAnimating = remaining > 0;
+  ensureHitBody(c);
+  const t = 1 - remaining / HIT_DURATION;
+  // Rock the whole character from the feet, then rebound with smaller swings.
+  const sway = remaining > 0 ? Math.sin(t * Math.PI * 3.5) * Math.pow(1 - t, 1.15) : 0;
+  const side = c.hitSide || 1;
+  const tilt = -side * sway * .9;
+  c.hitBody.rotation.z = tilt;
+  c.hitBody.position.x = side * sway * .06;
+  c.hitBody.position.y = Math.abs(Math.sin(tilt)) * .18;
+  c.legL.rotation.z = side * sway * .48;
+  c.legR.rotation.z = side * sway * .28;
+  c.knees[0].rotation.x = Math.max(0, side * sway) * .5;
+  c.knees[1].rotation.x = Math.max(0, -side * sway) * .5;
+  if (remaining > 0) {
+    c.armL.rotation.z = -side * sway * .7;
+    if (!c.holding) c.armR.rotation.z = side * sway * .7;
+  } else if (!c.pushAnimating) {
+    c.armL.rotation.z = 0;
+    if (!c.holding) c.armR.rotation.z = 0;
+  }
+}
+function mpTick(dt) {
+  mpPushPose = Math.max(0, mpPushPose - dt);
+  // Contact lands as the extended arm reaches the side of its sweep.
+  if (mpPendingPush && mpPushPose <= PUSH_CONTACT_REMAINING) {
+    const { target, npc } = mpPendingPush;
+    mpPendingPush = null;
+    const c = npc || mp.remotes.get(target);
+    if (mpCanAct() && c && c.g.visible) {
+      const p = player.g.position, r = player.g.rotation.y;
+      const dx = c.g.position.x - p.x, dz = c.g.position.z - p.z, distance = Math.hypot(dx, dz);
+      if (distance <= 2.2 && Math.abs(c.g.position.y - p.y) <= 1.5 &&
+          (distance <= .1 || (dx * Math.sin(r) + dz * Math.cos(r)) / distance >= .15)) {
+        if (npc) shoveNpc(npc, distance > .1 ? dx / distance : Math.sin(r), distance > .1 ? dz / distance : Math.cos(r));
+        else if (mp.status === 'on') {
+          const side = dx * Math.cos(c.g.rotation.y) - dz * Math.sin(c.g.rotation.y);
+          c.hitSide = side < -.12 ? -1 : 1;
+          c.hitPose = HIT_DURATION;
+          mpSend({ t: 'shove', id: target });
+        }
+      }
+    }
+  }
+  animatePush(player, mpPushPose);
+  mpReachPose = Math.max(0, mpReachPose - dt);
+  animateReach(mpReachPose);
+  player.hitPose = Math.max(0, (player.hitPose || 0) - dt);
+  animateShoveHit(player, player.hitPose);
+
+  for (const c of mp.remotes.values()) {
+    const g = c.g.position, k = Math.min(1, dt * 10);
+    if (g.distanceTo(c.target) > 6) g.copy(c.target); else g.lerp(c.target, k);
+    let dr = c.ry - c.g.rotation.y; dr = Math.atan2(Math.sin(dr), Math.cos(dr)); c.g.rotation.y += dr * k;
+    animChar(c, c.v > 0.3 ? c.v : 0, dt);
+    c.pushPose = Math.max(0, (c.pushPose || 0) - dt);
+    animatePush(c, c.pushPose);
+    c.hitPose = Math.max(0, (c.hitPose || 0) - dt);
+    animateShoveHit(c, c.hitPose);
+  }
+  if (mp.match?.goAt && mp.match.phase === 'run' && !$('briefScreen').hidden) {
+    const left = (mp.match.goAt - mpNow()) / 1000;
+    const label = left > 0 ? `${Math.ceil(left)}초 뒤 출발` : '출발!';
+    if ($('goBtn').textContent !== label) $('goBtn').textContent = label;
+    if (left <= 0) beginRun();
+  }
+  mp.sendT -= dt; mp.idleT -= dt;
+  if (mp.sendT <= 0 && mp.status === 'on' && mp.id) {
+    mp.sendT = 0.12;
+    const p = player.g.position;
+    const msg = { t: 'p', x: +p.x.toFixed(2), y: +p.y.toFixed(2), z: +p.z.toFixed(2), r: +player.g.rotation.y.toFixed(2), v: +vel.toFixed(1) };
+    const key = `${msg.x},${msg.y},${msg.z},${msg.r},${msg.v}`;
+    if (key !== mp.last || mp.idleT <= 0) { mp.last = key; mp.idleT = 2; mpSend(msg); } // idle heartbeat keeps the room alive
+  }
+}
+let mpMyTag = null;
+function mpRenderMyTag() { if (mpMyTag) { player.g.remove(mpMyTag); mpMyTag.material.map.dispose(); mpMyTag.material.dispose(); } mpMyTag = mpNameTag(mpName, player.shirtColor || '#2f9e8f'); player.g.add(mpMyTag); }
+$('nameInput').value = mpName;
+$('nameInput').addEventListener('change', () => {
+  mpName = mpCleanName($('nameInput').value); $('nameInput').value = mpName;
+  try { localStorage.setItem('donki-name', mpName); } catch (e) {}
+  mpSend({ t: 'name', name: mpName });
+  mpRenderMyTag();
+});
+mpRenderMyTag();
+if (mp.pendingCode) $('startBtn').textContent = '친구 대결 방으로 가기';
+mpRenderHud();
+if (mpQS.has('debug')) window.__mp = { mp, state, player, hiddenItems, CATALOG, interact, checkout, getNear: () => near, setNear: v => { near = v; } };
+
 let firstFrameReady = false;
 requestAnimationFrame(tick);
 </script>
