@@ -1007,6 +1007,7 @@ const wallOpts = { collide: true, blocker: true };
 const storeWalls = { back: [], front: [], left: [], right: [] };
 function storeWall(side, ...args) {
   const mesh = block(...args);
+  mesh.userData.storeWall = true;
   storeWalls[side].push(mesh);
   return mesh;
 }
@@ -3510,8 +3511,6 @@ const seeU = {
   uSeeFloor: { value: 0.12 },              // keep everything below this world y
   uSeeOn: { value: 0 },                   // player hole: only while something really hides the player
   uSeeTop: { value: 0 },                   // overhead decor fade near the lens
-  uWallMask: { value: new THREE.Vector4() }, // wall plane crossed by the camera
-  uWallOn: { value: 0 },
 };
 const SEE_VERT_DECL = 'varying vec3 vSeeWorld;\n';
 const SEE_VERT = `
@@ -3522,7 +3521,6 @@ const SEE_VERT = `
     vSeeWorld = (modelMatrix * sw).xyz; }`;
 const SEE_FRAG_DECL = `varying vec3 vSeeWorld;
 uniform vec3 uSeeC; uniform vec3 uSeeP; uniform float uSeeR; uniform float uSeeFloor; uniform float uSeeOn; uniform float uSeeTop;
-uniform vec4 uWallMask; uniform float uWallOn;
 float seeBayer(vec2 f) {
   vec2 q = mod(floor(f), 4.0);
   float a = mod(q.x + q.y * 2.0, 4.0); // cheap ordered pattern
@@ -3531,11 +3529,6 @@ float seeBayer(vec2 f) {
 }
 `;
 const SEE_FRAG = `
-  // Dissolve the complete wall and attached details when the camera crosses it.
-  if (uWallOn > 0.0 && vSeeWorld.y > -0.1 && vSeeWorld.y < 38.0 &&
-      vSeeWorld.x >= uWallMask.x && vSeeWorld.x <= uWallMask.y &&
-      vSeeWorld.z >= uWallMask.z && vSeeWorld.z <= uWallMask.w &&
-      uWallOn > seeBayer(gl_FragCoord.xy)) discard;
   if (uSeeOn > 0.0 && vSeeWorld.y > uSeeFloor) {
     vec3 seg = uSeeP - uSeeC; float L = length(seg);
     vec3 dir = seg / max(L, 1e-4);
@@ -3618,7 +3611,7 @@ function collectSeeOccluders() {
   scene.traverse(o => { if (o.userData.keepSolid) o.traverse(c => solid.add(c)); });
   for (const b of blockers) if (b.userData.seeThrough) { b.updateWorldMatrix(true, false); seeOccluders.push(new THREE.Box3().setFromObject(b)); }
   scene.traverse(o => {
-    if (!o.isMesh || o.isInstancedMesh || o === sky || solid.has(o) || !o.visible && !o.userData.seeThrough) return;
+    if (!o.isMesh || o.isInstancedMesh || o === sky || solid.has(o) || o.userData.storeWall || !o.visible && !o.userData.seeThrough) return;
     if (o.userData.seeThrough) return; // already added
     const bx = new THREE.Box3().setFromObject(o);
     if (bx.isEmpty()) return;
@@ -3629,25 +3622,18 @@ function collectSeeOccluders() {
 }
 const seeRay = new THREE.Ray(), seeHitPt = new THREE.Vector3(), seeTgt = new THREE.Vector3();
 let seeHidden = false, nextSeeOcc = 0;
-const storeWallMasks = [
-  { axis: 'z', plane: DK.z0 + 0.25, lo: DK.x0, hi: DK.x1, mask: new THREE.Vector4(DK.x0 - 0.2, DK.x1 + 0.2, DK.z0 - 1.1, DK.z0 + 0.55) },
-  { axis: 'z', plane: DK.z1 - 0.25, lo: DK.x0, hi: DK.x1, doorway: true, mask: new THREE.Vector4(DK.x0 - 0.2, DK.x1 + 0.2, DK.z1 - 0.6, DK.z1 + 1.4) },
-  { axis: 'x', plane: DK.x0 + 0.25, lo: DK.z0, hi: DK.z1, mask: new THREE.Vector4(DK.x0 - 1.1, DK.x0 + 0.6, DK.z0 - 0.2, DK.z1 + 0.2) },
-  { axis: 'x', plane: DK.x1 - 0.25, lo: DK.z0, hi: DK.z1, mask: new THREE.Vector4(DK.x1 - 0.6, DK.x1 + 1.1, DK.z0 - 0.2, DK.z1 + 0.2) },
-];
-function wallBetweenCameraAndPlayer(from, to) {
-  let nearest = null, nearestT = Infinity;
-  for (const wall of storeWallMasks) {
-    const a = from[wall.axis] - wall.plane, b = to[wall.axis] - wall.plane;
-    if (a * b >= 0) continue;
-    const t = a / (a - b), other = wall.axis === 'x' ? 'z' : 'x';
-    const across = from[other] + (to[other] - from[other]) * t;
-    const y = from.y + (to.y - from.y) * t;
-    if (across < wall.lo || across > wall.hi || y < 0 || y > DK.top + 0.8) continue;
-    if (wall.doorway && Math.abs(across) < DK.riverDoor && y < 4.2) continue;
-    if (t < nearestT) { nearest = wall; nearestT = t; }
-  }
-  return nearest;
+function updateStoreWalls(playerPosition) {
+  const cam = camera.position;
+  const outsideWall = state.started && state.inside && storeScenery.visible &&
+    cam.y > 0 && cam.y < DK.top + 0.8;
+  const hidden = {
+    back: outsideWall && cam.z < DK.z0 + 0.25 && playerPosition.z > DK.z0 + 0.5,
+    front: outsideWall && cam.z > DK.z1 - 0.25 && playerPosition.z < DK.z1 - 0.5,
+    left: outsideWall && cam.x < DK.x0 + 0.25 && playerPosition.x > DK.x0 + 0.5,
+    right: outsideWall && cam.x > DK.x1 - 0.25 && playerPosition.x < DK.x1 - 0.5,
+  };
+  for (const side of Object.keys(storeWalls))
+    for (const wall of storeWalls[side]) wall.visible = !hidden[side];
 }
 function playerHidden(p) {
   const C = camera.position;
@@ -4035,14 +4021,12 @@ function tick() {
     camera.position.z > DK.z0 && camera.position.z < DK.z1 &&
     camera.position.y > 0 && camera.position.y < DK.top + 0.8;
   storeScenery.visible = !state.started || state.inside || !lensInStore;
+  updateStoreWalls(p);
 
   if (T >= nextSeePatch) { nextSeePatch = T + 1; patchSeeThroughScene(); } // picks up items/NPCs spawned later
   seeU.uSeeC.value.copy(camera.position);
   seeU.uSeeP.value.set(p.x, p.y + (swimming ? 0.5 : 1.1), p.z);
   seeU.uSeeFloor.value = p.y + 0.12;
-  const crossedWall = state.started && storeScenery.visible ? wallBetweenCameraAndPlayer(camera.position, seeU.uSeeP.value) : null;
-  if (crossedWall) seeU.uWallMask.value.copy(crossedWall.mask);
-  seeU.uWallOn.value += ((crossedWall ? 1 : 0) - seeU.uWallOn.value) * Math.min(1, dt * 12);
   if (state.started && T >= nextSeeOcc) { nextSeeOcc = T + 0.1; if (!seeOccluders.length) collectSeeOccluders(); seeHidden = storeScenery.visible && playerHidden(p); }
   seeU.uSeeOn.value += ((state.started && seeHidden ? 1 : 0) - seeU.uSeeOn.value) * Math.min(1, dt * 7);
   seeU.uSeeTop.value += ((state.started ? 1 : 0) - seeU.uSeeTop.value) * Math.min(1, dt * 6);
