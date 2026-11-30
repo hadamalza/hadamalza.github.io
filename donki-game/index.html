@@ -35,7 +35,7 @@ html,body{height:100%;margin:0;overflow:hidden;background:var(--ink);color:var(-
 #mission .mission-head-end .icon{width:18px;height:18px;transition:transform .2s}
 #mission.collapsed .mission-head-end .icon{transform:rotate(-90deg)}
 #mission.collapsed h3{margin-bottom:0}
-#mission.collapsed #missionList{display:none}
+#mission.collapsed #missionList,#mission.collapsed #nextStep{display:none}
 #mission.flash{animation:flash .6s ease-out}
 @keyframes flash{0%{box-shadow:0 0 0 0 rgba(255,213,31,.9)}100%{box-shadow:0 0 0 14px rgba(255,213,31,0)}}
 #nextStep{margin-top:8px;padding-top:7px;border-top:1px solid rgba(255,255,255,.15);font-weight:900;font-size:14px;color:var(--pop-yellow)}
@@ -115,12 +115,13 @@ body.briefing .mobile-action,body.briefing .hud,body.briefing #statFlight,body.b
 #cart li button{background:none;border:0;color:var(--muted);cursor:pointer;font-size:14px;padding:0 2px}
 #cart li button:hover{color:var(--pop-red)}
 #cart .empty{color:var(--muted);font-size:12px}
-#prompt{left:50%;bottom:calc(90px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--pop-yellow);color:var(--ink);font-weight:900;padding:10px 18px;border-radius:999px;font-size:15px;white-space:nowrap;box-shadow:0 4px 0 #c49a00;display:flex;gap:10px;align-items:center}
+#prompt{left:50%;bottom:calc(90px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);box-sizing:border-box;max-width:calc(100vw - 32px - env(safe-area-inset-left,0px) - env(safe-area-inset-right,0px));background:var(--pop-yellow);color:var(--ink);font-weight:900;padding:10px 18px;border-radius:999px;font-size:15px;text-align:center;overflow-wrap:anywhere;box-shadow:0 4px 0 #c49a00;display:flex;gap:10px;align-items:center}
 #prompt kbd{background:var(--ink);color:var(--pop-yellow);border-radius:6px;padding:2px 8px;font-family:var(--f-display);font-size:14px}
 #prompt .tag{background:var(--pop-red);color:#fff;border-radius:999px;padding:1px 8px;font-size:12px}
-#toast{left:50%;top:22%;transform:translateX(-50%);font-family:var(--f-body);font-size:30px;font-weight:700;color:var(--pop-yellow);white-space:nowrap;transition:opacity .3s;opacity:0;pointer-events:none;display:flex;flex-direction:column;align-items:center;gap:4px;
+#toast{left:50%;top:22%;transform:translateX(-50%);box-sizing:border-box;width:calc(100vw - 32px - env(safe-area-inset-left,0px) - env(safe-area-inset-right,0px));max-width:720px;font-family:var(--f-body);font-size:30px;font-weight:700;color:var(--pop-yellow);text-align:center;overflow-wrap:anywhere;transition:opacity .3s;opacity:0;pointer-events:none;display:flex;flex-direction:column;align-items:center;gap:4px;
   text-shadow:2px 0 var(--ink),-2px 0 var(--ink),0 2px var(--ink),0 -2px var(--ink),1.5px 1.5px var(--ink),-1.5px 1.5px var(--ink),1.5px -1.5px var(--ink),-1.5px -1.5px var(--ink)}
 #toast.show{opacity:1}
+#toast > div{max-width:100%;min-width:0}
 #toast .toast-item{width:112px;height:112px;object-fit:contain;filter:drop-shadow(0 0 2px #fff) drop-shadow(0 0 1px #fff) drop-shadow(0 5px 6px rgba(0,0,0,.45));animation:toastItem 2.2s ease-out both}
 @keyframes toastItem{0%{transform:scale(.2) translateY(30px);opacity:0}18%{transform:scale(1.15) translateY(-6px);opacity:1}30%{transform:scale(1) translateY(0)}75%{transform:scale(1) translateY(0);opacity:1}100%{transform:scale(.85) translateY(-18px);opacity:0}}
 @media (max-width:520px){#toast{font-size:22px}#toast .toast-item{width:84px;height:84px}}
@@ -141,10 +142,11 @@ body:has(#resultScreen:not([hidden])) :is(.hud,#statFlight,#nightBtn,#bgmBtn,#jo
 #loadingScreen{position:fixed;inset:0;z-index:100;display:grid;place-items:center;background:var(--paper);color:var(--ink);padding:24px;text-align:center}
 .loading-title{font-family:var(--f-jp);font-weight:400;font-synthesis:none;font-size:clamp(38px,8vw,60px);line-height:1.15;color:var(--pop-red);text-shadow:3px 3px 0 var(--pop-yellow);margin:0 0 28px}
 #loadingStatus{font-family:var(--f-body);font-size:16px;font-weight:700;margin:18px 0}
-.loading-melon{width:160px;height:160px;margin:auto;overflow:hidden}
-.loading-melon img{display:block;width:5120px;height:160px;max-width:none;animation:loadingMelonTurn 2.8s steps(32) infinite;will-change:transform}
-@keyframes loadingMelonTurn{to{transform:translateX(-100%)}}
-@media(prefers-reduced-motion:reduce){.loading-melon img{animation:none;will-change:auto}}
+.loading-melon{position:relative;width:160px;height:160px;margin:auto;overflow:hidden}
+.loading-melon .fallback{display:grid;place-items:center;width:160px;height:160px;font-size:96px}
+.loading-melon img,.loading-melon canvas{position:absolute;inset:0;display:block;width:160px;height:160px}
+.loading-melon img{visibility:hidden}
+.loading-melon [hidden]{display:none}
 body:has(#loadingScreen:not([hidden])) :is(.hud,#statFlight,#nightBtn,#bgmBtn,#joy,#actBtn,#jumpBtn,#startScreen){visibility:hidden}
 .overlay{position:fixed;inset:0;z-index:20;display:grid;place-items:center;background:rgba(18,19,34,.55);padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
 .panel{background:var(--paper);color:var(--ink);border-radius:16px;padding:26px 26px 22px;width:min(420px,100%);box-shadow:0 10px 0 var(--pop-red),0 20px 60px rgba(0,0,0,.4);text-align:center}
@@ -209,8 +211,8 @@ body:has(#startScreen:not([hidden])) :is(.hud,#statFlight,#nightBtn,#bgmBtn,#joy
   #briefScreen{display:flex;flex-direction:column;align-items:center;justify-content:safe flex-end;overflow-y:auto;padding-top:44px;padding-bottom:max(16px,env(safe-area-inset-bottom,0px))}
   #briefScreen .dialogue{flex:none}
   #briefList{grid-template-columns:repeat(3,minmax(0,1fr))}
-  #briefList .thumb{max-width:70px}
-  #dialogueText{font-size:22px}
+  #briefList .thumb{max-width:58px}
+  #dialogueText{font-size:20px}
   #resultScreen{padding-top:24px;padding-bottom:max(24px,env(safe-area-inset-bottom,0px))}
   #resultScreen .panel{padding:22px 16px 20px}
   #resultScreen .btnrow{margin-top:16px}
@@ -227,7 +229,7 @@ body:has(#startScreen:not([hidden])) :is(.hud,#statFlight,#nightBtn,#bgmBtn,#joy
   #statFlight.bump{animation:none}
   #statFlight span{font-size:10px}
   #statFlight b{font-size:clamp(24px,8vw,30px)}
-  #briefList li{font-size:15px}
+  #briefList li{font-size:13px;padding:6px 3px}
   #cart{display:none}
   .panel h1{font-size:40px}
   #prompt{font-size:13px;bottom:calc(150px + env(safe-area-inset-bottom,0px))}
@@ -314,10 +316,14 @@ body.lobby #receiveMissionBtn{display:none}
 #mpRank li.me{background:rgba(224,168,58,.25)}
 #mpRank p{margin:0;font-size:13px;opacity:.7}
 #missionList li.gone{opacity:.5;text-decoration:line-through}
-body.duel-many #briefList{grid-template-columns:repeat(auto-fill,minmax(66px,1fr));gap:5px;max-height:42vh;overflow-y:auto}
+body.duel-many #briefList{grid-template-columns:repeat(auto-fill,minmax(66px,1fr));gap:5px;max-height:42dvh;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
 body.duel-many #briefList li{padding:4px 2px;font-size:10px}
 body.duel-many #briefList .thumb{max-width:56px}
-body.duel-many #missionList{max-height:42vh;overflow-y:auto;pointer-events:auto}
+body.duel-many #missionList{max-height:42dvh;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;-webkit-overflow-scrolling:touch;pointer-events:auto}
+@media(max-width:640px),(pointer:coarse){
+  body.duel-many #briefList{max-height:36dvh}
+  body.duel-many #missionList{max-height:min(94px,25dvh)}
+}
 </style>
 
 <!-- Lucide Icons v1.81.0, ISC license: assets/lucide-LICENSE.txt -->
@@ -367,13 +373,36 @@ body.duel-many #missionList{max-height:42vh;overflow-y:auto;pointer-events:auto}
 <div id="loadingScreen" role="status" aria-live="polite" aria-busy="true">
   <div>
     <h1 class="loading-title">ドンキ 털기</h1>
-    <div class="loading-melon" aria-hidden="true"><img src="assets/loading-melon.webp" alt="" width="5120" height="160" fetchpriority="high"></div>
+    <div class="loading-melon" aria-hidden="true"><span class="fallback">🍈</span><img src="assets/loading-melon.webp" alt="" width="7680" height="240" fetchpriority="high"><canvas width="160" height="160" hidden></canvas></div>
     <p id="loadingStatus">도톤보리로 가는 중…</p>
     <button class="btn" id="loadingRetry" type="button" hidden>다시 불러오기</button>
   </div>
 </div>
 <script>
 // This runs before the external game module, so download failures also leave a way to retry.
+const loadingMelon = document.querySelector('.loading-melon');
+const melonImage = loadingMelon.querySelector('img');
+const melonCanvas = loadingMelon.querySelector('canvas');
+function startLoadingMelon() {
+  if (!melonImage.naturalWidth) return;
+  const context = melonCanvas.getContext('2d');
+  if (!context) return;
+  const started = performance.now();
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const frameWidth = melonImage.naturalWidth / 32;
+  function draw(time) {
+    if (document.getElementById('loadingScreen').hidden) return;
+    const frame = reducedMotion ? 0 : Math.floor((time - started) / 87.5) % 32;
+    context.clearRect(0, 0, 160, 160);
+    context.drawImage(melonImage, frame * frameWidth, 0, frameWidth, melonImage.naturalHeight, 0, 0, 160, 160);
+    melonCanvas.hidden = false;
+    loadingMelon.querySelector('.fallback').hidden = true;
+    if (!reducedMotion) requestAnimationFrame(draw);
+  }
+  requestAnimationFrame(draw);
+}
+if (melonImage.complete) startLoadingMelon();
+else melonImage.addEventListener('load', startLoadingMelon, { once: true });
 window.addEventListener('error', event => {
   const loading = document.getElementById('loadingScreen');
   if (loading.hidden || (event.target !== window && event.target.tagName !== 'SCRIPT')) return;
@@ -973,13 +1002,21 @@ const F2 = DK.ceil + 0.4; // second-floor walking surface (top of the 1F ceiling
 const ST = { x0: 11.4, x1: 13.6, z0: 2.5, z1: 14 }; // staircase in the right-hand shelf row, rising toward the back (-z)
 const yellow = '#c9cbc3'; // gray cladding; yellow belongs to the wheel, not the whole building
 const wallOpts = { collide: true, blocker: true };
+// Keep the structural wall meshes separate from signs, shelves and other wall-mounted props.
+// Visibility changes do not affect their collision volumes.
+const storeWalls = { back: [], front: [], left: [], right: [] };
+function storeWall(side, ...args) {
+  const mesh = block(...args);
+  storeWalls[side].push(mesh);
+  return mesh;
+}
 // Solid rear wall; the river-facing entrance is the only doorway.
-block(DK.x0,DK.x1,0,DK.top,DK.z0,DK.z0+0.5,yellow,wallOpts);
-block(DK.x0,-DK.riverDoor,0,DK.top,DK.z1-0.5,DK.z1,yellow,wallOpts);
-block(DK.riverDoor,DK.x1,0,DK.top,DK.z1-0.5,DK.z1,yellow,wallOpts);
-block(-DK.riverDoor,DK.riverDoor,4.2,DK.top,DK.z1-0.5,DK.z1,yellow,{blocker:true});
-block(DK.x0, DK.x0 + 0.5, 0, DK.top, DK.z0, DK.z1, yellow, wallOpts);
-block(DK.x1 - 0.5, DK.x1, 0, DK.top, DK.z0, DK.z1, yellow, wallOpts);
+storeWall('back', DK.x0,DK.x1,0,DK.top,DK.z0,DK.z0+0.5,yellow,wallOpts);
+storeWall('front', DK.x0,-DK.riverDoor,0,DK.top,DK.z1-0.5,DK.z1,yellow,wallOpts);
+storeWall('front', DK.riverDoor,DK.x1,0,DK.top,DK.z1-0.5,DK.z1,yellow,wallOpts);
+storeWall('front', -DK.riverDoor,DK.riverDoor,4.2,DK.top,DK.z1-0.5,DK.z1,yellow,{blocker:true});
+storeWall('left', DK.x0, DK.x0 + 0.5, 0, DK.top, DK.z0, DK.z1, yellow, wallOpts);
+storeWall('right', DK.x1 - 0.5, DK.x1, 0, DK.top, DK.z0, DK.z1, yellow, wallOpts);
 // Clear the full stringer thickness, not just the walking width: otherwise the
 // slab's exposed sides coincide with the red stair walls and z-fight.
 const stairSlabOpening = { x0: ST.x0 - 0.14, x1: ST.x1 + 0.14, z0: ST.z0 - 0.02, z1: ST.z1 + 0.02 };
@@ -2350,10 +2387,11 @@ function fitResultReceipt() {
 new ResizeObserver(fitResultReceipt).observe(receiptPanel);
 new ResizeObserver(fitResultReceipt).observe(resultScreen);
 document.fonts.ready.then(fitResultReceipt);
-$('missionToggle').addEventListener('click', () => {
-  const collapsed = $('mission').classList.toggle('collapsed');
+function setMissionCollapsed(collapsed) {
+  $('mission').classList.toggle('collapsed', collapsed);
   $('missionToggle').setAttribute('aria-expanded', String(!collapsed));
-});
+}
+$('missionToggle').addEventListener('click', () => setMissionCollapsed(!$('mission').classList.contains('collapsed')));
 /* ---- hidden mission items: random spot each round, vague hint, sparkle when close ---- */
 const sparkTex = canvasTex(64, 64, g => {
   const r = g.createRadialGradient(32, 32, 0, 32, 32, 32);
@@ -3081,6 +3119,7 @@ function newMission() {
   const ids = [...CATALOG.keys()].sort(() => Math.random() - 0.5).filter(i => CATALOG[i].p <= 2000).slice(0, 5);
   clearThrownObjects(); state.bagThrown = false; state.paidOnce = false;
   state.mission = ids; state.cart = []; state.t = FLIGHT_TIME; state.timerOn = true; state.warned = {};
+  $('missionList').scrollTop = 0; setMissionCollapsed(isTouch);
   faces.forEach(f => f.pop.scale.setScalar(1));
   placeHidden();
   renderHUD();
@@ -3342,7 +3381,7 @@ function renderDialogue() {
   $('briefList').hidden = dialogueStep === 0;
   $('dialogueHint').hidden = dialogueStep === 0;
   $('dialogueHint').textContent = ['', '물건이 가게 곳곳에 숨어 있어요 · 찾는 물건은 반짝거려요', 'WASD 이동 · 방향키 시점 · Shift 달리기 · E 담기 / 계산'][dialogueStep];
-  $('goBtn').textContent = ['응, 뭐 사다 줄까?', '다섯 개, 알겠어!', '다녀올게! →'][dialogueStep];
+  $('goBtn').textContent = ['응, 뭐 사다 줄까?', `${state.mission.length}개, 알겠어!`, '다녀올게! →'][dialogueStep];
 }
 function showBriefing() {
   state.started = false; state.timerOn = false; actBtn.hidden = true;
@@ -4631,6 +4670,7 @@ function mpSetupRound(ids, seed) {
   mpSendPresence(true);
   state.exploring = false; clearThrownObjects(); state.bagThrown = false; state.paidOnce = false;
   state.mission = ids.slice(); state.cart = []; state.taken = []; mp.picking.clear();
+  $('missionList').scrollTop = 0; setMissionCollapsed(isTouch);
   state.t = FLIGHT_TIME; state.timerOn = true; state.warned = {}; state.lastFound = undefined;
   faces.forEach(f => f.pop.scale.setScalar(1));
   // Everyone in a duel gets the same hiding spots from the shared seed.
@@ -4683,7 +4723,9 @@ function mpTaken(d) {
   renderHUD();
 }
 function mpMissionRows() {
-  return state.mission.map(i => {
+  const remaining = state.mission.filter(i => !state.cart.includes(i) && !state.taken.includes(i));
+  const resolved = state.mission.filter(i => state.cart.includes(i) || state.taken.includes(i));
+  return [...remaining, ...resolved].map(i => {
     const mine = state.cart.includes(i), gone = !mine && state.taken.includes(i);
     return `<li class="${mine ? 'done' : gone ? 'gone' : ''}"><span class="box">${mine ? icon('check') : gone ? icon('x') : ''}</span>${CATALOG[i].n}${gone ? '<span class="aisle">뺏김</span>' : ''}</li>`;
   }).join('');
@@ -4980,7 +5022,7 @@ $('nameInput').addEventListener('change', () => {
   mpRenderMyTag();
 });
 mpRenderMyTag();
-if (mp.pendingCode) $('startBtn').textContent = '친구 대결 방으로 가기';
+if (mp.pendingCode) $('startBtn').textContent = '입장하기';
 mpRenderHud();
 if (mpQS.has('debug')) window.__mp = { mp, state, player, hiddenItems, CATALOG, interact, checkout, getNear: () => near, setNear: v => { near = v; } };
 
