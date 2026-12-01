@@ -1985,6 +1985,26 @@ function animChar(c, speed, dt) {
   c.armL.rotation.x = -Math.sin(c.phase) * sw * 0.8; if (!c.holding) c.armR.rotation.x = Math.sin(c.phase) * sw * 0.8;
   c.torso.position.y = (c.torsoY ?? 1.36) + Math.abs(Math.sin(c.phase)) * 0.04 * Math.min(speed, 1);
 }
+function animBackstroke(c, inWater, moving, dt) {
+  const blend = Math.min(1, dt * 10);
+  c.g.rotation.x += ((inWater ? -1.42 : 0) - c.g.rotation.x) * blend;
+  if (!inWater) {
+    c.g.rotation.z += (0 - c.g.rotation.z) * blend;
+    if (c.wasSwimming) { c.armL.rotation.z = 0; c.armR.rotation.z = 0; }
+    c.wasSwimming = false;
+    c.swimPhase = 0;
+    return;
+  }
+  c.wasSwimming = true;
+  const stroke = c.swimPhase = ((c.swimPhase || 0) + dt * (moving ? 6.2 : 2.8)) % (Math.PI * 2);
+  c.g.rotation.z += (Math.sin(stroke) * 0.08 - c.g.rotation.z) * blend;
+  c.armL.rotation.x = stroke;
+  c.armR.rotation.x = stroke + Math.PI;
+  c.armL.rotation.z = -0.32;
+  c.armR.rotation.z = 0.32;
+  c.legL.rotation.x = Math.sin(stroke * 1.7) * 0.32;
+  c.legR.rotation.x = -Math.sin(stroke * 1.7) * 0.32;
+}
 // player
 const player = makeChar({ body: '#2f9e8f', legs: '#2b2d3a', hair: '#2a1d16' });
 player.g.position.set(0, 0, 31); player.g.rotation.y = Math.PI; scene.add(player.g);
@@ -4060,7 +4080,7 @@ function tick() {
   playerRunning = runningInput && !swimming && wasGrounded;
   if (il > 0.05) {
     const run = runningInput;
-    const sp = (swimming ? (run ? 3.8 : 2.9) : (run ? 8 : 4.8)) * Math.min(il, 1);
+    const sp = (swimming ? (run ? 4.2 : 3.3) : (run ? 8 : 4.8)) * Math.min(il, 1);
     const nx = ix / il, nz = iz / il;
     const wx = nx * Math.cos(yaw) + nz * Math.sin(yaw), wz = -nx * Math.sin(yaw) + nz * Math.cos(yaw);
     p.x += wx * sp * dt; p.z += wz * sp * dt; vel = sp;
@@ -4102,13 +4122,8 @@ function tick() {
     player.legL.rotation.x=player.legR.rotation.x=-0.62*tuck;
     for(const knee of player.knees)knee.rotation.x=1.05*tuck;
   }
-  player.g.rotation.x += ((swimming?-1.25:0)-player.g.rotation.x)*Math.min(1,dt*10);
-  if(swimming) {
-    const stroke=T*(vel>0.1?5.5:2.5);
-    player.armL.rotation.x=Math.sin(stroke)*1.8;player.armR.rotation.x=Math.sin(stroke+Math.PI)*1.8;
-    player.armL.rotation.z=-0.45;player.armR.rotation.z=0.45;
-    player.legL.rotation.x=Math.sin(stroke*1.4)*0.4;player.legR.rotation.x=-Math.sin(stroke*1.4)*0.4;
-  } else {
+  animBackstroke(player, swimming, vel > 0.1, dt);
+  if(!swimming) {
     const running=il>0.05&&(keys.ShiftLeft||keys.ShiftRight||(il>0.95&&joy.id!==null));
     if(p.y>floorY+0.05) {
       player.armL.rotation.x=player.armR.rotation.x=-2.95;
@@ -4668,7 +4683,8 @@ function mpUpsert(d, announce) {
   }
   c.lobby = d.lobby === true;
   c.duelRunning = d.duelRunning === true;
-  const nextEmote = emoteDurations[d.e] ? d.e : '';
+  c.swimming = d.swim === true;
+  const nextEmote = !c.swimming && emoteDurations[d.e] ? d.e : '';
   if (c.emote !== nextEmote) {
     if (c.emote) clearEmoteVisual(c);
     c.emoteElapsed = nextEmote && Number.isFinite(d.et) ? clamp(d.et,0,emoteDurations[nextEmote]) : 0;
@@ -5295,6 +5311,7 @@ function mpTick(dt) {
     const k = Math.min(1, dt * 10);
     let dr = c.ry - c.g.rotation.y; dr = Math.atan2(Math.sin(dr), Math.cos(dr)); c.g.rotation.y += dr * k;
     animChar(c, c.v > 0.3 ? c.v : 0, dt);
+    animBackstroke(c, c.swimming, c.v > 0.1, dt);
     c.pushPose = Math.max(0, (c.pushPose || 0) - dt);
     animatePush(c, c.pushPose);
     c.hitPose = Math.max(0, (c.hitPose || 0) - dt);
@@ -5317,8 +5334,8 @@ function mpSendPresence(force = false) {
   if (mp.status !== 'on' || !mp.id) return;
   mp.sendT = 0.12;
   const p = player.g.position;
-  const msg = { t: 'p', x: +p.x.toFixed(2), y: +p.y.toFixed(2), z: +p.z.toFixed(2), r: +player.g.rotation.y.toFixed(2), v: +vel.toFixed(1), run: playerRunning, e: activeEmote, et: +emoteElapsed.toFixed(2), lobby: state.lobby && $('startScreen').hidden };
-  const key = `${msg.x},${msg.y},${msg.z},${msg.r},${msg.v},${msg.run},${msg.e},${msg.lobby}`;
+  const msg = { t: 'p', x: +p.x.toFixed(2), y: +p.y.toFixed(2), z: +p.z.toFixed(2), r: +player.g.rotation.y.toFixed(2), v: +vel.toFixed(1), run: playerRunning, swim: swimming, e: activeEmote, et: +emoteElapsed.toFixed(2), lobby: state.lobby && $('startScreen').hidden };
+  const key = `${msg.x},${msg.y},${msg.z},${msg.r},${msg.v},${msg.run},${msg.swim},${msg.e},${msg.lobby}`;
   if (force || key !== mp.last || mp.idleT <= 0) { mp.last = key; mp.idleT = 2; mpSend(msg); } // idle heartbeat keeps the room alive
 }
 let mpMyTag = null;
