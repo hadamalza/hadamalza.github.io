@@ -4610,7 +4610,7 @@ const mpLocal = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname) || 
 function gameShareURL() { return mpLocal ? MP_PUBLIC + '/' : location.origin + location.pathname; }
 const MP_WS = (mpQS.get('server') || MP_PUBLIC).replace(/^http/, 'ws').replace(/\/$/, '') + '/ws';
 const MP_SPAWN = { x: 6.5, z: 33.2 };
-const mp = { entered: false, startWaiting: false, startOpening: false, startReadyFrames: 0, ws: null, id: null, status: 'connecting', colorReady: false, remotes: new Map(), match: null, creating: false, invite: null, rematchPending: false, pendingCode: (mpQS.get('match') || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 8), sendT: 0, idleT: 0, last: '', tries: 0, picking: new Set(), takenBy: new Map() };
+const mp = { entered: false, startWaiting: false, startOpening: false, startReadyFrames: 0, ws: null, id: null, status: 'connecting', colorReady: false, remotes: new Map(), match: null, creating: false, invite: null, rematchPending: false, pendingCode: (mpQS.get('match') || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 8), pendingLink: mpQS.has('match'), sendT: 0, idleT: 0, last: '', tries: 0, picking: new Set(), takenBy: new Map() };
 let mpName = ''; try { mpName = localStorage.getItem('donki-name') || ''; } catch (e) {}
 if (!mpName) mpName = '손님' + Math.floor(1000 + Math.random() * 9000);
 const mpValidContactId = id => typeof id === 'string' && /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(id);
@@ -4744,7 +4744,7 @@ function mpRecv(d) {
     case 'match':
       if (mp.creating) { mp.creating = false; clearTimeout(mp.createTimer); }
       if (mp.pendingCode === d.code && !$('storeChoice').hidden) { mpFinishJoin(); mpCloseChoice(); }
-      if (mp.pendingCode === d.code) { mp.pendingCode = ''; toast(`${mpNameOf(d.owner)} 님의 대결 방에 들어왔어요`, 2.6); }
+      if (mp.pendingCode === d.code) { mp.pendingCode = ''; mp.pendingLink = false; toast(`${mpNameOf(d.owner)} 님의 대결 방에 들어왔어요`, 2.6); }
       mp.match = { ...(mp.match?.code === d.code ? mp.match : {}), code: d.code, owner: d.owner, phase: d.phase === 'wait' ? 'wait' : (mp.match?.phase || d.phase), members: d.members || [], capacity: d.capacity || 5, rematchOf: d.rematchOf || null };
       if (d.rematchOf) {
         mpResetRematchButton();
@@ -4752,7 +4752,24 @@ function mpRecv(d) {
         if (!$('resultScreen').hidden) enterLobby();
       }
       mpRenderHud(); break;
-    case 'nomatch': if (mp.pendingCode) { mp.pendingCode = ''; if (mp.joining) mpFinishJoin(d.reason || '입장 코드를 다시 확인해주세요.'); else toast(`초대 방에 못 들어갔어요: ${d.reason || ''}`, 3); mpRenderHud(); } break;
+    case 'nomatch': {
+      if (!mp.pendingCode) break;
+      const fromLink = mp.pendingLink;
+      mp.pendingCode = ''; mp.pendingLink = false;
+      if (mp.joining) { mpFinishJoin(d.reason || '입장 코드를 다시 확인해주세요.'); break; }
+      if (fromLink) {
+        try {
+          const url = new URL(location.href);
+          url.searchParams.delete('match');
+          history.replaceState(null, '', url);
+        } catch (e) {}
+      }
+      if (!state.lobby || !$('resultScreen').hidden) enterLobby();
+      if (mp.startWaiting && mp.colorReady) finishStart();
+      mpRenderHud();
+      toast(d.reason === '초대 방이 없어졌어요' ? '초대 방이 없어져서 도톤보리로 입장했어요' : `${d.reason || '초대 방에 들어갈 수 없어요'} · 도톤보리로 입장했어요`, 3);
+      break;
+    }
     case 'invite': mpReceiveInvite(d); break;
     case 'rematchOffer': mpReceiveInvite({ ...d, kind: 'rematch' }); break;
     case 'rematchPending': $('againBtn').textContent = '대기 중…'; toast('친구들의 결과가 끝나면 다시하기 방을 열어요', 3); break;
@@ -4863,6 +4880,7 @@ $('acceptMatchInvite').addEventListener('click', () => {
   const invite = mp.invite; mp.invite = null; $('matchInviteDialog').close();
   if (!invite || mp.status !== 'on') { toast('연결을 확인하고 다시 초대받아 주세요', 3); return; }
   mp.pendingCode = invite.code;
+  mp.pendingLink = false;
   mpSend({ t: 'join', code: invite.code });
 });
 $('declineMatchInvite').addEventListener('click', () => { mp.invite = null; $('matchInviteDialog').close(); });
@@ -4931,7 +4949,7 @@ $('joinCodeForm').addEventListener('submit', e => {
   if (mp.status !== 'on' || mp.ws?.readyState !== 1) {
     $('joinCodeStatus').textContent = '서버에 연결 중이에요. 잠시 후 다시 참가해주세요.'; return;
   }
-  mp.pendingCode = code; mp.joining = true;
+  mp.pendingCode = code; mp.pendingLink = false; mp.joining = true;
   mpRenderHud();
   $('joinCodeInput').disabled = true; $('joinCodeSubmit').disabled = true;
   $('soloBtn').disabled = true; $('duelBtn').disabled = true;
