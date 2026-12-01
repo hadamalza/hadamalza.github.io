@@ -4635,7 +4635,7 @@ const mpInRun = () => mp.match && mp.match.phase === 'run' && !state.lobby;
 const mpNameOf = id => id === mp.id ? mpName : (mp.remotes.get(id)?.name || mp.match?.members?.find(m => m.id === id)?.name || '친구');
 function mpNameTag(text, color) {
   const tex = canvasTex(512, 128, g => {
-    g.font = 'bold 55px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.font = 'bold 49px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
     const w = Math.min(500, g.measureText(text).width + 60);
     g.fillStyle = mpValidColor(color) ? color : '#1c1e30'; g.beginPath(); g.roundRect(256 - w / 2, 14, w, 100, 50); g.fill();
     g.fillStyle = color?.toLowerCase() === '#f0f0f0' ? '#1d1f33' : '#fff'; g.fillText(text, 256, 66);
@@ -5157,7 +5157,7 @@ function mpEnterStore() {
 }
 $('shopBtn').addEventListener('click', mpEnterStore);
 const mpPushVelocity = new THREE.Vector3();
-const PUSH_DURATION = .85, PUSH_CONTACT_REMAINING = .4, HIT_DURATION = 1.05, REACH_DURATION = .7;
+const PUSH_DURATION = .85, PUSH_CONTACT_REMAINING = .65, HIT_DURATION = 1.05, REACH_DURATION = .7;
 let mpLastPush = -Infinity, mpPushPose = 0, mpPendingPush = null, mpReachPose = 0, reachArm = null, reachAnimating = false;
 function startReach() {
   if (!mpCanAct()) return;
@@ -5266,7 +5266,7 @@ function mpMoveRemotes(dt) {
 }
 function mpTick(dt) {
   mpPushPose = Math.max(0, mpPushPose - dt);
-  // The outstretched arms make contact halfway through the spin.
+  // Make contact as the arms spread and the spin begins, without waiting for the later turns.
   if (mpPendingPush && mpPushPose <= PUSH_CONTACT_REMAINING) {
     mpPendingPush = null;
     if (mpCanAct()) {
