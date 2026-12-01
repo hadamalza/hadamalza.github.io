@@ -125,8 +125,13 @@ body.briefing .mobile-action,body.briefing .hud,body.briefing #statFlight,body.b
 #toast .toast-item{width:112px;height:112px;object-fit:contain;filter:drop-shadow(0 0 2px #fff) drop-shadow(0 0 1px #fff) drop-shadow(0 5px 6px rgba(0,0,0,.45));animation:toastItem 2.2s ease-out both}
 @keyframes toastItem{0%{transform:scale(.2) translateY(30px);opacity:0}18%{transform:scale(1.15) translateY(-6px);opacity:1}30%{transform:scale(1) translateY(0)}75%{transform:scale(1) translateY(0);opacity:1}100%{transform:scale(.85) translateY(-18px);opacity:0}}
 @media (max-width:520px){#toast{font-size:22px}#toast .toast-item{width:84px;height:84px}}
-#help{left:max(12px,env(safe-area-inset-left,0px));bottom:calc(12px + env(safe-area-inset-bottom,0px));font-size:12px;color:var(--paper);line-height:1.6}
+#help{left:max(12px,env(safe-area-inset-left,0px));bottom:calc(12px + env(safe-area-inset-bottom,0px));box-sizing:border-box;max-width:calc(100vw - 24px);padding-right:42px;font-size:12px;color:var(--paper);line-height:1.6;pointer-events:auto}
 #help kbd{background:rgba(255,255,255,.15);border-radius:4px;padding:0 5px;font-family:var(--f-body)}
+#helpClose{position:absolute;top:6px;right:6px;width:28px;height:28px;padding:4px;border:0;border-radius:7px;background:rgba(255,255,255,.12);color:var(--paper);cursor:pointer}
+#helpClose .icon{width:18px;height:18px}
+#helpOpen{min-width:48px;height:36px;padding:0 10px;border:0;border-radius:9px;background:var(--glass);color:var(--paper);font:700 14px var(--f-body);cursor:pointer;box-shadow:0 4px 18px rgba(0,0,0,.25)}
+#help.collapsed{padding:0;background:transparent;box-shadow:none;backdrop-filter:none}
+#helpClose:focus-visible,#helpOpen:focus-visible{outline:3px solid var(--pop-yellow);outline-offset:2px}
 #worldControls{position:fixed;z-index:6;right:max(12px,env(safe-area-inset-right,0px));bottom:calc(12px + env(safe-area-inset-bottom,0px));display:flex;align-items:center;gap:8px}
 #bgmBtn[aria-pressed="false"] .icon{color:#ffad96}
 #nightBtn,#bgmBtn,#emoteBtn{background:var(--glass);color:var(--paper);border:0;border-radius:50%;width:40px;height:40px;padding:0;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;touch-action:manipulation}
@@ -430,7 +435,7 @@ document.getElementById('loadingRetry').addEventListener('click', () => location
 <div class="hud" id="prompt" hidden></div>
 <div class="hud" id="toast"></div>
 <div id="mpHud"><button class="btn" id="shopBtn" type="button" aria-haspopup="dialog" aria-controls="storeChoice">쇼핑하기</button><div class="hud card" id="matchLoading" hidden role="status" aria-label="대결 방 연결 중"><span class="match-spinner" aria-hidden="true"></span></div><div class="hud card" id="matchPanel" hidden><h3><span class="match-title">대결 방 (<span id="matchCount">1/5</span>)</span><span class="match-code"><b id="matchCode"></b><button id="copyMatchCode" type="button" aria-label="입장 코드 복사" title="입장 코드 복사"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-copy"></use></svg></button></span></h3><ul id="matchMembers"></ul><div id="recentPlayers" hidden><strong>최근 같이 한 사람</strong><ul id="recentPlayersList"></ul></div><div class="btnrow"><button class="btn" id="inviteBtn" type="button">링크 복사</button><button class="btn" id="matchStart" type="button">시작!</button><button class="btn ghost" id="matchLeave" type="button">나가기</button></div><p id="matchTip"></p></div></div>
-<div class="hud card" id="help"><kbd>W A S D</kbd> 이동 · <kbd>Shift</kbd> 달리기 · <kbd>방향키 / 드래그</kbd> 시점 · <kbd>휠 / 핀치</kbd> 줌<br><kbd>E</kbd> 친구 밀치기 / 담기 / 계산 · <kbd>R</kbd> 가방 던지기 · <kbd>Space</kbd> 점프 · 물에서는 수영</div>
+<div class="hud card" id="help"><button id="helpClose" type="button" aria-label="조작 안내 닫기" title="닫기"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-x"></use></svg></button><div id="helpContent"><kbd>W A S D</kbd> 이동 · <kbd>Shift</kbd> 달리기 · <kbd>방향키 / 드래그</kbd> 시점 · <kbd>휠 / 핀치</kbd> 줌<br><kbd>E</kbd> 친구 밀치기 / 담기 / 계산 · <kbd>R</kbd> 가방 던지기 · <kbd>Space</kbd> 점프 · 물에서는 수영</div><button id="helpOpen" type="button" aria-label="조작 안내 열기" aria-controls="helpContent" aria-expanded="false" hidden>key</button></div>
 <div id="worldControls">
 <div id="emoteControl" hidden><button id="emoteBtn" type="button" aria-label="모션 선택" title="모션 선택" aria-expanded="false" aria-controls="emoteMenu"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-smile"></use></svg></button><div id="emoteMenu" role="group" aria-label="모션" hidden><button type="button" data-emote="wave">인사</button><button type="button" data-emote="glico">글리코상 포즈</button><button type="button" data-emote="headspin">헤드스핀</button><button type="button" data-emote="dance">댄스</button></div></div>
 <button id="bgmBtn" type="button" aria-pressed="true" aria-label="소리 끄기" title="소리 끄기"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-volume-2"></use></svg></button>
@@ -2358,6 +2363,16 @@ function bindMobileAction(button, action) {
 }
 bindMobileAction(actBtn, usePrimaryAction);
 bindMobileAction(document.getElementById('jumpBtn'), () => { if (mpCanAct()) jump(); });
+const helpBox = document.getElementById('help'), helpContent = document.getElementById('helpContent');
+const helpClose = document.getElementById('helpClose'), helpOpen = document.getElementById('helpOpen');
+function setHelpCollapsed(collapsed) {
+  helpBox.classList.toggle('collapsed', collapsed);
+  helpContent.hidden = collapsed; helpClose.hidden = collapsed; helpOpen.hidden = !collapsed;
+  helpOpen.setAttribute('aria-expanded', String(!collapsed));
+}
+helpClose.addEventListener('click', () => { setHelpCollapsed(true); helpOpen.focus(); });
+helpOpen.addEventListener('click', () => { setHelpCollapsed(false); helpClose.focus(); });
+helpBox.addEventListener('keydown', e => { if (e.code === 'Space') e.stopPropagation(); });
 const emoteBtn = document.getElementById('emoteBtn'), emoteMenu = document.getElementById('emoteMenu');
 function closeEmoteMenu() { emoteMenu.hidden = true; emoteBtn.setAttribute('aria-expanded','false'); }
 emoteBtn.addEventListener('click', () => {
