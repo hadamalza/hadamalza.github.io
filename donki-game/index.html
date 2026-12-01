@@ -22,7 +22,7 @@
 }
 html,body{height:100%;margin:0;overflow:hidden;background:var(--ink);color:var(--paper);font-family:var(--f-body);-webkit-user-select:none;user-select:none}
 [hidden]{display:none!important}
-#game{position:fixed;inset:0;touch-action:none}
+#game{position:fixed;inset:0;touch-action:none;-webkit-touch-callout:none}
 #game canvas{display:block;width:100%;height:100%}
 .hud{position:fixed;z-index:5;pointer-events:none}
 .card{background:var(--glass);border-radius:10px;padding:10px 12px;backdrop-filter:blur(4px);box-shadow:0 4px 18px rgba(0,0,0,.25)}
@@ -40,7 +40,7 @@ html,body{height:100%;margin:0;overflow:hidden;background:var(--ink);color:var(-
 @keyframes flash{0%{box-shadow:0 0 0 0 rgba(255,213,31,.9)}100%{box-shadow:0 0 0 14px rgba(255,213,31,0)}}
 #nextStep{margin-top:8px;padding-top:7px;border-top:1px solid rgba(255,255,255,.15);font-weight:900;font-size:14px;color:var(--pop-yellow)}
 #nextStep.go{color:#fff;background:var(--pop-red);border-radius:6px;padding:6px 8px;border-top:0;animation:blink 1s steps(2) infinite}
-.mobile-action{position:fixed;z-index:6;width:64px;height:64px;border:0;border-radius:50%;font:16px var(--f-display);color:var(--paper);background:var(--ink);box-shadow:0 4px 0 #000;touch-action:none}
+.mobile-action{position:fixed;z-index:6;width:64px;height:64px;border:0;border-radius:50%;font:16px var(--f-display);color:var(--paper);background:var(--ink);box-shadow:0 4px 0 #000;touch-action:none;-webkit-touch-callout:none}
 #jumpBtn{right:calc(18px + env(safe-area-inset-right,0px));bottom:calc(146px + env(safe-area-inset-bottom,0px))}
 .mobile-action:active{transform:translateY(2px)}
 .mobile-action:disabled{opacity:.45}
@@ -277,6 +277,8 @@ body.exploring :is(#mission,#statFlight){display:none}
 #recentPlayersList button:focus-visible{outline:3px solid var(--pop-yellow);outline-offset:2px}
 #matchPanel .btnrow{display:flex;flex-wrap:wrap;justify-content:flex-start;gap:6px;border-top:1px solid rgba(255,255,255,.18);margin-top:12px;padding-top:12px}
 #matchPanel .btn{padding:7px 12px;font-size:14px}
+#matchPanel #inviteBtn{min-height:44px;padding:7px 6px;border:0;background:transparent;color:var(--pop-yellow);font:700 14px var(--f-body);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+#matchPanel #inviteBtn:focus-visible{outline:3px solid var(--pop-yellow);outline-offset:2px}
 #matchPanel p{margin:8px 0 0;font-size:12px;opacity:.8}
 body:not(.lobby) #mpHud{display:none}
 body.lobby #receiveMissionBtn{display:none}
@@ -434,7 +436,7 @@ document.getElementById('loadingRetry').addEventListener('click', () => location
 <div id="statFlight"><span>남은 쇼핑시간</span><b id="timer">4:00</b><div id="clockBar"><div id="clockFill"></div></div></div>
 <div class="hud" id="prompt" hidden></div>
 <div class="hud" id="toast"></div>
-<div id="mpHud"><button class="btn" id="shopBtn" type="button" aria-haspopup="dialog" aria-controls="storeChoice">쇼핑하기</button><div class="hud card" id="matchLoading" hidden role="status" aria-label="대결 방 연결 중"><span class="match-spinner" aria-hidden="true"></span></div><div class="hud card" id="matchPanel" hidden><h3><span class="match-title">대결 방 (<span id="matchCount">1/5</span>)</span><span class="match-code"><b id="matchCode"></b><button id="copyMatchCode" type="button" aria-label="입장 코드 복사" title="입장 코드 복사"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-copy"></use></svg></button></span></h3><ul id="matchMembers"></ul><div id="recentPlayers" hidden><strong>최근 같이 한 사람</strong><ul id="recentPlayersList"></ul></div><div class="btnrow"><button class="btn" id="inviteBtn" type="button">링크 복사</button><button class="btn" id="matchStart" type="button">시작!</button><button class="btn ghost" id="matchLeave" type="button">나가기</button></div><p id="matchTip"></p></div></div>
+<div id="mpHud"><button class="btn" id="shopBtn" type="button" aria-haspopup="dialog" aria-controls="storeChoice">쇼핑하기</button><div class="hud card" id="matchLoading" hidden role="status" aria-label="대결 방 연결 중"><span class="match-spinner" aria-hidden="true"></span></div><div class="hud card" id="matchPanel" hidden><h3><span class="match-title">대결 방 (<span id="matchCount">1/5</span>)</span><span class="match-code"><b id="matchCode"></b><button id="copyMatchCode" type="button" aria-label="입장 코드 복사" title="입장 코드 복사"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-copy"></use></svg></button></span></h3><ul id="matchMembers"></ul><div id="recentPlayers" hidden><strong>최근 같이 한 사람</strong><ul id="recentPlayersList"></ul></div><div class="btnrow"><button id="inviteBtn" type="button">친구 초대</button><button class="btn" id="matchStart" type="button">시작!</button><button class="btn ghost" id="matchLeave" type="button">나가기</button></div><p id="matchTip"></p></div></div>
 <div class="hud card" id="help"><button id="helpClose" type="button" aria-label="조작 안내 닫기" title="닫기"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-x"></use></svg></button><div id="helpContent"><kbd>W A S D</kbd> 이동 · <kbd>Shift</kbd> 달리기 · <kbd>방향키 / 드래그</kbd> 시점 · <kbd>휠 / 핀치</kbd> 줌<br><kbd>E</kbd> 친구 밀치기 / 담기 / 계산 · <kbd>R</kbd> 가방 던지기 · <kbd>Space</kbd> 점프 · 물에서는 수영</div><button id="helpOpen" type="button" aria-label="조작 안내 열기" aria-controls="helpContent" aria-expanded="false" hidden>key</button></div>
 <div id="worldControls">
 <div id="emoteControl" hidden><button id="emoteBtn" type="button" aria-label="모션 선택" title="모션 선택" aria-expanded="false" aria-controls="emoteMenu"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-smile"></use></svg></button><div id="emoteMenu" role="group" aria-label="모션" hidden><button type="button" data-emote="wave">인사</button><button type="button" data-emote="glico">글리코상 포즈</button><button type="button" data-emote="headspin">헤드스핀</button><button type="button" data-emote="dance">댄스</button></div></div>
@@ -2282,41 +2284,41 @@ let pinchDistance = 0, pinching = false;
 const cameraTouches = () => [...touchPoints].filter(([id]) => id !== joy.id);
 const touchSpan = () => { const [[, a], [, b]] = cameraTouches(); return Math.hypot(a.x - b.x, a.y - b.y); };
 function stopJoy() { joy.id = null; joy.x = joy.y = 0; document.getElementById('joyKnob').style.transform = ''; }
-cvs.addEventListener('pointerdown', e => {
-  if (e.pointerType === 'touch') {
-    touchPoints.set(e.pointerId, { x: e.clientX, y: e.clientY });
-    cvs.setPointerCapture(e.pointerId);
-    if (e.clientX < innerWidth * 0.45 && joy.id === null) {
-      const r = document.getElementById('joy').getBoundingClientRect(); joy.id = e.pointerId; joy.cx = r.left + r.width / 2; joy.cy = r.top + r.height / 2; updJoy(e);
-    }
+function moveCameraDrag(id, x, y) {
+  if (!drag || drag.id !== id) return;
+  lastManualCam = performance.now(); yaw -= (x - drag.x) * 0.006;
+  pitch = clamp(pitch + (y - drag.y) * 0.004, -0.65, 1.2);
+  drag.x = x; drag.y = y;
+}
+function startTouch(id, x, y) {
+  touchPoints.set(id, { x, y });
+  if (x < innerWidth * 0.45 && joy.id === null) {
+    const r = document.getElementById('joy').getBoundingClientRect();
+    joy.id = id; joy.cx = r.left + r.width / 2; joy.cy = r.top + r.height / 2;
+    updJoy({ clientX: x, clientY: y });
+  }
+  if (cameraTouches().length >= 2) {
+    pinchDistance = touchSpan(); pinching = true; drag = null;
+  } else if (!pinching && id !== joy.id) drag = { id, x, y };
+}
+function moveTouch(id, x, y) {
+  if (!touchPoints.has(id)) return;
+  touchPoints.set(id, { x, y });
+  if (id === joy.id) { updJoy({ clientX: x, clientY: y }); return; }
+  if (pinching) {
     if (cameraTouches().length >= 2) {
-      pinchDistance = touchSpan(); pinching = true; drag = null; return;
+      const span = touchSpan();
+      if (pinchDistance > 0 && span > 0) setCameraDistance(dist * pinchDistance / span);
+      pinchDistance = span;
     }
-    if (pinching) return;
-    if (e.pointerId === joy.id) return;
+    return;
   }
-  drag = { id: e.pointerId, x: e.clientX, y: e.clientY }; cvs.setPointerCapture(e.pointerId);
-});
-cvs.addEventListener('pointermove', e => {
-  if (touchPoints.has(e.pointerId)) {
-    touchPoints.set(e.pointerId, { x: e.clientX, y: e.clientY });
-    if (e.pointerId === joy.id) { updJoy(e); return; }
-    if (pinching) {
-      if (cameraTouches().length >= 2) {
-        const span = touchSpan();
-        if (pinchDistance > 0 && span > 0) setCameraDistance(dist * pinchDistance / span);
-        pinchDistance = span;
-      }
-      return;
-    }
-  }
-  if (e.pointerId === joy.id) { updJoy(e); return; }
-  if (drag && drag.id === e.pointerId) { lastManualCam = performance.now(); yaw -= (e.clientX - drag.x) * 0.006; pitch = clamp(pitch + (e.clientY - drag.y) * 0.004, -0.65, 1.2); drag.x = e.clientX; drag.y = e.clientY; }
-});
-const endPtr = e => {
-  touchPoints.delete(e.pointerId);
-  if (e.pointerId === joy.id) stopJoy();
-  if (drag && drag.id === e.pointerId) drag = null;
+  moveCameraDrag(id, x, y);
+}
+function endTouch(id) {
+  if (!touchPoints.delete(id)) return;
+  if (id === joy.id) stopJoy();
+  if (drag && drag.id === id) drag = null;
   const remaining = cameraTouches();
   if (remaining.length >= 2) pinchDistance = touchSpan();
   else {
@@ -2326,6 +2328,40 @@ const endPtr = e => {
       const [id, point] = remaining[0]; drag = { id, x: point.x, y: point.y };
     }
   }
+}
+// iOS Safari can cancel pointer streams during a native gesture. Touch events keep
+// the joystick, camera and pinch tied to the fingers that began on the canvas.
+cvs.addEventListener('touchstart', e => {
+  e.preventDefault();
+  for (const t of e.changedTouches) startTouch(t.identifier, t.clientX, t.clientY);
+}, { passive: false });
+cvs.addEventListener('touchmove', e => {
+  e.preventDefault();
+  for (const t of e.changedTouches) moveTouch(t.identifier, t.clientX, t.clientY);
+}, { passive: false });
+function endCanvasTouches(e) {
+  for (const t of e.changedTouches) endTouch(t.identifier);
+}
+cvs.addEventListener('touchend', endCanvasTouches);
+cvs.addEventListener('touchcancel', endCanvasTouches);
+cvs.addEventListener('pointerdown', e => {
+  if (e.pointerType === 'touch') {
+    if ('ontouchstart' in window) return;
+    startTouch(e.pointerId, e.clientX, e.clientY);
+  } else drag = { id: e.pointerId, x: e.clientX, y: e.clientY };
+  cvs.setPointerCapture(e.pointerId);
+});
+cvs.addEventListener('pointermove', e => {
+  if (e.pointerType === 'touch') {
+    if ('ontouchstart' in window) return;
+    moveTouch(e.pointerId, e.clientX, e.clientY);
+  } else moveCameraDrag(e.pointerId, e.clientX, e.clientY);
+});
+const endPtr = e => {
+  if (e.pointerType === 'touch') {
+    if ('ontouchstart' in window) return;
+    endTouch(e.pointerId);
+  } else if (drag && drag.id === e.pointerId) drag = null;
 };
 cvs.addEventListener('pointerup', endPtr); cvs.addEventListener('pointercancel', endPtr); cvs.addEventListener('lostpointercapture', endPtr);
 function updJoy(e) {
@@ -2363,19 +2399,31 @@ let gestureDistance = 0;
 cvs.addEventListener('gesturestart', e => { e.preventDefault(); gestureDistance = dist; }, { passive: false });
 cvs.addEventListener('gesturechange', e => {
   e.preventDefault();
-  if (!pinching && joy.id === null && e.scale > 0) setCameraDistance(gestureDistance / e.scale);
+  if (cameraTouches().length < 2 && joy.id === null && e.scale > 0) setCameraDistance(gestureDistance / e.scale);
 }, { passive: false });
 cvs.addEventListener('gestureend', e => e.preventDefault(), { passive: false });
 addEventListener('blur', () => { touchPoints.clear(); pinching = false; pinchDistance = 0; drag = null; stopJoy(); });
 const actBtn = document.getElementById('actBtn');
 function bindMobileAction(button, action) {
   let lastTouchPress = -Infinity;
-  button.addEventListener('pointerdown', e => {
-    if (e.pointerType !== 'touch') return;
+  let pointerPressPending = false;
+  function pressTouch(e) {
     e.preventDefault();
     lastTouchPress = performance.now();
     action();
+  }
+  button.addEventListener('pointerdown', e => {
+    if (e.pointerType !== 'touch') return;
+    pointerPressPending = true;
+    pressTouch(e);
   });
+  button.addEventListener('touchstart', e => {
+    if (pointerPressPending) e.preventDefault();
+    else pressTouch(e);
+  }, { passive: false });
+  for (const type of ['pointerup', 'pointercancel', 'touchend', 'touchcancel']) {
+    button.addEventListener(type, () => { pointerPressPending = false; });
+  }
   button.addEventListener('click', e => {
     if (e.detail > 0 && performance.now() - lastTouchPress < 700) return;
     action();
@@ -4819,7 +4867,6 @@ function mpRecv(d) {
 function mpInviteURL(code) { return gameShareURL() + '?match=' + code; }
 const mpCanShareInvite = () => isTouch && typeof navigator.share === 'function';
 function mpRenderHud() {
-  $('inviteBtn').textContent = mpCanShareInvite() ? '초대 링크 공유' : '링크 복사';
   $('duelBtn').disabled = mp.status !== 'on' || !!mp.joining || mp.creating;
   $('joinCodeSubmit').disabled = !!mp.joining;
   const panel = $('matchPanel'), m = mp.match;
@@ -4979,10 +5026,11 @@ $('copyMatchCode').addEventListener('click', async () => {
 });
 $('inviteBtn').addEventListener('click', async () => {
   if (!mp.match) return;
-  const url = mpInviteURL(mp.match.code), text = `${mpName} 님이 돈키털기 대결에 초대했어요!`;
-  if (mpCanShareInvite()) { try { await navigator.share({ title: '돈키털기', text, url }); return; } catch (e) { if (e.name === 'AbortError') return; } }
-  try { await navigator.clipboard.writeText(url); toast('초대 링크를 복사했어요.', 2.6); }
-  catch { prompt('이 링크를 복사해서 보내세요', url); }
+  const url = mpInviteURL(mp.match.code);
+  const text = `${mpName} 님이 돈키털기 대결에 초대했어요!\n같이 플레이하기: ${url}`;
+  if (mpCanShareInvite()) { try { await navigator.share({ title: '돈키털기', text }); return; } catch (e) { if (e.name === 'AbortError') return; } }
+  try { await navigator.clipboard.writeText(text); toast('친구 초대 문구와 링크를 복사했어요', 2.6); }
+  catch { prompt('친구에게 보낼 초대 문구를 복사해주세요', text); }
 });
 $('matchStart').addEventListener('click', () => {
   // Five quest items per player, all on one shared list: whoever grabs an item first keeps it.
