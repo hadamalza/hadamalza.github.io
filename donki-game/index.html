@@ -168,13 +168,13 @@ body:has(#startScreen:not([hidden])) :is(.hud,#statFlight,#nightBtn,#bgmBtn,#joy
 .receipt .row.total{font-weight:900;font-size:16px;margin-top:6px}
 .receipt .row .m{color:var(--pop-red);font-weight:700}
 .receipt .row.checklist{align-items:center;padding:2px 0}
-.receipt .row.checklist .item-label{display:inline-flex;align-items:center;gap:8px}
+.receipt .row.checklist .item-label{display:inline-flex;align-items:center;gap:8px;min-width:0}
 .receipt .row.checklist .check{box-sizing:border-box;display:inline-grid;place-items:center;flex:none;width:22px;height:22px;border:2px solid var(--ok);border-radius:4px;color:var(--ok)}
 .receipt .row.checklist .check .icon{width:18px;height:18px;stroke-width:3}
 .receipt .row.checklist:not(.missed) .check{background:var(--ok);color:#fff}
 .receipt .row.checklist.missed{color:#aeb0b8}
 .receipt .row.checklist.missed .check{border-color:#c9cbd0}
-.receipt .row.checklist .status{flex:none;font-size:11px}
+.receipt .row.checklist .status{flex:none;max-width:40%;font-size:11px;text-align:right;overflow-wrap:anywhere}
 .receipt .receipt-divider{border-top:1px dashed #bbb;margin:9px 0 7px}
 #resultScreen{box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;padding-top:48px;padding-bottom:30px;overflow:hidden}
 #resultScreen .receipt-frame{position:relative;flex:none;animation:receiptFeed .65s cubic-bezier(.2,.8,.2,1) both}
@@ -310,9 +310,13 @@ body.lobby #receiveMissionBtn{display:none}
 #choiceClose:focus-visible,#joinCodeClose:focus-visible{outline:3px solid var(--pop-yellow);outline-offset:2px}
 #choiceClose .icon,#joinCodeClose .icon{width:20px;height:20px}
 #mpRank{margin:10px 0;text-align:left}
-#mpRank h3{margin:0 0 6px;font-size:15px}
+#mpRank .heading{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:6px}
+#mpRank h3{margin:0;font-size:15px}
+#mpRank .time-left{flex:none;font-size:13px;font-weight:700;font-variant-numeric:tabular-nums}
 #mpRank ol{list-style:none;margin:0;padding:0;display:grid;gap:4px}
 #mpRank li{display:flex;justify-content:space-between;gap:10px;padding:5px 9px;border-radius:8px;background:rgba(0,0,0,.05);font-weight:700}
+#mpRank li span:first-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#mpRank li span:last-child{flex:none;font-variant-numeric:tabular-nums}
 #mpRank li.me{background:rgba(224,168,58,.25)}
 #mpRank p{margin:0;font-size:13px;opacity:.7}
 #missionList li.gone{opacity:.5;text-decoration:line-through}
@@ -478,7 +482,7 @@ document.getElementById('loadingRetry').addEventListener('click', () => location
   <div class="receipt-frame"><div class="panel">
     <div class="sub" style="margin-top:0">お会計 · 영수증</div>
     <div class="stars" id="stars"></div>
-    <div class="score-value" id="scoreValue">0개 구매</div>
+    <div class="score-value" id="scoreValue">0점</div>
     <p id="scoreBest"></p>
     <div class="receipt" id="receipt"></div>
     <div id="mpRank" hidden></div>
@@ -570,8 +574,9 @@ function block(x0, x1, y0, y1, z0, z1, color, o = {}) {
   if (o.collide) addCollider(x0, x1, z0, z1);
   if (o.blocker) blockers.push(m);
   if (o.cameraSolid) m.userData.cameraSolid = true;
+  if (o.storeWall) m.userData.storeWall = true;
   // Only scenery boxes: fixtures, characters and camera blockers retain their meshes.
-  if (m.parent === scene && !o.blocker && x1 > x0 && y1 > y0 && z1 > z0) staticBatchCandidates.push({ mesh: m, kind: 'box' });
+  if ((m.parent === scene || o.batchStatic) && !o.blocker && !o.storeWall && x1 > x0 && y1 > y0 && z1 > z0) staticBatchCandidates.push({ mesh: m, kind: 'box' });
   return m;
 }
 // Flat penguin mascot icon for POP signs and posters.
@@ -1006,8 +1011,12 @@ const wallOpts = { collide: true, blocker: true };
 // Visibility changes do not affect their collision volumes.
 const storeWalls = { back: [], front: [], left: [], right: [] };
 function storeWall(side, ...args) {
-  const mesh = block(...args);
-  mesh.userData.storeWall = true;
+  const options = args.pop();
+  const mesh = block(...args, { ...options, storeWall: true });
+  mesh.userData.wallBounds = new THREE.Box3(
+    new THREE.Vector3(args[0], args[2], args[4]),
+    new THREE.Vector3(args[1], args[3], args[5])
+  );
   storeWalls[side].push(mesh);
   return mesh;
 }
@@ -1315,9 +1324,9 @@ woodTex.wrapS = woodTex.wrapT = THREE.RepeatWrapping; woodTex.repeat.set((DK.x1 
 const floor = new THREE.Mesh(new THREE.PlaneGeometry(DK.x1-DK.x0-1, DK.z1-DK.z0-1), new THREE.MeshStandardMaterial({ map: woodTex, roughness: 0.32, metalness: 0.08 }));
 floor.rotation.x = -Math.PI / 2; floor.position.set(0, 0.04, (DK.z0+DK.z1)/2); floor.receiveShadow = true; scene.add(floor);
 // interior wall paint (thin, inside)
-for(const [a,b] of [[DK.x0+0.5,-DK.riverDoor],[DK.riverDoor,DK.x1-0.5]]) block(a,b,3.6,4.4,DK.z1-0.56,DK.z1-0.5,'#e8352b',{cast:false});
-block(DK.x0 + 0.5, DK.x0 + 0.56, 3.6, 4.4, DK.z0 + 0.5, DK.z1 - 0.5, '#e8352b', { cast: false });
-block(DK.x1 - 0.56, DK.x1 - 0.5, 3.6, 4.4, DK.z0 + 0.5, DK.z1 - 0.5, '#e8352b', { cast: false });
+for(const [a,b] of [[DK.x0+0.5,-DK.riverDoor],[DK.riverDoor,DK.x1-0.5]]) storeWall('front', a,b,3.6,4.4,DK.z1-0.56,DK.z1-0.5,'#e8352b',{cast:false});
+storeWall('left', DK.x0 + 0.5, DK.x0 + 0.56, 3.6, 4.4, DK.z0 + 0.5, DK.z1 - 0.5, '#e8352b', { cast: false });
+storeWall('right', DK.x1 - 0.56, DK.x1 - 0.5, 3.6, 4.4, DK.z0 + 0.5, DK.z1 - 0.5, '#e8352b', { cast: false });
 // ceiling light panels + lights
 const lightPanelMat = new THREE.MeshBasicMaterial({ color: 0xfffbea, toneMapped: false });
 for (let x = -12; x <= 12; x += 4) for (let z = DK.z0+3; z <= 26; z += 5) { if (x > ST.x0 - 1.5 && x < ST.x1 + 1.5 && z > ST.z0 - 0.5 && z < ST.z1 + 0.5) continue; const p = new THREE.Mesh(new THREE.BoxGeometry(2.4, 0.06, 0.5), lightPanelMat); p.position.set(x, DK.ceil - 0.05, z); scene.add(p); }
@@ -1487,11 +1496,19 @@ buildGondolas(0); buildGondolas(F2);
 const WALL_LEVELS = [0.35, 1.05, 1.75, 2.45]; // 4 tiers on the walls
 let wi = 0;
 const mascotWall = { a0: Infinity, a1: -Infinity }; // 2F right-wall bays given over to penguin goods
+const wallShelfDisplays = [];
 function wallShelf(ax0, ax1, az0, az1, along, dir, fy = 0) {
-  block(ax0, ax1, fy, fy + 3.4, az0, az1, '#e3e5ea', { cast: false, blocker: true });
+  const display = new THREE.Group(), products = [];
+  display.userData.wallShelfDisplay = true;
+  scene.add(display);
+  block(ax0, ax1, fy, fy + 3.4, az0, az1, '#e3e5ea', { parent: display, cast: false, blocker: true });
   addCollider(ax0, ax1, az0, az1, fy - 0.5, fy + 3.6);
   const len = along === 'z' ? az1 - az0 : ax1 - ax0, start = along === 'z' ? az0 : ax0;
   const front = along === 'z' ? (dir > 0 ? ax1 : ax0) : (dir > 0 ? az1 : az0);
+  const reach = front + dir * 0.6;
+  wallShelfDisplays.push({ display, products, along, dir, front, start, end: start + len, fy,
+    bounds: new THREE.Box3(new THREE.Vector3(along === 'z' ? Math.min(ax0, reach) : ax0, fy, along === 'x' ? Math.min(az0, reach) : az0),
+      new THREE.Vector3(along === 'z' ? Math.max(ax1, reach) : ax1, fy + 4.5, along === 'x' ? Math.max(az1, reach) : az1)) });
   const n = Math.max(1, Math.round(len / 2.6)), segL = len / n;
   for (let k = 0; k < n; k++) {
     const a0 = start + k * segL, a1 = a0 + segL, ac = (a0 + a1) / 2;
@@ -1500,16 +1517,16 @@ function wallShelf(ax0, ax1, az0, az1, along, dir, fy = 0) {
     if (mascotBay) { mascotWall.a0 = Math.min(mascotWall.a0, a0); mascotWall.a1 = Math.max(mascotWall.a1, a1); }
     for (const ly of WALL_LEVELS) {
       // shelf board + price strip
-      if (along === 'z') block(Math.min(front, front + dir * 0.4), Math.max(front, front + dir * 0.4), fy + ly - 0.04, fy + ly, a0, a1, '#eee9dc', { cast: false });
-      else block(a0, a1, fy + ly - 0.04, fy + ly, Math.min(front, front + dir * 0.4), Math.max(front, front + dir * 0.4), '#eee9dc', { cast: false });
+      if (along === 'z') block(Math.min(front, front + dir * 0.4), Math.max(front, front + dir * 0.4), fy + ly - 0.04, fy + ly, a0, a1, '#eee9dc', { parent: display, cast: false, batchStatic: true });
+      else block(a0, a1, fy + ly - 0.04, fy + ly, Math.min(front, front + dir * 0.4), Math.max(front, front + dir * 0.4), '#eee9dc', { parent: display, cast: false, batchStatic: true });
       const strip = new THREE.Mesh(new THREE.PlaneGeometry(segL, 0.16), priceStripMat);
       if (along === 'z') { strip.position.set(front + dir * 0.405, fy + ly - 0.035, ac); strip.rotation.y = dir * Math.PI / 2; }
       else { strip.position.set(ac, fy + ly - 0.035, front + dir * 0.405); strip.rotation.y = dir > 0 ? 0 : Math.PI; }
-      scene.add(strip);
+      display.add(strip);
       if (!mascotBay) for (let t = a0 + 0.2; t < a1 - 0.35; t += 0.42) {
         const col = base.clone().offsetHSL(0, 0, (Math.random() - 0.5) * 0.08);
-        if (along === 'z') prodBoxes.push([front + dir * 0.18, fy + ly + 0.21, t + 0.16, 0.32, 0.42, 0.3, col]);
-        else prodBoxes.push([t + 0.16, fy + ly + 0.21, front + dir * 0.18, 0.3, 0.42, 0.32, col]);
+        if (along === 'z') products.push([front + dir * 0.18, fy + ly + 0.21, t + 0.16, 0.32, 0.42, 0.3, col]);
+        else products.push([t + 0.16, fy + ly + 0.21, front + dir * 0.18, 0.3, 0.42, 0.32, col]);
       }
     }
     const pop = new THREE.Mesh(new THREE.PlaneGeometry(1.9, 0.7), signMat(canvasTex(320, 118, (g) => {
@@ -1525,7 +1542,7 @@ function wallShelf(ax0, ax1, az0, az1, along, dir, fy = 0) {
     })));
     if (along === 'z') { pop.position.set(front + dir * 0.03, fy + 3.05, ac); pop.rotation.y = dir * Math.PI / 2; }
     else { pop.position.set(ac, fy + 3.05, front + dir * 0.03); pop.rotation.y = dir > 0 ? 0 : Math.PI; }
-    scene.add(pop);
+    display.add(pop);
     // walls along z face the aisle in ±x, so quest items can hide there too
     if (along === 'z') faces.push({ x: front + dir * 0.5, s: dir, z0: a0, z1: a1, cz: ac, prod, pop, aisle: 'W', fy, levels: WALL_LEVELS });
   }
@@ -1544,15 +1561,21 @@ const packageTex=canvasTex(128,128,g=>{
   g.fillStyle='#fffde9';g.fillRect(14,32,100,56);
   g.fillStyle='#46433c';g.textAlign='center';g.font=`bold 18px ${KR}`;g.fillText('ドンキ',64,55);g.font='bold 12px sans-serif';g.fillText('SELECT',64,75);
 });
-function instProducts(list, geo) {
-  const displayGoods = list === prodBoxes || list === prodCans;
-  const im = new THREE.InstancedMesh(geo, new THREE.MeshStandardMaterial({ flatShading: true, roughness: 0.7, map:displayGoods?packageTex:null }), list.length);
+function instProducts(list, geo, parent = scene, displayGoods = true) {
+  if (!list.length) { geo.dispose(); return null; }
+  const im = new THREE.InstancedMesh(geo, new THREE.MeshStandardMaterial({ flatShading: true, roughness: 0.7, map: displayGoods ? packageTex : null }), list.length);
   const d = new THREE.Object3D();
   list.forEach((b, i) => { d.position.set(b[0], b[1], b[2]); d.scale.set(b[3], b[4], b[5]); d.updateMatrix(); im.setMatrixAt(i, d.matrix); im.setColorAt(i, b[6]); });
-  im.castShadow = !displayGoods; im.receiveShadow = !displayGoods; scene.add(im); return im;
+  im.castShadow = !displayGoods; im.receiveShadow = !displayGoods; parent.add(im); return im;
 }
 const prodBoxIM = instProducts(prodBoxes, new THREE.BoxGeometry(1, 1, 1));
 const prodCanIM = instProducts(prodCans, new THREE.CylinderGeometry(0.5, 0.5, 1, 7));
+const displayProductBatches = [{ list: prodBoxes, im: prodBoxIM }, { list: prodCans, im: prodCanIM }].filter(b => b.im);
+for (const shelf of wallShelfDisplays) {
+  if (shelf.products.length) displayProductBatches.push({ list: shelf.products,
+    im: instProducts(shelf.products, new THREE.BoxGeometry(1, 1, 1), shelf.display) });
+  shelf.display.traverse(o => { if (o.isMesh) o.userData.wallShelf = true; });
+}
 // hanging POP cards
 const hangTex = ['激安', '特価', '大特価', '新商品', '人気No.1', 'SALE'].map(t => signTex(t, { w: 256, h: 256, bg: '#ffd51f', fg: '#e8352b', border: '#e8352b' }));
 const hangers = [], noren = [], popCubes = [];
@@ -1572,7 +1595,7 @@ for(const z of [1,13,25])for(let i=0;i<85;i++) {
   const flower=i%5<2;
   foliage.push([x,y,z+Math.sin(i*2)*.18,.22,.20,.2,new THREE.Color(flower?pick(['#ed98b6','#f5c0cc','#dc6894']):pick(['#36723b','#628f42']))]);
 }
-instProducts(foliage,new THREE.IcosahedronGeometry(.75,0));
+instProducts(foliage,new THREE.IcosahedronGeometry(.75,0),scene,false);
 // register counter (right of door)
 // Checkout counter just inside the river entrance, running along the aisle; staff stand on the wall side.
 const REG = { x0: 11.6, x1: 12.6, z0: 20.6, z1: 25.2 };
@@ -1619,8 +1642,8 @@ wagon(-6, 11.5); wagon(-10.5, 11.5); wagon(-3, 13); wagon(16.3, 10.5, Math.PI / 
     f.rotation.x = -Math.PI / 2; f.position.set((x0 + x1) / 2, F2 + 0.02, (z0 + z1) / 2); f.receiveShadow = true; scene.add(f);
   }
   block(DK.x0, DK.x1, F2 + 5.2, F2 + 5.6, DK.z0, DK.z1, '#f4f1ea', { blocker: true });
-  block(DK.x0 + 0.5, DK.x0 + 0.56, F2 + 3.6, F2 + 4.4, DK.z0 + 0.5, DK.z1 - 0.5, '#e8352b', { cast: false });
-  block(DK.x1 - 0.56, DK.x1 - 0.5, F2 + 3.6, F2 + 4.4, DK.z0 + 0.5, DK.z1 - 0.5, '#e8352b', { cast: false });
+  storeWall('left', DK.x0 + 0.5, DK.x0 + 0.56, F2 + 3.6, F2 + 4.4, DK.z0 + 0.5, DK.z1 - 0.5, '#e8352b', { cast: false });
+  storeWall('right', DK.x1 - 0.56, DK.x1 - 0.5, F2 + 3.6, F2 + 4.4, DK.z0 + 0.5, DK.z1 - 0.5, '#e8352b', { cast: false });
   addCollider(-DK.riverDoor, DK.riverDoor, DK.z1 - 0.5, DK.z1, F2 - 0.5, F2 + 6); // no doorway upstairs
   for (let x = -12; x <= 12; x += 4) for (let z = DK.z0 + 3; z <= 26; z += 5) { const p = new THREE.Mesh(new THREE.BoxGeometry(2.4, 0.06, 0.5), lightPanelMat); p.position.set(x, F2 + 5.15, z); scene.add(p); }
   for (const [lx, lz] of [[-9, -2], [9, -2], [-9, 19], [9, 19]]) { const pl = new THREE.PointLight(0xfff4dd, 17, 25, 1.2); pl.position.set(lx, F2 + 4.6, lz); scene.add(pl); }
@@ -1648,26 +1671,32 @@ wagon(-6, 11.5); wagon(-10.5, 11.5); wagon(-3, 13); wagon(16.3, 10.5, Math.PI / 
   // A themed wall section: patterned header band, a row of noren curtains, coloured LED shelf edges.
   function themedSection(text, color, led, along, front, a0, a1, fy, dir) {
     const L = a1 - a0, ac = (a0 + a1) / 2;
+    const shelf = wallShelfDisplays.find(s => s.along === along && s.dir === dir && s.fy === fy &&
+      Math.abs(s.front - front) < 0.01 && a0 >= s.start - 0.01 && a1 <= s.end + 0.01);
+    const parent = shelf ? shelf.display : scene;
     const band = new THREE.Mesh(new THREE.PlaneGeometry(L, 1.25), new THREE.MeshStandardMaterial({ map: (() => { const t = patternTex(color); t.wrapS = THREE.RepeatWrapping; t.repeat.set(L / 3, 1); return t; })(), roughness: 0.8 }));
     if (along === 'z') { band.position.set(front + dir * 0.02, fy + 4.15, ac); band.rotation.y = dir * Math.PI / 2; }
     else { band.position.set(ac, fy + 4.15, front + dir * 0.02); band.rotation.y = dir > 0 ? 0 : Math.PI; }
-    scene.add(band);
+    parent.add(band);
     const chars = [...text], pw = 0.82, gap = 0.08, tot = chars.length * (pw + gap);
     chars.forEach((ch, i) => {
       const off = -tot / 2 + i * (pw + gap) + pw / 2;
       const m = new THREE.Mesh(new THREE.PlaneGeometry(pw, 1.05), new THREE.MeshStandardMaterial({ map: charTex(ch, color), transparent: true, side: THREE.DoubleSide, roughness: 0.9 }));
       if (along === 'z') { m.position.set(front + dir * 0.5, fy + 3.75, ac + off); m.rotation.y = dir * Math.PI / 2; }
       else { m.position.set(ac + off, fy + 3.75, front + dir * 0.5); m.rotation.y = dir > 0 ? 0 : Math.PI; }
-      m.userData.ph = Math.random() * 6; scene.add(m); noren.push(m);
+      m.userData.ph = Math.random() * 6; parent.add(m); noren.push(m);
     });
     // curtain rod
-    if (along === 'z') block(Math.min(front + dir * 0.46, front + dir * 0.54), Math.max(front + dir * 0.46, front + dir * 0.54), fy + 4.27, fy + 4.33, ac - tot / 2 - 0.1, ac + tot / 2 + 0.1, '#5a3a22', { cast: false });
-    else block(ac - tot / 2 - 0.1, ac + tot / 2 + 0.1, fy + 4.27, fy + 4.33, Math.min(front + dir * 0.46, front + dir * 0.54), Math.max(front + dir * 0.46, front + dir * 0.54), '#5a3a22', { cast: false });
-    const c = new THREE.Color(led);
-    for (const ly of WALL_LEVELS) {
-      if (along === 'z') ledList.push([front + dir * 0.405, fy + ly - 0.02, ac, 0.02, 0.035, L, c]);
-      else ledList.push([ac, fy + ly - 0.02, front + dir * 0.405, L, 0.035, 0.02, c]);
-    }
+    if (along === 'z') block(Math.min(front + dir * 0.46, front + dir * 0.54), Math.max(front + dir * 0.46, front + dir * 0.54), fy + 4.27, fy + 4.33, ac - tot / 2 - 0.1, ac + tot / 2 + 0.1, '#5a3a22', { parent, cast: false });
+    else block(ac - tot / 2 - 0.1, ac + tot / 2 + 0.1, fy + 4.27, fy + 4.33, Math.min(front + dir * 0.46, front + dir * 0.54), Math.max(front + dir * 0.46, front + dir * 0.54), '#5a3a22', { parent, cast: false });
+    const leds = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshBasicMaterial({ color: led, toneMapped: false }), WALL_LEVELS.length);
+    const ledPart = new THREE.Object3D();
+    WALL_LEVELS.forEach((ly, i) => {
+      if (along === 'z') { ledPart.position.set(front + dir * 0.405, fy + ly - 0.02, ac); ledPart.scale.set(0.02, 0.035, L); }
+      else { ledPart.position.set(ac, fy + ly - 0.02, front + dir * 0.405); ledPart.scale.set(L, 0.035, 0.02); }
+      ledPart.updateMatrix(); leds.setMatrixAt(i, ledPart.matrix);
+    });
+    leds.computeBoundingSphere(); parent.add(leds);
   }
   themedSection('お菓子', '#f07a1c', '#ffb347', 'z', WI.l1, 13, 21, 0, 1);
   themedSection('お酒コーナー', '#1f4fa8', '#4fc3ff', 'x', WI.b1, -6, 6, 0, 1);
@@ -1780,7 +1809,7 @@ wagon(-6, 11.5); wagon(-10.5, 11.5); wagon(-3, 13); wagon(16.3, 10.5, Math.PI / 
     const im = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshBasicMaterial({ toneMapped: false }), ledList.length);
     const d = new THREE.Object3D(); ledList.forEach((b, i) => { d.position.set(b[0], b[1], b[2]); d.scale.set(b[3], b[4], b[5]); d.updateMatrix(); im.setMatrixAt(i, d.matrix); im.setColorAt(i, b[6]); }); scene.add(im);
   }
-  instProducts(ivy, new THREE.IcosahedronGeometry(0.75, 0));
+  instProducts(ivy, new THREE.IcosahedronGeometry(0.75, 0), scene, false);
   const lim = new THREE.InstancedMesh(lanternGeo, lanternMat, lanternPos.length); const ld = new THREE.Object3D();
   lanternPos.forEach((q, i) => { ld.position.set(q[0], q[1], q[2]); ld.updateMatrix(); lim.setMatrixAt(i, ld.matrix); }); scene.add(lim);
 }
@@ -2337,10 +2366,12 @@ const BUDGET = 10000;
 const FLIGHT_TIME = 240; // seconds until boarding
 const aisleOf = id => (faces.find(f => f.prod === id) || {}).aisle || '';
 const SCORE_KEY = 'donki-score-v2';
+const scorePoints = (purchased, seconds) => purchased > 0 ? purchased * 1000 + seconds : 0;
+const formatPoints = points => `${points.toLocaleString('ko-KR')}점`;
 function calculateScore(found, remaining, paid) {
   const purchased = paid ? Math.max(0, Math.min(5, Math.floor(found))) : 0;
   const seconds = Math.max(0, Math.min(FLIGHT_TIME, Math.floor(remaining)));
-  return { purchased, seconds };
+  return { purchased, seconds, total: scorePoints(purchased, seconds) };
 }
 function loadScoreBest() {
   try {
@@ -2361,11 +2392,11 @@ function renderScore(found, paid, ranked = true) {
     || (result.purchased === previous.purchased && result.seconds > previous.seconds));
   let saved = true;
   if (record) { try { localStorage.setItem(SCORE_KEY, JSON.stringify(result)); } catch { saved = false; } }
-  $('scoreValue').textContent = `${result.purchased}개 구매`;
+  $('scoreValue').textContent = formatPoints(result.total);
   const best = record ? result : previous;
-  $('scoreBest').innerHTML = `${record ? icon('trophy') + ' 새 최고 기록! · ' : ''}이 기기 최고 ${best ? best.purchased : 0}개${record && !saved ? ' (저장 불가)' : ''}`;
+  $('scoreBest').innerHTML = `${record ? icon('trophy') + ' 새 최고 기록! · ' : ''}이 기기 최고 ${formatPoints(best ? scorePoints(best.purchased, best.seconds) : 0)}${record && !saved ? ' (저장 불가)' : ''}`;
   $('shareScoreBtn').hidden = !ranked;
-  scoreShareText = `돈키호테 쇼핑 결과\n🛍️ ${result.purchased}/5개 구매 · 남은 시간 ${fmtTime(result.seconds)}\n\n🎮 나도 해보기: ${gameShareURL()}`;
+  scoreShareText = `돈키호테 쇼핑 결과\n🛍️ ${formatPoints(result.total)} · ${result.purchased}/5개 구매 · 남은 시간 ${fmtTime(result.seconds)}\n\n🎮 나도 해보기: ${gameShareURL()}`;
 }
 const state = { exploring: false, started: false, mission: [], cart: [], t: 0, inside: false, paidOnce: false, timerOn: true, bagThrown: false, taken: [], lobby: false };
 const $ = id => document.getElementById(id);
@@ -2989,7 +3020,7 @@ function restoreSlots() {
 }
 function clearSlotFor(group) {
   const box = new THREE.Box3().setFromObject(group).expandByScalar(0.04);
-  for (const [list, im] of [[prodBoxes, prodBoxIM], [prodCans, prodCanIM]]) {
+  for (const { list, im } of displayProductBatches) {
     let hit = false;
     list.forEach((b, i) => {
       if (Math.abs(b[0] - (box.min.x + box.max.x) / 2) > (box.max.x - box.min.x) / 2 + b[3] / 2) return;
@@ -3305,8 +3336,18 @@ function usePrimaryAction() {
 function missionChecklistRows(paid) {
   return state.mission.map(id => {
     const bought = paid && state.cart.includes(id);
-    return `<div class="row checklist${bought ? '' : ' missed'}"><span class="item-label"><span class="check" aria-hidden="true">${bought ? icon('check') : ''}</span>${CATALOG[id].n}</span><span class="status">${bought ? '구매' : '못 삼'}</span></div>`;
+    return `<div class="row checklist${bought ? '' : ' missed'}" data-item-id="${id}"><span class="item-label"><span class="check" aria-hidden="true">${bought ? icon('check') : ''}</span>${CATALOG[id].n}</span><span class="status">${bought ? '구매' : '못 삼'}</span></div>`;
   }).join('');
+}
+function updateReceiptOwnerLabels() {
+  if (!mp.match || state.lobby || !['run', 'done'].includes(mp.match.phase)) return;
+  for (const id of state.mission) {
+    const row = $('receipt').querySelector(`.checklist[data-item-id="${id}"]`);
+    if (!row?.classList.contains('missed')) continue;
+    const owner = mp.takenBy.get(id);
+    const bought = owner && (mp.match.phase === 'run' || mp.match.list?.some(r => r.id === owner.id && r.done));
+    row.querySelector('.status').textContent = bought ? owner.name : '못 삼';
+  }
 }
 let checkoutPending = false;
 function checkout() {
@@ -3327,6 +3368,7 @@ function finishCheckout() {
   rows += `<div class="row total"><span>합계</span><span>${yen(total)}</span></div>`;
   rows += `<div class="row"><span>남은 쇼핑시간</span><span>${fmtTime(state.t)}</span></div>`;
   $('receipt').innerHTML = rows;
+  updateReceiptOwnerLabels();
   const under = total <= BUDGET;
   const stars = (found === 5 ? 1 : 0) + (under ? 1 : 0) + (found === 5 && under && state.t >= 60 ? 1 : 0);
   renderStars(stars);
@@ -3479,6 +3521,7 @@ function missedFlight() {
   const found = state.mission.filter(i => state.cart.includes(i)).length;
   renderStars(0);
   $('receipt').innerHTML = missionChecklistRows(false) + `<div class="receipt-divider"></div><div class="row"><span>담은 기념품</span><span>${found}/5</span></div><div class="row"><span>장바구니</span><span>${state.cart.length}개 · ${yen(cartTotal())}</span></div><div class="row total"><span>쇼핑시간</span><span>종료</span></div>`;
+  updateReceiptOwnerLabels();
   $('resultMsg').textContent = '쇼핑시간이 끝났어요! 4분 안에 상품을 담고 계산까지 마쳐야 해요.';
   renderScore(found, false);
   $('resultScreen').hidden = false;
@@ -3511,6 +3554,8 @@ const seeU = {
   uSeeFloor: { value: 0.12 },              // keep everything below this world y
   uSeeOn: { value: 0 },                   // player hole: only while something really hides the player
   uSeeTop: { value: 0 },                   // overhead decor fade near the lens
+  uWallMask: { value: new THREE.Vector4() },
+  uWallOn: { value: 0 },
 };
 const SEE_VERT_DECL = 'varying vec3 vSeeWorld;\n';
 const SEE_VERT = `
@@ -3521,6 +3566,7 @@ const SEE_VERT = `
     vSeeWorld = (modelMatrix * sw).xyz; }`;
 const SEE_FRAG_DECL = `varying vec3 vSeeWorld;
 uniform vec3 uSeeC; uniform vec3 uSeeP; uniform float uSeeR; uniform float uSeeFloor; uniform float uSeeOn; uniform float uSeeTop;
+uniform vec4 uWallMask; uniform float uWallOn;
 float seeBayer(vec2 f) {
   vec2 q = mod(floor(f), 4.0);
   float a = mod(q.x + q.y * 2.0, 4.0); // cheap ordered pattern
@@ -3529,6 +3575,11 @@ float seeBayer(vec2 f) {
 }
 `;
 const SEE_FRAG = `
+  // Also clear any cladding occupying the crossed wall plane. This catches
+  // facade pieces that are separate from the structural wall meshes.
+  if (uWallOn > 0.5 && vSeeWorld.y > -0.1 && vSeeWorld.y < 38.0 &&
+      vSeeWorld.x >= uWallMask.x && vSeeWorld.x <= uWallMask.y &&
+      vSeeWorld.z >= uWallMask.z && vSeeWorld.z <= uWallMask.w) discard;
   if (uSeeOn > 0.0 && vSeeWorld.y > uSeeFloor) {
     vec3 seg = uSeeP - uSeeC; float L = length(seg);
     vec3 dir = seg / max(L, 1e-4);
@@ -3611,7 +3662,7 @@ function collectSeeOccluders() {
   scene.traverse(o => { if (o.userData.keepSolid) o.traverse(c => solid.add(c)); });
   for (const b of blockers) if (b.userData.seeThrough) { b.updateWorldMatrix(true, false); seeOccluders.push(new THREE.Box3().setFromObject(b)); }
   scene.traverse(o => {
-    if (!o.isMesh || o.isInstancedMesh || o === sky || solid.has(o) || o.userData.storeWall || !o.visible && !o.userData.seeThrough) return;
+    if (!o.isMesh || o.isInstancedMesh || o === sky || solid.has(o) || o.userData.storeWall || o.userData.wallShelf || o.parent?.userData.wallShelfDisplay || o.userData.cameraSolid || !o.visible && !o.userData.seeThrough) return;
     if (o.userData.seeThrough) return; // already added
     const bx = new THREE.Box3().setFromObject(o);
     if (bx.isEmpty()) return;
@@ -3622,18 +3673,67 @@ function collectSeeOccluders() {
 }
 const seeRay = new THREE.Ray(), seeHitPt = new THREE.Vector3(), seeTgt = new THREE.Vector3();
 let seeHidden = false, nextSeeOcc = 0;
+const wallSightRay = new THREE.Ray(), wallSightTarget = new THREE.Vector3(), wallSightHit = new THREE.Vector3();
+const storeWallMasks = [
+  { axis: 'z', plane: DK.z0 + 0.25, lo: DK.x0, hi: DK.x1, mask: new THREE.Vector4(DK.x0 - 0.2, DK.x1 + 0.2, DK.z0 - 1.1, DK.z0 + 0.55) },
+  { axis: 'z', plane: DK.z1 - 0.25, lo: DK.x0, hi: DK.x1, doorway: true, mask: new THREE.Vector4(DK.x0 - 0.2, DK.x1 + 0.2, DK.z1 - 0.6, DK.z1 + 1.4) },
+  { axis: 'x', plane: DK.x0 + 0.25, lo: DK.z0, hi: DK.z1, mask: new THREE.Vector4(DK.x0 - 1.1, DK.x0 + 0.6, DK.z0 - 0.2, DK.z1 + 0.2) },
+  { axis: 'x', plane: DK.x1 - 0.25, lo: DK.z0, hi: DK.z1, mask: new THREE.Vector4(DK.x1 - 0.6, DK.x1 + 1.1, DK.z0 - 0.2, DK.z1 + 0.2) },
+];
+function wallBetweenCameraAndPlayer(from, to) {
+  let nearest = null, nearestT = Infinity;
+  for (const wall of storeWallMasks) {
+    const a = from[wall.axis] - wall.plane, b = to[wall.axis] - wall.plane;
+    if (a * b >= 0) continue;
+    const t = a / (a - b), other = wall.axis === 'x' ? 'z' : 'x';
+    const across = from[other] + (to[other] - from[other]) * t;
+    const y = from.y + (to.y - from.y) * t;
+    if (across < wall.lo || across > wall.hi || y < 0 || y > DK.top + 0.8) continue;
+    if (wall.doorway && Math.abs(across) < DK.riverDoor && y < 4.2) continue;
+    if (t < nearestT) { nearest = wall; nearestT = t; }
+  }
+  return nearest;
+}
 function updateStoreWalls(playerPosition) {
   const cam = camera.position;
-  const outsideWall = state.started && state.inside && storeScenery.visible &&
-    cam.y > 0 && cam.y < DK.top + 0.8;
-  const hidden = {
-    back: outsideWall && cam.z < DK.z0 + 0.25 && playerPosition.z > DK.z0 + 0.5,
-    front: outsideWall && cam.z > DK.z1 - 0.25 && playerPosition.z < DK.z1 - 0.5,
-    left: outsideWall && cam.x < DK.x0 + 0.25 && playerPosition.x > DK.x0 + 0.5,
-    right: outsideWall && cam.x > DK.x1 - 0.25 && playerPosition.x < DK.x1 - 0.5,
-  };
-  for (const side of Object.keys(storeWalls))
-    for (const wall of storeWalls[side]) wall.visible = !hidden[side];
+  const playerInStore = playerPosition.x > DK.x0 && playerPosition.x < DK.x1 &&
+    playerPosition.z > DK.z0 && playerPosition.z < DK.z1;
+  const active = state.started && playerInStore && storeScenery.visible;
+  wallSightTarget.set(playerPosition.x, playerPosition.y + 1.1, playerPosition.z);
+  const distance = cam.distanceTo(wallSightTarget);
+  wallSightRay.origin.copy(cam);
+  wallSightRay.direction.subVectors(wallSightTarget, cam).normalize();
+  for (const side of Object.keys(storeWalls)) {
+    const blocked = active && storeWalls[side].some(wall => {
+      const bounds = wall.userData.wallBounds;
+      if (bounds.containsPoint(cam)) return true;
+      return wallSightRay.intersectBox(bounds, wallSightHit) && wallSightHit.distanceTo(cam) < distance - 0.2;
+    });
+    for (const wall of storeWalls[side]) wall.visible = !blocked;
+  }
+  // Indoor follow can put the lens inside a neighboring street building too.
+  // Its solid shell is a wall from this viewpoint; keep its signs and props.
+  for (const { mesh, box } of cameraBlockerBounds) {
+    const blocked = active && (box.containsPoint(cam) ||
+      (wallSightRay.intersectBox(box, wallSightHit) && wallSightHit.distanceTo(cam) < distance - 0.2));
+    mesh.visible = !blocked;
+  }
+}
+function updateWallShelves(playerPosition) {
+  const cam = camera.position;
+  const active = state.started && state.inside && storeScenery.visible;
+  const distance = cam.distanceTo(wallSightTarget);
+  for (const shelf of wallShelfDisplays) {
+    const depth = shelf.along === 'z' ? 'x' : 'z';
+    const length = shelf.along;
+    const behind = shelf.dir * (cam[depth] - shelf.front) < 0.15;
+    const playerAhead = shelf.dir * (playerPosition[depth] - shelf.front) > -0.15;
+    const inSpan = cam[length] > shelf.start - 1.2 && cam[length] < shelf.end + 1.2;
+    const hit = wallSightRay.intersectBox(shelf.bounds, wallSightHit) &&
+      wallSightHit.distanceTo(cam) < distance - 0.2;
+    shelf.display.visible = !(active && Math.abs(playerPosition.y - shelf.fy) < 2.5 &&
+      behind && playerAhead && (inSpan || hit));
+  }
 }
 function playerHidden(p) {
   const C = camera.position;
@@ -3856,6 +3956,7 @@ function tick() {
     if (state.t <= 0) missedFlight();
   }
   const timerText = fmtTime(Math.ceil(state.t)), hurry = state.t <= 60;
+  mpUpdateRankTimer();
   const critical = state.started && state.timerOn && state.t > 0 && state.t < 30 && $('resultScreen').hidden;
   const clockWidth = (100 * state.t / FLIGHT_TIME).toFixed(1) + '%';
   if (timerText !== lastTimerText) { $('timer').textContent = timerText; lastTimerText = timerText; }
@@ -4022,11 +4123,15 @@ function tick() {
     camera.position.y > 0 && camera.position.y < DK.top + 0.8;
   storeScenery.visible = !state.started || state.inside || !lensInStore;
   updateStoreWalls(p);
+  updateWallShelves(p);
 
   if (T >= nextSeePatch) { nextSeePatch = T + 1; patchSeeThroughScene(); } // picks up items/NPCs spawned later
   seeU.uSeeC.value.copy(camera.position);
   seeU.uSeeP.value.set(p.x, p.y + (swimming ? 0.5 : 1.1), p.z);
   seeU.uSeeFloor.value = p.y + 0.12;
+  const crossedWall = state.started && storeScenery.visible ? wallBetweenCameraAndPlayer(camera.position, seeU.uSeeP.value) : null;
+  if (crossedWall) seeU.uWallMask.value.copy(crossedWall.mask);
+  seeU.uWallOn.value = crossedWall ? 1 : 0;
   if (state.started && T >= nextSeeOcc) { nextSeeOcc = T + 0.1; if (!seeOccluders.length) collectSeeOccluders(); seeHidden = storeScenery.visible && playerHidden(p); }
   seeU.uSeeOn.value += ((state.started && seeHidden ? 1 : 0) - seeU.uSeeOn.value) * Math.min(1, dt * 7);
   seeU.uSeeTop.value += ((state.started ? 1 : 0) - seeU.uSeeTop.value) * Math.min(1, dt * 6);
@@ -4305,7 +4410,7 @@ const mpLocal = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname) || 
 function gameShareURL() { return mpLocal ? MP_PUBLIC + '/' : location.origin + location.pathname; }
 const MP_WS = (mpQS.get('server') || MP_PUBLIC).replace(/^http/, 'ws').replace(/\/$/, '') + '/ws';
 const MP_SPAWN = { x: 6.5, z: 33.2 };
-const mp = { entered: false, startWaiting: false, startOpening: false, startReadyFrames: 0, ws: null, id: null, status: 'connecting', colorReady: false, remotes: new Map(), match: null, creating: false, invite: null, rematchPending: false, pendingCode: (mpQS.get('match') || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 8), sendT: 0, idleT: 0, last: '', tries: 0, picking: new Set() };
+const mp = { entered: false, startWaiting: false, startOpening: false, startReadyFrames: 0, ws: null, id: null, status: 'connecting', colorReady: false, remotes: new Map(), match: null, creating: false, invite: null, rematchPending: false, pendingCode: (mpQS.get('match') || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 8), sendT: 0, idleT: 0, last: '', tries: 0, picking: new Set(), takenBy: new Map() };
 let mpName = ''; try { mpName = localStorage.getItem('donki-name') || ''; } catch (e) {}
 if (!mpName) mpName = '손님' + Math.floor(1000 + Math.random() * 9000);
 const mpValidContactId = id => typeof id === 'string' && /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(id);
@@ -4468,7 +4573,11 @@ function mpRecv(d) {
       break;
     case 'denied':
       mp.picking.delete(d.id);
-      if (d.by && d.by !== mp.id && !state.taken.includes(d.id)) { state.taken.push(d.id); renderHUD(); }
+      if (d.by && d.by !== mp.id && mpValidId(d.id)) {
+        if (!mp.takenBy.has(d.id)) mp.takenBy.set(d.id, { id: d.by, name: mpCleanName(mpNameOf(d.by)) });
+        if (!state.taken.includes(d.id)) { state.taken.push(d.id); renderHUD(); }
+        if (!$('resultScreen').hidden) updateReceiptOwnerLabels();
+      }
       if (mpValidId(d.id)) toast(`앗, ${CATALOG[d.id].n}은(는) 이미 누가 가져갔어요`, 2);
       break;
     case 'results': mpResults(d); break;
@@ -4653,7 +4762,7 @@ function mpSetupRound(ids, seed) {
   state.lobby = false; document.body.classList.remove('lobby');
   mpSendPresence(true);
   state.exploring = false; clearThrownObjects(); state.bagThrown = false; state.paidOnce = false;
-  state.mission = ids.slice(); state.cart = []; state.taken = []; mp.picking.clear();
+  state.mission = ids.slice(); state.cart = []; state.taken = []; mp.picking.clear(); mp.takenBy.clear();
   $('missionList').scrollTop = 0; setMissionCollapsed(isTouch);
   state.t = FLIGHT_TIME; state.timerOn = true; state.warned = {}; state.lastFound = undefined;
   faces.forEach(f => f.pop.scale.setScalar(1));
@@ -4701,7 +4810,10 @@ function mpTaken(d) {
     const c = $('statFlight'); c.classList.remove('bump'); void c.offsetWidth; c.classList.add('bump');
   } else {
     if (!state.taken.includes(id)) state.taken.push(id);
-    toast(`${mpCleanName(d.name || mpNameOf(d.by))} 님이 ${CATALOG[id].n}을(를) 가져갔어요!`, 2.4, null, id);
+    const name = mpCleanName(d.name || mpNameOf(d.by));
+    mp.takenBy.set(id, { id: d.by, name });
+    if (!$('resultScreen').hidden) updateReceiptOwnerLabels();
+    toast(`${name} 님이 ${CATALOG[id].n}을(를) 가져갔어요!`, 2.4, null, id);
     sfx.drop();
   }
   renderHUD();
@@ -4723,14 +4835,38 @@ function mpCheckedOut() {
 function mpTimeUp() { if (mpInRun()) { mpSend({ t: 'timeup' }); mpShowRank(); $('resultMsg').textContent = '시간 끝! 계산을 못 해서 이번 대결은 0개로 기록돼요.'; } }
 function mpShowRank() {
   $('mpRank').hidden = false;
-  if (!mp.match.list) $('mpRank').innerHTML = '<h3>대결 순위</h3><p>다른 친구들 기다리는 중…</p>';
+  if (!mp.match.list) {
+    const box = $('mpRank'); box.replaceChildren(mpRankHeading(false));
+    const waiting = document.createElement('p'); waiting.textContent = '다른 친구들 기다리는 중…'; box.append(waiting);
+  }
+}
+function mpRankHeading(done) {
+  const heading = document.createElement('div'); heading.className = 'heading';
+  const title = document.createElement('h3'); title.textContent = done ? '최종 순위' : '대결 순위 (진행 중)';
+  heading.append(title);
+  if (!done) {
+    const timer = document.createElement('span'); timer.className = 'time-left'; timer.id = 'mpRankTimer';
+    heading.append(timer);
+  }
+  mpUpdateRankTimer(heading);
+  return heading;
+}
+function mpUpdateRankTimer(root = $('mpRank')) {
+  const timer = root.querySelector('#mpRankTimer');
+  if (!timer || !mp.match?.endAt) return;
+  const remaining = Math.max(0, Math.ceil((mp.match.endAt - mpNow()) / 1000));
+  const label = `남은 시간 ${fmtTime(remaining)}`;
+  if (timer.textContent !== label) timer.textContent = label;
 }
 function mpRenderScore(player) {
   const items = player.done ? Math.max(0, player.items) : 0;
-  $('scoreValue').textContent = `${items}개 구매`;
+  const seconds = player.done && Number.isFinite(player.ms)
+    ? Math.max(0, Math.min(FLIGHT_TIME, Math.floor((FLIGHT_TIME * 1000 - player.ms) / 1000))) : 0;
+  const points = scorePoints(items, seconds);
+  $('scoreValue').textContent = formatPoints(points);
   $('scoreBest').textContent = '같은 개수면 먼저 계산한 사람이 이겨요.';
   $('shareScoreBtn').hidden = !player.done;
-  scoreShareText = `돈키호테 대결 결과\n🛍️ ${items}개 구매 · 같은 개수면 먼저 계산한 사람이 승리\n\n🎮 나도 해보기: ${gameShareURL()}`;
+  scoreShareText = `돈키호테 대결 결과\n🛍️ ${formatPoints(points)} · ${items}개 구매\n같은 개수면 먼저 계산한 사람이 승리\n\n🎮 나도 해보기: ${gameShareURL()}`;
 }
 function mpRankFor(list, player) {
   if (!player?.done || player.items <= 0) return null;
@@ -4744,14 +4880,17 @@ function mpResults(d) {
   mp.match.list = d.list;
   const done = d.phase === 'done';
   if (done) mp.match.phase = 'done';
+  if (!$('resultScreen').hidden) updateReceiptOwnerLabels();
   const box = $('mpRank'); box.innerHTML = '';
-  const h = document.createElement('h3'); h.textContent = done ? '최종 순위' : '대결 순위 (진행 중)'; box.append(h);
+  box.append(mpRankHeading(done));
   const ol = document.createElement('ol');
   d.list.forEach(r => {
     const li = document.createElement('li'); if (r.id === mp.id) li.className = 'me';
     const rank = mpRankFor(d.list, r);
     const name = document.createElement('span'); name.textContent = `${rank ? `${rank.tied ? '공동 ' : ''}${rank.place}위` : '-'} ${mpCleanName(r.name)}${r.id === mp.id ? ' (나)' : ''}`;
-    const stat = document.createElement('span'); stat.textContent = r.done ? `${r.items}개 · ${fmtTime(Math.floor(r.ms / 1000))} 만에 계산` : (done ? '계산 못 함' : `${r.picked}개 담는 중`);
+    const seconds = r.done && Number.isFinite(r.ms)
+      ? Math.max(0, Math.min(FLIGHT_TIME, Math.floor((FLIGHT_TIME * 1000 - r.ms) / 1000))) : 0;
+    const stat = document.createElement('span'); stat.textContent = r.done ? `${r.items}개 · ${formatPoints(scorePoints(r.items, seconds))}` : (done ? '계산 못 함' : '쇼핑중...');
     li.append(name, stat); ol.append(li);
   });
   box.append(ol);
@@ -4784,6 +4923,7 @@ $('confirmQuitShopping').addEventListener('click', () => {
   $('quitShoppingDialog').close();
   const leftMatch = !!mp.match;
   mp.picking.clear();
+  mp.takenBy.clear();
   enterLobby();
   toast(leftMatch ? '방에서 나왔어요' : '미션을 포기하고 거리로 돌아왔어요', 2);
 });
