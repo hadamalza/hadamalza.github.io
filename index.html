@@ -43,7 +43,7 @@
       }
 
       .page {
-        min-height: 100svh;
+        min-height: calc(100svh - 72px);
         display: grid;
         padding: 22px 28px 18px;
       }
@@ -59,14 +59,14 @@
       .instagram-link:focus-visible { outline: 1px solid var(--ink); outline-offset: 4px; }
 
       main {
-        width: min(540px, 100%);
+        width: min(1040px, 100%);
         justify-self: center;
         align-self: start;
-        padding: clamp(64px, 16vh, 140px) 0 64px;
+        padding: clamp(56px, 10vh, 96px) 0 64px;
       }
 
       .intro {
-        margin-bottom: 28px;
+        margin-bottom: 40px;
       }
 
       .intro h1 {
@@ -100,56 +100,84 @@
       .split-flap-text__tile.is-space::after { display: none; }
       .split-flap-text:focus-visible { outline: 1px solid var(--ink); outline-offset: 6px; }
 
-      .project-list {
+      .project-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 32px 24px;
         margin: 0;
         padding: 0;
-        border-top: 1px solid var(--line);
         list-style: none;
       }
 
-      .project-row {
-        position: relative;
+      .project-grid > li {
+        min-width: 0;
+      }
+
+      .project-card {
         width: 100%;
         display: grid;
-        grid-template-columns: 128px minmax(0, 1fr);
-        gap: 24px;
-        align-items: center;
-        min-height: 110px;
-        padding: 8px 0;
-        border: 0;
-        border-bottom: 1px solid var(--line);
-        background: transparent;
+        gap: 12px;
+        border-radius: 12px;
         text-align: left;
         text-decoration: none;
-        cursor: pointer;
+        transition: transform 180ms ease;
       }
 
-      .project-row:focus-visible {
+      .project-card:focus-visible {
         outline: 2px solid var(--ink);
-        outline-offset: 4px;
+        outline-offset: 6px;
       }
-
 
       .project-thumb {
         display: block;
-        width: 128px;
-        height: 86px;
+        width: 100%;
+        height: auto;
+        aspect-ratio: 3 / 2;
         object-fit: cover;
         background: #252522;
         border: 1px solid var(--line);
-        border-radius: 10px;
+        border-radius: 12px;
+        transition: border-color 180ms ease;
       }
 
       .project-name {
-        font-size: 18px;
+        font-size: 17px;
         font-weight: 600;
+        line-height: 1.5;
         letter-spacing: -0.02em;
         transition: color 140ms ease;
       }
 
-      .project-row:hover .project-name,
-      .project-row:focus-visible .project-name {
+      .project-card:hover .project-name,
+      .project-card:focus-visible .project-name {
         color: var(--muted);
+      }
+
+      .project-card:hover .project-thumb,
+      .project-card:focus-visible .project-thumb {
+        border-color: #5b5b51;
+      }
+
+      @media (hover: hover) {
+        .project-card:hover { transform: translateY(-3px); }
+      }
+
+      .site-footer {
+        padding: 20px 24px 32px;
+        text-align: center;
+        font-size: 12px;
+      }
+
+      .privacy-link {
+        color: #73736b;
+        text-decoration: none;
+      }
+
+      .privacy-link:hover { color: var(--muted); }
+      .privacy-link:focus-visible { outline: 1px solid var(--muted); outline-offset: 4px; }
+
+      @media (max-width: 900px) {
+        .project-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       }
 
       @media (max-width: 720px) {
@@ -158,26 +186,25 @@
         }
 
         main {
-          padding: 56px 0;
+          padding: 40px 0;
         }
 
         .intro {
-          margin-bottom: 24px;
+          margin-bottom: 32px;
         }
 
-        .project-row {
-          grid-template-columns: 104px minmax(0, 1fr);
-          gap: 18px;
-          min-height: 94px;
+        .project-grid {
+          gap: 24px 14px;
         }
 
-        .project-thumb {
-          width: 104px;
-          height: 70px;
+        .project-card {
+          gap: 9px;
         }
+
+        .project-thumb { border-radius: 9px; }
 
         .project-name {
-          font-size: 17px;
+          font-size: 14px;
         }
       }
 
@@ -200,45 +227,45 @@
         </section>
 
         <nav aria-label="프로젝트">
-          <ol class="project-list">
+          <ol class="project-grid">
             <li>
-              <a class="project-row" href="./donki-game/">
+              <a class="project-card" href="./donki-game/">
                 <img class="project-thumb" src="./site-assets/donki-game.png" alt="" width="128" height="86" />
                 <span class="project-name">돈키털기</span>
               </a>
             </li>
             <li>
-              <a class="project-row" href="./pianotype/">
+              <a class="project-card" href="./pianotype/">
                 <img class="project-thumb" src="./site-assets/pianotype.png" alt="" width="128" height="86" />
                 <span class="project-name">Pianotype</span>
               </a>
             </li>
             <li>
-              <a class="project-row" href="./weed-license/">
+              <a class="project-card" href="./weed-license/">
                 <img class="project-thumb" src="./site-assets/weed-license.jpg" alt="" width="128" height="86" />
                 <span class="project-name">제초 자격증 시험</span>
               </a>
             </li>
             <li>
-              <a class="project-row" href="./hit-momonga/">
+              <a class="project-card" href="./hit-momonga/">
                 <img class="project-thumb" src="./site-assets/hit-momonga.png" alt="" width="128" height="86" />
                 <span class="project-name">모몽가 혼내주기</span>
               </a>
             </li>
             <li>
-              <a class="project-row" href="./bujeok-studio/">
+              <a class="project-card" href="./bujeok-studio/">
                 <img class="project-thumb" src="./site-assets/bujeok-studio.jpg" alt="" width="128" height="86" />
                 <span class="project-name">부적소</span>
               </a>
             </li>
             <li>
-              <a class="project-row" href="./air-guitar/">
+              <a class="project-card" href="./air-guitar/">
                 <img class="project-thumb" src="./site-assets/air-guitar.png" alt="" width="128" height="86" />
                 <span class="project-name">AirGuitarist</span>
               </a>
             </li>
             <li>
-              <a class="project-row" href="./fry-block/">
+              <a class="project-card" href="./fry-block/">
                 <img class="project-thumb" src="./site-assets/gamtwi-block.jpg" alt="" width="128" height="86" />
                 <span class="project-name">감튀블록</span>
               </a>
@@ -248,6 +275,6 @@
       </main>
 
     </div>
-    <footer style="padding:20px 24px 32px;text-align:center;font-size:12px"><a href="./privacy/" style="color:inherit;opacity:.6">개인정보처리방침</a></footer>
+    <footer class="site-footer"><a href="./privacy/" class="privacy-link">개인정보처리방침</a></footer>
   </body>
 </html>
