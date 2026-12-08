@@ -1,6 +1,8 @@
 (() => {
   const floor = document.querySelector('.cat-floor');
   const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const scene = document.querySelector('.desktop-window');
+  const teaser = window.DesktopCatTeaser ? new window.DesktopCatTeaser(scene) : null;
   const frameEnds = [0.24, 0.45, 0.54, 0.63, 0.75, 1];
   const configs = [
     { start: 0.08, speed: 26, direction: 1 },
@@ -18,14 +20,15 @@
     readyAt: kind === 'tower' ? 1 : 5, x: 0, width: 0, perch: 0
   }));
   const spriteWidth = cats[0].element.offsetWidth;
-  let limit = 0, previous = null, animation = null, clock = 0;
+  let limit = 0, previous = null, animation = null, clock = 0, wasPlaying = false;
   const gap = () => Math.min(spriteWidth + 16, (limit - 8) / 3);
 
   function paint(cat) {
     let pose = 'walk', frame = 0;
     const frameWidth = 46;
-    if (cat.state === 'up' || cat.state === 'down') { pose = 'jump'; frame = 7; }
+    if (cat.state === 'up' || cat.state === 'down' || cat.state === 'pounce') { pose = 'jump'; frame = 7; }
     else if (cat.state === 'rest' || cat.state === 'pause1') { pose = 'sit'; frame = 6; }
+    else if (cat.state === 'play' && !cat.playMoving) { pose = 'sit'; frame = 6; }
     else if (cat.state === 'scratch') {
       pose = 'scratch'; frame = 8 + Math.floor((clock - cat.since) * 7) % 4;
     } else if (!motion.matches) frame = frameEnds.findIndex(end => cat.phase % 1 < end);
@@ -115,6 +118,7 @@
   }
 
   function inviteToTower() {
+    if (teaser?.active) return;
     const tower = furniture[0];
     if (tower.owner !== null || clock < tower.readyAt) return;
     const choices = cats.filter(cat => cat.state === 'walk' && clock >= cat.nextUse)
@@ -177,13 +181,90 @@
     } else if (cat.state === 'scratch' && elapsed >= cat.duration) release(cat);
   }
 
+  function toyTarget(dt) {
+    if (!teaser?.active) return null;
+    const box = scene.getBoundingClientRect(), floorBox = floor.getBoundingClientRect();
+    const nearest = [...cats].sort((a, b) => Math.abs(a.x + spriteWidth / 2 - teaser.pointer.x) - Math.abs(b.x + spriteWidth / 2 - teaser.pointer.x))[0];
+    teaser.step(dt, nearest.x + spriteWidth / 2);
+    const groundHeight = parseFloat(getComputedStyle(floor, '::before').height);
+    return {
+      x: Math.max(8, Math.min(limit, teaser.tip.x + box.left - floorBox.left - spriteWidth / 2)),
+      y: floorBox.bottom - groundHeight - box.top - teaser.tip.y
+    };
+  }
+
+  function play(cat, dt, target) {
+    // Always finish a leap, including when the pointer leaves the window.
+    if (cat.state === 'pounce') {
+      const { from, to, seconds, lift } = cat.jump;
+      const t = Math.min(1, (clock - cat.since) / seconds);
+      cat.x = from.x + (to.x - from.x) * t;
+      cat.y = 4 * lift * t * (1 - t);
+      if (target && !cat.swatted && Math.abs(cat.x - target.x) < 30 && Math.abs(cat.y + 28 - target.y) < 24) {
+        teaser.swat(cat.direction > 0); cat.swatted = true;
+      }
+      if (t === 1) {
+        cat.y = 0; cat.state = target ? 'play' : 'walk';
+        cat.playAt = clock + 0.7 + Math.random() * 1.3;
+        cat.nextUse = clock + 6;
+      }
+      return true;
+    }
+    if (!target) {
+      if (cat.state === 'play') { cat.state = 'walk'; cat.nextUse = clock + 6; }
+      return false;
+    }
+    if (cat.state === 'rest') cat.duration = Math.min(cat.duration, 0.7);
+    if (cat.state === 'approach' || cat.state === 'scratch') release(cat, false);
+    if (cat.state !== 'walk' && cat.state !== 'play') return false;
+    if (cat.playSlot === undefined) {
+      const used = new Set(cats.filter(other => other !== cat && ['play', 'pounce'].includes(other.state)).map(other => other.playSlot));
+      cat.playSlot = [0, 1, 2, 3].find(slot => !used.has(slot)) ?? cat.id;
+    }
+    cat.state = 'play';
+    const spots = [0, -42, 42, -84, 84, -126, 126].map(offset => target.x + offset).filter(x => x >= 8 && x <= limit);
+    const destination = spots[cat.playSlot] ?? spots[0];
+    const distance = destination - cat.x;
+    cat.playMoving = Math.abs(distance) > 3;
+    if (cat.playMoving) {
+      cat.direction = Math.sign(distance);
+      let next = cat.x + cat.direction * Math.min(Math.abs(distance), (74 + cat.id * 5) * dt);
+      cats.forEach(other => {
+        if (other === cat) return;
+        const block = groundBlock(other);
+        if (block === null) return;
+        if (cat.direction > 0 && block > cat.x) next = Math.min(next, block - gap());
+        if (cat.direction < 0 && block < cat.x) next = Math.max(next, block + gap());
+      });
+      cat.x = Math.max(8, Math.min(limit, next)); cat.phase += dt / 0.48;
+    } else if (Math.abs(target.x - cat.x) > 2) cat.direction = Math.sign(target.x - cat.x);
+    if (Math.abs(target.x - cat.x) < 48 && target.y > -10 && target.y < 150 && clock >= (cat.playAt || 0)) {
+      const landing = Math.max(8, Math.min(limit, cat.x + (target.x - cat.x) * 0.5));
+      const safe = !cats.some(other => other !== cat && groundBlock(other) !== null && Math.abs(groundBlock(other) - landing) < gap());
+      if (safe) {
+        cat.swatted = false;
+        startJump(cat, 'pounce', { x: landing, y: 0 }, 0.65 + Math.random() * 0.18, Math.max(20, Math.min(92, target.y - 20)));
+      }
+    }
+    return true;
+  }
+
   function tick(time) {
     const dt = previous === null ? 0 : Math.min((time - previous) / 1000, 0.05);
     previous = time; clock += dt;
+    const target = toyTarget(dt);
+    if (target && !wasPlaying) {
+      cats.forEach(cat => { cat.playSlot = undefined; cat.playAt = clock + Math.random() * 0.7; });
+      [...cats].filter(cat => ['walk', 'approach', 'scratch', 'play'].includes(cat.state))
+        .sort((a, b) => Math.abs(a.x - target.x) - Math.abs(b.x - target.x))
+        .forEach((cat, index) => { cat.playSlot = index; });
+    }
+    wasPlaying = !!target;
     inviteToTower();
     // Walkers pass each other and go beneath the tower. Keep clear of a
     // scratching cat or a cat descending to its reserved landing spot.
     cats.forEach(cat => {
+      if (play(cat, dt, target)) return;
       if (cat.state !== 'walk') { useFurniture(cat, dt); return; }
       let next = cat.x + cat.direction * cat.speed * dt;
       let low = 8, high = limit;
@@ -211,7 +292,7 @@
     if (!motion.matches && !document.hidden) animation = requestAnimationFrame(tick);
   }
   resize(true);
-  window.addEventListener('resize', () => resize());
+  window.addEventListener('resize', () => { teaser?.hide(); resize(); });
   document.addEventListener('visibilitychange', updateMotion);
   motion.addEventListener('change', updateMotion);
   updateMotion();
