@@ -29,7 +29,6 @@
     if (cat.state === 'up' || cat.state === 'down' || cat.state === 'pounce') { pose = 'jump'; frame = 7; }
     else if (cat.state === 'rest' || cat.state === 'pause1') { pose = 'sit'; frame = 6; }
     else if (cat.state === 'play' && !cat.playMoving) { pose = 'sit'; frame = 6; }
-    else if (cat.state === 'disperse' && !cat.scatterMoving) { pose = 'sit'; frame = 6; }
     else if (cat.state === 'scratch') {
       pose = 'scratch'; frame = 8 + Math.floor((clock - cat.since) * 7) % 4;
     } else if (!motion.matches) frame = frameEnds.findIndex(end => cat.phase % 1 < end);
@@ -213,11 +212,9 @@
     const shift = Math.max(8 - destinations[0], Math.min(limit - destinations[destinations.length - 1], drift));
     group.forEach((cat, index) => {
       cat.scatterTarget = destinations[index] + shift;
-      cat.scatterStart = clock + Math.random() * 0.3;
       cat.scatterEnd = clock + 4.5 + Math.random() * 0.8;
       cat.scatterDirection = index < group.length / 2 ? -1 : 1;
       cat.nextUse = clock + 8;
-      cat.scatterMoving = false;
       if (cat.state === 'play') cat.state = 'disperse';
     });
   }
@@ -225,23 +222,21 @@
   function disperse(cat, dt) {
     if (cat.state !== 'disperse') return false;
     const distance = cat.scatterTarget - cat.x;
-    cat.scatterMoving = clock >= cat.scatterStart && Math.abs(distance) > 1;
-    if (cat.scatterMoving) {
-      cat.direction = Math.sign(distance);
-      let next = cat.x + cat.direction * Math.min(Math.abs(distance), cat.speed * 1.45 * dt);
-      cats.forEach(other => {
-        if (other === cat) return;
-        const block = groundBlock(other);
-        if (block === null) return;
-        if (cat.direction > 0 && block > cat.x) next = Math.min(next, block - gap());
-        if (cat.direction < 0 && block < cat.x) next = Math.max(next, block + gap());
-      });
-      cat.x = Math.max(8, Math.min(limit, next)); cat.phase += dt / 0.62;
-    }
-    if (clock >= cat.scatterEnd) {
+    if (Math.abs(distance) <= 1 || clock >= cat.scatterEnd) {
       cat.state = 'walk'; cat.direction = cat.scatterDirection;
       delete cat.scatterTarget;
+      return false;
     }
+    cat.direction = Math.sign(distance);
+    let next = cat.x + cat.direction * Math.min(Math.abs(distance), cat.speed * 1.45 * dt);
+    cats.forEach(other => {
+      if (other === cat) return;
+      const block = groundBlock(other);
+      if (block === null) return;
+      if (cat.direction > 0 && block > cat.x) next = Math.min(next, block - gap());
+      if (cat.direction < 0 && block < cat.x) next = Math.max(next, block + gap());
+    });
+    cat.x = Math.max(8, Math.min(limit, next)); cat.phase += dt / 0.62;
     return true;
   }
 
