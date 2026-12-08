@@ -1,0 +1,23 @@
+{
+  "windows_run": "https://github.com/dalleezzang/dallee.me/actions/runs/48085189905",
+  "source_commit": "32e3f075199739e44d1fdcf632b27e5387515634",
+  "asset_check": {
+    "passed": true,
+    "coats": 4,
+    "frames": 24
+  },
+  "installer_check": {
+    "passed": true,
+    "binary": true,
+    "shortcut": true,
+    "uninstaller": true
+  },
+  "rendering_check": {
+    "passed": true,
+    "transparentRendering": true,
+    "tray": true,
+    "tower": true,
+    "scratcher": true
+  },
+  "installer_sha256": "0f4fb604c03177a9b4b1758299ccd70098d9a2958340d82a0644134fa888a2de"
+}

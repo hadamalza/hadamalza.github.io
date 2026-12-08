@@ -1,0 +1,218 @@
+(() => {
+  const floor = document.querySelector('.cat-floor');
+  const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const frameEnds = [0.24, 0.45, 0.54, 0.63, 0.75, 1];
+  const configs = [
+    { start: 0.08, speed: 26, direction: 1 },
+    { start: 0.34, speed: 21, direction: -1 },
+    { start: 0.61, speed: 29, direction: 1 },
+    { start: 0.86, speed: 23, direction: -1 }
+  ];
+  const cats = [...floor.querySelectorAll('.walker')].map((element, index) => ({
+    element, sprite: element.firstElementChild, ...configs[index],
+    id: index, x: 0, y: 0, phase: index * 0.19, state: 'walk',
+    since: 0, nextUse: 0, item: null, tier: 0
+  }));
+  const furniture = ['tower', 'scratcher'].map(kind => ({
+    kind, element: floor.querySelector(`.${kind}`), owner: null,
+    readyAt: kind === 'tower' ? 1 : 5, x: 0, width: 0, perch: 0
+  }));
+  const spriteWidth = cats[0].element.offsetWidth;
+  let limit = 0, previous = null, animation = null, clock = 0;
+  const gap = () => Math.min(spriteWidth + 16, (limit - 8) / 3);
+
+  function paint(cat) {
+    let pose = 'walk', frame = 0;
+    const frameWidth = 46;
+    if (cat.state === 'up' || cat.state === 'down') { pose = 'jump'; frame = 7; }
+    else if (cat.state === 'rest' || cat.state === 'pause1') { pose = 'sit'; frame = 6; }
+    else if (cat.state === 'scratch') {
+      pose = 'scratch'; frame = 8 + Math.floor((clock - cat.since) * 7) % 4;
+    } else if (!motion.matches) frame = frameEnds.findIndex(end => cat.phase % 1 < end);
+    cat.element.dataset.state = cat.state;
+    cat.element.dataset.tier = String(cat.tier);
+    cat.element.style.transform = `translate3d(${Math.round(cat.x)}px,${-Math.round(cat.y)}px,0)`;
+    cat.sprite.dataset.pose = pose;
+    cat.sprite.style.transform = `translateX(-50%) scaleX(${cat.direction})`;
+    cat.sprite.style.backgroundPosition = `${-frame * frameWidth}px 0`;
+  }
+
+  function release(cat, reverse = true) {
+    if (cat.item) {
+      cat.item.owner = null;
+      cat.item.readyAt = clock + (cat.item.kind === 'tower' ? 3 + Math.random() * 3 : 9 + Math.random() * 7);
+      delete cat.item.element.dataset.owner;
+    }
+    cat.item = null; cat.state = 'walk'; cat.y = 0; cat.tier = 0;
+    cat.nextUse = clock + 14 + Math.random() * 10;
+    if (reverse) cat.direction *= -1;
+  }
+
+  function resize(initial = false) {
+    limit = Math.max(8, floor.clientWidth - spriteWidth - 8);
+    furniture.forEach(item => {
+      const box = item.element.getBoundingClientRect();
+      item.x = item.element.offsetLeft;
+      item.width = box.width;
+      item.perch = box.height * 176 / 208;
+    });
+    // Rebuild evenly spaced positions on resize, releasing reservations first.
+    const ordered = initial ? cats : [...cats].sort((a, b) => a.x - b.x);
+    ordered.forEach((cat, i) => {
+      if (cat.item) release(cat);
+      cat.x = 8 + (limit - 8) * (initial ? cat.start : configs[i].start);
+      paint(cat);
+    });
+  }
+
+  function tryUse(cat) {
+    if (clock < cat.nextUse) return;
+    for (const item of furniture) {
+      if (item.owner !== null || clock < item.readyAt) continue;
+      let facing = cat.direction;
+      if (item.kind === 'tower') continue;
+      const left = item.x - 16, right = item.x + 40;
+      if (Math.abs(cat.x - left) < 3) facing = 1;
+      else if (Math.abs(cat.x - right) < 3) facing = -1;
+      else continue;
+      if (cats.some(other => other !== cat &&
+          (Math.abs(other.x - cat.x) < gap() + 2 ||
+           (groundBlock(other) !== null && Math.abs(groundBlock(other) - cat.x) < gap() + 2)))) continue;
+      item.owner = cat.id; item.element.dataset.owner = String(cat.id);
+      cat.item = item; cat.direction = facing; cat.since = clock;
+      cat.state = 'scratch';
+      cat.duration = 3 + Math.random() * 2;
+      return;
+    }
+  }
+
+  function towerPoint(tower, tier, center) {
+    const scale = tower.width / 148;
+    const left = tier === 1 ? 8 : 24, right = tier === 1 ? 116 : 132;
+    return {
+      x: Math.max(tower.x + left * scale + 2,
+        Math.min(tower.x + right * scale - spriteWidth - 2,
+          tower.x + center * scale - spriteWidth / 2)),
+      y: tower.element.getBoundingClientRect().height * (tier === 1 ? 80 : 176) / 208
+    };
+  }
+
+  function exits(tower) {
+    return [tower.x - spriteWidth - 12, tower.x + tower.width + 12]
+      .filter(x => x >= 8 && x <= limit).map(x => ({ x, y: 0 }));
+  }
+
+  function groundBlock(cat) {
+    if (cat.state === 'scratch') return cat.x;
+    if (cat.state === 'down') return cat.jump.to.x;
+    return null;
+  }
+
+  function startJump(cat, state, to, seconds, lift) {
+    cat.jump = { from: { x: cat.x, y: cat.y }, to, seconds, lift };
+    cat.state = state; cat.since = clock;
+    if (Math.abs(to.x - cat.x) > 0.5) cat.direction = Math.sign(to.x - cat.x);
+  }
+
+  function inviteToTower() {
+    const tower = furniture[0];
+    if (tower.owner !== null || clock < tower.readyAt) return;
+    const choices = cats.filter(cat => cat.state === 'walk' && clock >= cat.nextUse)
+      .flatMap(cat => exits(tower).map(launch => ({ cat, launch, distance: Math.abs(cat.x - launch.x) })));
+    choices.sort((a, b) => a.distance - b.distance);
+    const choice = choices[0];
+    if (!choice) return;
+    const { cat, launch } = choice;
+    const fromLeft = launch.x < tower.x;
+    tower.owner = cat.id; tower.element.dataset.owner = String(cat.id);
+    cat.item = tower; cat.target = launch.x; cat.state = 'approach'; cat.since = clock;
+    cat.route = [towerPoint(tower, 1, fromLeft ? 52 : 88), towerPoint(tower, 2, fromLeft ? 92 : 52)];
+    cat.leg = 0; cat.tier = 0;
+    cat.duration = 6 + Math.random() * 4;
+  }
+
+  function useFurniture(cat, dt) {
+    const elapsed = clock - cat.since;
+    if (cat.state === 'approach') {
+      const distance = cat.target - cat.x;
+      if (Math.abs(distance) > 0.5) {
+        cat.direction = Math.sign(distance);
+        let next = cat.x + cat.direction * Math.min(Math.abs(distance), Math.max(36, cat.speed) * dt);
+        cats.forEach(other => {
+          if (other === cat) return;
+          const block = groundBlock(other);
+          if (block === null) return;
+          if (cat.direction > 0 && block > cat.x) next = Math.min(next, block - gap());
+          if (cat.direction < 0 && block < cat.x) next = Math.max(next, block + gap());
+        });
+        cat.x = next;
+        cat.phase += dt / 0.6;
+      }
+      if (Math.abs(cat.target - cat.x) <= 0.5) {
+        cat.x = cat.target;
+        startJump(cat, 'up', cat.route[0], 0.65, 26);
+      }
+    } else if (cat.state === 'up' || cat.state === 'down') {
+      const { from, to, seconds, lift } = cat.jump;
+      const t = Math.min(1, elapsed / seconds);
+      cat.x = from.x + (to.x - from.x) * t;
+      cat.y = from.y + (to.y - from.y) * t + 4 * lift * t * (1 - t);
+      if (t === 1) {
+        cat.x = to.x; cat.y = to.y;
+        if (cat.state === 'down') release(cat, false);
+        else {
+          cat.tier = cat.leg + 1;
+          cat.state = cat.leg === 0 ? 'pause1' : 'rest'; cat.since = clock;
+        }
+      }
+    } else if (cat.state === 'pause1' && elapsed >= 0.75) {
+      cat.leg = 1;
+      startJump(cat, 'up', cat.route[1], 0.65, 30);
+    } else if (cat.state === 'rest' && elapsed >= cat.duration) {
+      const landing = exits(cat.item).filter(point => !cats.some(other => other !== cat &&
+        ((other.y < 46 && Math.abs(other.x - point.x) < gap() + 6) ||
+         (groundBlock(other) !== null && Math.abs(groundBlock(other) - point.x) < gap() + 6))))
+        .sort((a, b) => Math.abs(a.x - cat.x) - Math.abs(b.x - cat.x))[0];
+      if (landing) startJump(cat, 'down', landing, 0.8, Math.max(34, cat.y * 0.35));
+    } else if (cat.state === 'scratch' && elapsed >= cat.duration) release(cat);
+  }
+
+  function tick(time) {
+    const dt = previous === null ? 0 : Math.min((time - previous) / 1000, 0.05);
+    previous = time; clock += dt;
+    inviteToTower();
+    // Walkers pass each other and go beneath the tower. Keep clear of a
+    // scratching cat or a cat descending to its reserved landing spot.
+    cats.forEach(cat => {
+      if (cat.state !== 'walk') { useFurniture(cat, dt); return; }
+      let next = cat.x + cat.direction * cat.speed * dt;
+      let low = 8, high = limit;
+      cats.forEach(other => {
+        if (other === cat) return;
+        const block = groundBlock(other);
+        if (block === null) return;
+        if (block > cat.x) high = Math.min(high, block - gap());
+        else low = Math.max(low, block + gap());
+      });
+      if (next >= high) { next = high; cat.direction = -1; }
+      if (next <= low) { next = low; cat.direction = 1; }
+      cat.x = Math.max(8, Math.min(limit, next));
+      cat.phase += dt / 0.72;
+      tryUse(cat);
+    });
+    cats.forEach(paint);
+    animation = requestAnimationFrame(tick);
+  }
+
+  function updateMotion() {
+    cancelAnimationFrame(animation); previous = null;
+    if (motion.matches) cats.forEach(cat => { if (cat.item) release(cat); });
+    cats.forEach(paint);
+    if (!motion.matches && !document.hidden) animation = requestAnimationFrame(tick);
+  }
+  resize(true);
+  window.addEventListener('resize', () => resize());
+  document.addEventListener('visibilitychange', updateMotion);
+  motion.addEventListener('change', updateMotion);
+  updateMotion();
+})();

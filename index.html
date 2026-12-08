@@ -140,6 +140,22 @@
         transition: border-color 180ms ease;
       }
 
+      .project-thumb--app {
+        display: grid;
+        place-items: center;
+      }
+
+      .project-thumb--app img {
+        display: block;
+        width: 44%;
+        height: auto;
+        aspect-ratio: 1;
+        object-fit: contain;
+      }
+
+      .project-thumb--pianotype { background: #e2e7d9; }
+      .project-thumb--desktop-cat { background: #e7e8ea; }
+
       .project-name {
         font-size: 17px;
         font-weight: 600;
@@ -240,8 +256,14 @@
             </li>
             <li>
               <a class="project-card" href="./pianotype/">
-                <img class="project-thumb" src="./site-assets/pianotype.png" alt="" width="128" height="86" />
+                <span class="project-thumb project-thumb--app project-thumb--pianotype"><img src="./pianotype/assets/icon.png" alt="" width="128" height="128" /></span>
                 <span class="project-name">Pianotype</span>
+              </a>
+            </li>
+            <li>
+              <a class="project-card" href="./desktop-cat/">
+                <span class="project-thumb project-thumb--app project-thumb--desktop-cat"><img src="./desktop-cat/assets/app-icon.png" alt="" width="128" height="128" /></span>
+                <span class="project-name">데스크캣</span>
               </a>
             </li>
             <li>

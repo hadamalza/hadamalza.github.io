@@ -1,0 +1,12 @@
+{
+  "version": "0.1.0",
+  "platform": "Windows",
+  "architecture": "x64",
+  "minimum_windows": "10",
+  "filename": "Pixel-Cat-0.1.0-Windows-x64-Setup.exe",
+  "size_bytes": 51749279,
+  "sha256": "0f4fb604c03177a9b4b1758299ccd70098d9a2958340d82a0644134fa888a2de",
+  "signed": false,
+  "self_contained": true,
+  "verification_run": "https://github.com/dalleezzang/dallee.me/actions/runs/48085189905"
+}
