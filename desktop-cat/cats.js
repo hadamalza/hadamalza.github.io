@@ -29,6 +29,7 @@
     if (cat.state === 'up' || cat.state === 'down' || cat.state === 'pounce') { pose = 'jump'; frame = 7; }
     else if (cat.state === 'rest' || cat.state === 'pause1') { pose = 'sit'; frame = 6; }
     else if (cat.state === 'play' && !cat.playMoving) { pose = 'sit'; frame = 6; }
+    else if (cat.state === 'disperse' && !cat.scatterMoving) { pose = 'sit'; frame = 6; }
     else if (cat.state === 'scratch') {
       pose = 'scratch'; frame = 8 + Math.floor((clock - cat.since) * 7) % 4;
     } else if (!motion.matches) frame = frameEnds.findIndex(end => cat.phase % 1 < end);
@@ -63,6 +64,8 @@
     const ordered = initial ? cats : [...cats].sort((a, b) => a.x - b.x);
     ordered.forEach((cat, i) => {
       if (cat.item) release(cat);
+      delete cat.scatterTarget;
+      if (cat.state === 'disperse') cat.state = 'walk';
       cat.x = 8 + (limit - 8) * (initial ? cat.start : configs[i].start);
       paint(cat);
     });
@@ -193,6 +196,55 @@
     };
   }
 
+  function disperseAfterPlay() {
+    // Keep everyone's left-to-right order, using landing positions for cats
+    // still in the air. A short spread avoids leaving the whole group in a pile.
+    const group = cats.filter(cat => ['play', 'pounce'].includes(cat.state));
+    const landingX = cat => cat.state === 'pounce' ? cat.jump.to.x : cat.x;
+    group.sort((a, b) => landingX(a) - landingX(b) || a.id - b.id);
+    if (!group.length) return;
+    const spacing = Math.min(70, (limit - 8) / Math.max(1, group.length - 1));
+    const average = group.reduce((sum, cat) => sum + landingX(cat), 0) / group.length;
+    const destinations = group.map(landingX);
+    for (let i = 1; i < destinations.length; i++) destinations[i] = Math.max(destinations[i], destinations[i - 1] + spacing);
+    destinations[destinations.length - 1] = Math.min(limit, destinations[destinations.length - 1]);
+    for (let i = destinations.length - 2; i >= 0; i--) destinations[i] = Math.min(destinations[i], destinations[i + 1] - spacing);
+    const drift = average - destinations.reduce((sum, x) => sum + x, 0) / destinations.length;
+    const shift = Math.max(8 - destinations[0], Math.min(limit - destinations[destinations.length - 1], drift));
+    group.forEach((cat, index) => {
+      cat.scatterTarget = destinations[index] + shift;
+      cat.scatterStart = clock + Math.random() * 0.3;
+      cat.scatterEnd = clock + 4.5 + Math.random() * 0.8;
+      cat.scatterDirection = index < group.length / 2 ? -1 : 1;
+      cat.nextUse = clock + 8;
+      cat.scatterMoving = false;
+      if (cat.state === 'play') cat.state = 'disperse';
+    });
+  }
+
+  function disperse(cat, dt) {
+    if (cat.state !== 'disperse') return false;
+    const distance = cat.scatterTarget - cat.x;
+    cat.scatterMoving = clock >= cat.scatterStart && Math.abs(distance) > 1;
+    if (cat.scatterMoving) {
+      cat.direction = Math.sign(distance);
+      let next = cat.x + cat.direction * Math.min(Math.abs(distance), cat.speed * 1.45 * dt);
+      cats.forEach(other => {
+        if (other === cat) return;
+        const block = groundBlock(other);
+        if (block === null) return;
+        if (cat.direction > 0 && block > cat.x) next = Math.min(next, block - gap());
+        if (cat.direction < 0 && block < cat.x) next = Math.max(next, block + gap());
+      });
+      cat.x = Math.max(8, Math.min(limit, next)); cat.phase += dt / 0.62;
+    }
+    if (clock >= cat.scatterEnd) {
+      cat.state = 'walk'; cat.direction = cat.scatterDirection;
+      delete cat.scatterTarget;
+    }
+    return true;
+  }
+
   function play(cat, dt, target) {
     // Always finish a leap, including when the pointer leaves the window.
     if (cat.state === 'pounce') {
@@ -204,7 +256,7 @@
         teaser.swat(cat.direction > 0); cat.swatted = true;
       }
       if (t === 1) {
-        cat.y = 0; cat.state = target ? 'play' : 'walk';
+        cat.y = 0; cat.state = target ? 'play' : cat.scatterTarget !== undefined ? 'disperse' : 'walk';
         cat.playAt = clock + 0.7 + Math.random() * 1.3;
         cat.nextUse = clock + 6;
       }
@@ -254,17 +306,23 @@
     previous = time; clock += dt;
     const target = toyTarget(dt);
     if (target && !wasPlaying) {
-      cats.forEach(cat => { cat.playSlot = undefined; cat.playAt = clock + Math.random() * 0.7; });
+      cats.forEach(cat => {
+        cat.playSlot = undefined; cat.playAt = clock + Math.random() * 0.7;
+        delete cat.scatterTarget;
+        if (cat.state === 'disperse') cat.state = 'walk';
+      });
       [...cats].filter(cat => ['walk', 'approach', 'scratch', 'play'].includes(cat.state))
         .sort((a, b) => Math.abs(a.x - target.x) - Math.abs(b.x - target.x))
         .forEach((cat, index) => { cat.playSlot = index; });
     }
+    if (!target && wasPlaying) disperseAfterPlay();
     wasPlaying = !!target;
     inviteToTower();
     // Walkers pass each other and go beneath the tower. Keep clear of a
     // scratching cat or a cat descending to its reserved landing spot.
     cats.forEach(cat => {
       if (play(cat, dt, target)) return;
+      if (disperse(cat, dt)) return;
       if (cat.state !== 'walk') { useFurniture(cat, dt); return; }
       let next = cat.x + cat.direction * cat.speed * dt;
       let low = 8, high = limit;
