@@ -7,14 +7,14 @@ a{color:inherit}a:focus-visible{outline:2px solid #777;outline-offset:4px}
 .header-inner{min-height:50px;display:flex;align-items:center;justify-content:space-between;gap:20px}
 .brand{display:inline-flex;align-items:center;gap:6px;text-decoration:none;font-size:15px;font-weight:650;letter-spacing:-.4px;white-space:nowrap}.brand img{width:20px;height:20px;margin-bottom:3px;display:block;image-rendering:pixelated;object-fit:contain}
 .window-stage{flex:1;display:grid;place-items:center;padding:24px 24px 48px;min-height:0}
-.desktop-window{position:relative;isolation:isolate;display:flex;flex-direction:column;width:min(800px,100%);height:min(580px,calc(100svh - 123px));min-height:540px;background:#fff;border:1px solid #d9dadd;border-radius:12px;box-shadow:0 12px 40px #24262b12,0 2px 6px #24262b08;overflow:hidden}
+.desktop-window{position:relative;isolation:isolate;display:flex;flex-direction:column;width:min(800px,100%);height:min(580px,calc(100svh - 123px));min-height:540px;background:#fff;border:1px solid #d9dadd;border-radius:16px;box-shadow:0 12px 40px #24262b12,0 2px 6px #24262b08;overflow:hidden}
 .window-titlebar{position:relative;flex:none;height:38px;display:grid;place-items:center;background:#f8f8f9;border-bottom:1px solid #e8e8ea;color:#6b6e73;font-size:12px}
 .window-caption{display:flex;align-items:center;gap:6px}.window-caption img{image-rendering:pixelated}
 .window-controls{position:absolute;left:14px;top:0;height:100%;display:flex;align-items:center;gap:8px}.window-controls i{display:block;width:12px;height:12px;border:1px solid #00000012;border-radius:50%}.window-close{background:#ff5f57}.window-minimize{background:#febc2e}.window-maximize{background:#28c840}
 main{flex:1;display:grid;align-items:center;min-height:0;width:100%;padding:24px 24px 190px}
-.intro{text-align:center}.intro h1{margin:0 0 16px;font-size:32px;font-weight:700;letter-spacing:-1.4px;line-height:1.2;word-break:keep-all}.intro p{margin:0;color:#484b48;font-size:15px;line-height:1.65;word-break:keep-all}
-.download{display:inline-flex;align-items:center;justify-content:center;height:36px;margin-top:24px;padding:0 14px;border:1px solid #d5d7d5;border-radius:10px;background:#fff;text-decoration:none;font-size:14px;line-height:1.5;font-weight:500;box-shadow:0 1px 2px #0000000d}.download:hover{background:#f6f6f6;border-color:#bfc2bf}.meta{margin-top:10px;color:#858985;font-size:12px}
-@media(max-width:600px){.window-stage{padding:16px 16px 24px}.desktop-window{height:min(580px,calc(100svh - 89px))}main{padding:20px 16px 160px}.header-inner{width:calc(100% - 32px)}.header-inner{min-height:48px}.brand{font-size:15px}.brand img{width:20px;height:20px}.intro h1{font-size:26px;letter-spacing:-1px}.intro p br{display:none}}
+.intro{text-align:center}.intro h1{margin:0 0 16px;font-size:28px;font-weight:700;letter-spacing:-1.4px;line-height:1.2;word-break:keep-all}.intro p{margin:0;color:#484b48;font-size:15px;line-height:1.65;word-break:keep-all}
+.download{display:inline-flex;align-items:center;justify-content:center;height:32px;margin-top:24px;padding:0 12px;border:1px solid #d5d7d5;border-radius:9px;background:#fff;text-decoration:none;font-size:13px;line-height:1.5;font-weight:500;box-shadow:0 1px 2px #0000000d}.download:hover{background:#f6f6f6;border-color:#bfc2bf}.meta{margin-top:10px;color:#858985;font-size:12px}
+@media(max-width:600px){.window-stage{padding:16px 16px 24px}.desktop-window{height:min(580px,calc(100svh - 89px))}main{padding:20px 16px 160px}.header-inner{width:calc(100% - 32px)}.header-inner{min-height:48px}.brand{font-size:15px}.brand img{width:20px;height:20px}.intro h1{font-size:22px;letter-spacing:-1px}.intro p br{display:none}}
 
 .instagram{color:#555;font-size:13px;text-decoration:none;white-space:nowrap}.instagram:hover{color:#111;text-decoration:underline;text-underline-offset:4px}
 
@@ -29,7 +29,7 @@ main{flex:1;display:grid;align-items:center;min-height:0;width:100%;padding:24px
 .tower{left:calc(25% - 48px);width:96px;height:135px}
 .scratcher{left:calc(75% - 31px);width:62px;height:56px}
 .walker{z-index:1}
-@media(max-width:600px){.tower{left:calc(25% - 37px);width:74px;height:104px}.download{padding:0 12px}}
+@media(max-width:600px){.tower{left:calc(25% - 37px);width:74px;height:104px}.download{padding:0 10px}}
 
 .download-actions{display:flex;justify-content:center;flex-wrap:wrap;gap:8px;margin-top:24px}.download-actions .download{margin-top:0}
 
