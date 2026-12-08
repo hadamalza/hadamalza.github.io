@@ -1,6 +1,7 @@
 {
-  "windows_run": "https://github.com/dalleezzang/dallee.me/actions/runs/48085189905",
-  "source_commit": "32e3f075199739e44d1fdcf632b27e5387515634",
+  "windows_run": "https://github.com/dalleezzang/dallee.me/actions/runs/48095980664",
+  "source_commit": "071220e507bbc18be5924fe82123fb98a82e6174",
+  "installer_sha256": "fb6d8de869dc7892c9aac27e89c1e4b50e5645a53a8a6bf1dad5b67e59755238",
   "asset_check": {
     "passed": true,
     "coats": 4,
@@ -12,12 +13,18 @@
     "shortcut": true,
     "uninstaller": true
   },
+  "panel_check": {
+    "passed": true,
+    "tabs": 3,
+    "teaserToggle": true,
+    "treatExclusive": true
+  },
   "rendering_check": {
     "passed": true,
     "transparentRendering": true,
     "tray": true,
     "tower": true,
-    "scratcher": true
-  },
-  "installer_sha256": "0f4fb604c03177a9b4b1758299ccd70098d9a2958340d82a0644134fa888a2de"
+    "scratcher": true,
+    "teaser": true
+  }
 }

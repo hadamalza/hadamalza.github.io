@@ -1,10 +1,10 @@
 {
-  "version": "0.1.0",
+  "version": "0.1.1",
   "platform": "macOS",
   "architecture": "arm64",
   "minimum_macos": "13.0",
-  "filename": "Pixel-Cat-0.1.0-macOS-Apple-Silicon.dmg",
-  "size_bytes": 722736,
-  "sha256": "b8e7b3ef8c0769f50cff30013f35cf72fdcac9bf0a09c1a99806941ad10ba39a",
+  "filename": "Pixel-Cat-0.1.1-macOS-Apple-Silicon.dmg",
+  "size_bytes": 460118,
+  "sha256": "ce348b4cd5ab4a51181e11d2b10636e9f0ebb5e9a4fbc3e49efa9cfd852194b6",
   "notarized": false
 }

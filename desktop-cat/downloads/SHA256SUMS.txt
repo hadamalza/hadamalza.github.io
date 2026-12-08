@@ -1,2 +1,4 @@
-b8e7b3ef8c0769f50cff30013f35cf72fdcac9bf0a09c1a99806941ad10ba39a  dist/downloads/Pixel-Cat-0.1.0-macOS-Apple-Silicon.dmg
 0f4fb604c03177a9b4b1758299ccd70098d9a2958340d82a0644134fa888a2de  Pixel-Cat-0.1.0-Windows-x64-Setup.exe
+b8e7b3ef8c0769f50cff30013f35cf72fdcac9bf0a09c1a99806941ad10ba39a  Pixel-Cat-0.1.0-macOS-Apple-Silicon.dmg
+fb6d8de869dc7892c9aac27e89c1e4b50e5645a53a8a6bf1dad5b67e59755238  Pixel-Cat-0.1.1-Windows-x64-Setup.exe
+ce348b4cd5ab4a51181e11d2b10636e9f0ebb5e9a4fbc3e49efa9cfd852194b6  Pixel-Cat-0.1.1-macOS-Apple-Silicon.dmg

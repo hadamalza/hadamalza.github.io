@@ -1,0 +1,16 @@
+{
+  "version": "0.1.1",
+  "behavior_checks": true,
+  "coat_checks": {
+    "passed": true,
+    "coats": 4,
+    "poses_per_coat": 24,
+    "alpha_and_geometry_preserved": true,
+    "authoring_markers_removed": true
+  },
+  "marking_mask_pixels": 202,
+  "source_atlas_sha256": "00239889cc19a6b28d35371159ad0599d5d1374d7e7a61034d16ed4b62e5c09f",
+  "marking_mask_sha256": "0849c776a28a945ca5d3285e7bb48a7956653d9f026064c4ea87f27d84a60d55",
+  "signature": "ad-hoc",
+  "disk_image_verified": true
+}
