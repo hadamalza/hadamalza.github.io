@@ -2457,7 +2457,7 @@ function abortGesture() {
 canvas.addEventListener('pointercancel', abortGesture);
 canvas.addEventListener('lostpointercapture', e => { if (pointers.has(e.pointerId)) abortGesture(); });
 window.addEventListener('blur', abortGesture);
-canvas.addEventListener('wheel', e => { e.preventDefault(); if (viewingPlate) return; zoom = THREE.MathUtils.clamp(zoom * Math.exp(e.deltaY * 0.0012), 0.45, 2.1); }, { passive: false });
+canvas.addEventListener('wheel', e => { e.preventDefault(); if (viewingPlate || transfer) return; zoom = THREE.MathUtils.clamp(zoom * Math.exp(e.deltaY * 0.0012), 0.45, 2.1); }, { passive: false });
 
 /* ---------------- UI wiring ---------------- */
 document.getElementById('tCut').addEventListener('click', () => setTool(tool === 'cut' ? 'peel' : 'cut'));   // peeling is the default; the knife is a toggle
@@ -2571,14 +2571,17 @@ function collectFruit(now) {
   resetBtn.disabled=undoBtn.disabled=true;
 }
 function finishTransfer() {
-  fruit.position.z=0;
+  fruit.position.x=0;
   newFruit(); setTool('peel');
 }
 function updateTransfer(now) {
-  const t=THREE.MathUtils.clamp((now-transfer.start)/620,0,1);
-  fruit.position.copy(transfer.origin).addScaledVector(camDir,-2*t);
-  fruit.position.y+=.55*Math.sin(t*Math.PI);
-  fruit.scale.setScalar(1-sstep(.12,1,t));
+  const t = THREE.MathUtils.clamp((now - transfer.start) / 340, 0, 1);
+  // Clear the entire sphere past the right frustum plane at constant depth.
+  const slope = 1 / camera.projectionMatrix.elements[0];
+  const depth = baseDist * zoom + camTarget.clone().sub(transfer.origin).dot(camDir);
+  const exitX = depth * slope + 1.15 * R * Math.hypot(1, slope);
+  fruit.position.copy(transfer.origin);
+  fruit.position.x = exitX * t * (0.42 + 0.58 * t);
   if(t>=1) finishTransfer();
 }
 function switchView(plate) {
