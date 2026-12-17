@@ -1,0 +1,6 @@
+Orange Peel Ripping — AKkingStudio
+Source: https://freesound.org/people/AKkingStudio/sounds/582105/
+License: CC0 1.0 https://creativecommons.org/publicdomain/zero/1.0/
+Downloaded HQ MP3 preview: https://cdn.freesound.org/previews/582/582105_10842165-hq.mp3
+Actual orange-peeling recording, not specifically tangerine.
+Game uses short excerpts with volume envelopes. Embedded copy in index.html.
