@@ -34,60 +34,37 @@ body{margin:0;background:var(--ground);color:var(--ink);font-family:var(--body);
 
 .glass{background:var(--glass);backdrop-filter:blur(20px) saturate(1.5);-webkit-backdrop-filter:blur(20px) saturate(1.5);border:1px solid var(--glass-hi);box-shadow:0 1px 0 rgba(255,255,255,.5) inset,0 10px 30px rgba(70,35,10,.13)}
 .top{position:fixed;top:calc(env(safe-area-inset-top,0px) + 16px);left:max(var(--page-inset),env(safe-area-inset-left,0px));right:max(var(--page-inset),env(safe-area-inset-right,0px));display:flex;align-items:center;justify-content:space-between;gap:10px;pointer-events:none;z-index:5}
-.brand{pointer-events:auto;display:flex;align-items:center;gap:8px;border-radius:999px;height:40px;padding:0 15px;white-space:nowrap}
-.brand .dot{font-size:16px;line-height:1;color:var(--ink-soft)}
-.brand h1{font-family:var(--display);font-weight:700;font-size:16px;margin:0;letter-spacing:-.01em;line-height:1}
-.brand .stat{font-size:15px;color:var(--ink-soft);font-variant-numeric:tabular-nums;line-height:1;font-weight:600}
-.top .right{pointer-events:auto;display:flex;gap:8px}
-.iconbtn{appearance:none;color:var(--ink);width:40px;height:40px;border-radius:50%;display:grid;place-items:center;cursor:pointer;font:600 15px var(--body);transition:transform .15s,background .15s}
-.iconbtn:hover{background:rgba(255,250,244,.85)}
-.iconbtn:active{transform:scale(.94)}
-.iconbtn svg{width:19px;height:19px}
-.iconbtn:focus-visible,.btn:focus-visible,.seg button:focus-visible{outline:2px solid var(--peel);outline-offset:2px}
-
-.dock{position:fixed;left:0;right:0;bottom:0;z-index:5;display:flex;flex-direction:column;align-items:center;gap:8px;padding:0 max(var(--page-inset),env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 16px) max(var(--page-inset),env(safe-area-inset-left,0px));pointer-events:none}
-.panel{box-sizing:border-box;pointer-events:auto;border-radius:24px;padding:8px;display:flex;flex-direction:column;gap:6px;width:min(640px,100%)}
-.row{display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:center}
-.seg{display:flex;background:rgba(90,50,20,.07);border-radius:17px;padding:3px;gap:2px;flex:1 1 auto;min-width:0}
-.seg button{flex:1 1 0;min-width:0;appearance:none;border:0;background:transparent;color:var(--ink-soft);font:600 14px var(--body);padding:9px 8px;border-radius:14px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap;transition:color .18s,background .18s,box-shadow .18s}
-.seg button svg{width:17px;height:17px;flex:none}
-.seg button:hover{color:var(--ink)}
-.seg button[aria-pressed="true"]{background:#fffdf9;color:var(--peel-deep);box-shadow:0 1px 2px rgba(70,35,10,.08),0 4px 12px rgba(70,35,10,.10)}
-.btn{appearance:none;border:0;background:transparent;color:var(--ink);font:600 14px var(--body);padding:9px 12px;border-radius:14px;cursor:pointer;display:flex;align-items:center;gap:6px;white-space:nowrap;transition:background .15s}
-.btn:hover:not(:disabled){background:rgba(90,50,20,.07)}
-.btn svg{width:17px;height:17px}
-.btn:disabled{opacity:.35;cursor:default}
-.btn.warn{background:var(--tint);color:var(--peel-deep)}
-
+.brand{font:700 19px var(--display);letter-spacing:-.04em;margin:0;white-space:nowrap}
+.actions,.tabs{display:flex;pointer-events:auto;padding:4px;gap:2px;border-radius:24px}
+button{appearance:none;cursor:pointer;color:var(--ink);font:600 14px var(--body);border:0;background:transparent;white-space:nowrap;display:flex;align-items:center;justify-content:center;gap:6px;height:40px;padding:0 13px;border-radius:20px;transition:background .18s,color .18s}
+button:hover:not(:disabled){background:rgba(90,50,20,.06)}
+button:disabled{opacity:.35;cursor:default}
+button:focus-visible{outline:2px solid var(--peel);outline-offset:2px}
+button svg{width:18px;height:18px;flex:none}
+button[aria-pressed=true],button[aria-pressed=true]:hover{background:#fffdf9;color:var(--peel-deep);box-shadow:0 2px 8px #71310920}
+.dock{position:fixed;bottom:calc(18px + env(safe-area-inset-bottom,0px));left:max(var(--page-inset),env(safe-area-inset-left,0px));right:max(var(--page-inset),env(safe-area-inset-right,0px));display:grid;justify-items:center;gap:12px;pointer-events:none}
+.tabs{width:min(100%,360px);box-sizing:border-box;padding:5px;border-radius:30px}
+.tabs button{flex:1 1 0;min-width:0;height:46px;border-radius:24px;font-size:15px;padding:0 4px}
+.tabs svg{width:21px;height:21px}
+#stat{font-variant-numeric:tabular-nums;display:inline-block}
+#stat.pop{animation:pop .52s ease-out}
+@keyframes pop{35%{transform:translateY(-5px) scale(1.32);color:var(--peel)}65%{transform:scale(.94)}}
+#pages{display:flex;align-items:center;pointer-events:auto;border-radius:22px;font-size:13px;font-weight:600}
+#pages button{width:42px;font-size:19px}
 .toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 72px);transform:translate(-50%,-8px);opacity:0;transition:opacity .2s,transform .2s;background:rgba(59,35,20,.82);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);color:#fff8ef;padding:8px 16px;border-radius:999px;font-size:13.5px;font-weight:500;z-index:8;pointer-events:none;max-width:calc(100% - 32px);text-align:center}
 .toast.show{opacity:1;transform:translate(-50%,0)}
 
-.modal{position:fixed;inset:0;z-index:10;display:grid;place-items:center;background:rgba(42,27,16,.38);padding:16px}
-.card{background:var(--paper-solid);border:1px solid var(--line);border-radius:24px;max-width:420px;width:100%;padding:22px 22px 18px;box-shadow:0 20px 60px rgba(40,20,0,.3);max-height:calc(100% - 32px);overflow:auto}
-.card h2{font-family:var(--display);font-weight:700;font-size:24px;margin:0 0 4px;letter-spacing:-.01em}
-.card p.sub{margin:0 0 14px;color:var(--ink-soft);font-size:14px}
-.card ol{margin:0 0 16px;padding-left:0;list-style:none;display:flex;flex-direction:column;gap:12px}
-.card li{display:grid;grid-template-columns:30px 1fr;gap:10px;font-size:14.5px;line-height:1.55}
-.card li b{display:block;font-size:15px}
-.card li .n{width:30px;height:30px;border-radius:50%;background:var(--peel);color:#fff;display:grid;place-items:center;font-family:var(--display);font-size:16px}
-.card .go{width:100%;justify-content:center;background:var(--peel);color:#fff;border:0;font-size:15px;padding:13px}
-.card .go:hover{background:var(--peel-deep)}
-.card .go svg{color:#fff}
-.photo img{width:100%;border-radius:14px;display:block;background:var(--ground)}
-.photo .acts{display:flex;gap:8px;margin-top:12px}
-.photo .acts .btn{flex:1;justify-content:center}
-.photo .note{font-size:13px;color:var(--ink-soft);margin:10px 0 0;text-align:center}
 #loading{position:fixed;inset:0;display:grid;place-items:center;z-index:20;background:radial-gradient(circle at 50% 45%,#f6d7ae,var(--ground));font-family:var(--display);font-size:16px;font-weight:500;color:var(--ink-soft);transition:opacity .4s}
 #loading.done{opacity:0;pointer-events:none}
 
-@media (max-width:520px){
-  .seg button{font-size:14px;padding:9px 4px}
-  .seg button svg{display:none}
-  #undoBtn{padding:9px 11px}
-  .btn{padding:9px 10px;font-size:13px}
-  .btn .t-long{display:none}
+@media(max-width:480px){
+  .btn{padding:0 10px;font-size:13px;gap:4px}
+  .t-long{display:none}
+  #undoBtn{width:40px}
+  .brand{font-size:17px}
 }
-@media (prefers-reduced-motion:reduce){.toast{transition:none}}
+@media(max-width:350px){.btn{padding:0 7px}.btn svg{width:16px}}
+@media(prefers-reduced-motion:reduce){#stat.pop{animation:none}}
 </style>
 </head>
 <body>
@@ -95,55 +72,24 @@ body{margin:0;background:var(--ground);color:var(--ink);font-family:var(--body);
 <div id="loading">귤을 고르는 중…</div>
 
 <div class="top">
-  <div class="brand glass">
-    <h1>귤까기</h1>
-    <span class="dot" aria-hidden="true">·</span>
-    <span class="stat" id="stat" aria-live="polite">0개</span>
-  </div>
-  <div class="right">
-    <button class="iconbtn glass" id="photoBtn" title="사진 찍기" aria-label="사진 찍기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></button>
-    <button class="iconbtn glass" id="helpBtn" title="놀이 방법" aria-label="놀이 방법">?</button>
+  <h1 class="brand">귤까기</h1>
+  <div class="actions glass" id="actions">
+      <button class="btn tool" id="tCut" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21l7.5-7.5"/><path d="M10.5 13.5L20 4c1 3-1 8-5 11l-2 .5z"/></svg>칼집</button>
+      <button class="btn" id="undoBtn" aria-label="되돌리기" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg><span class="t-long">되돌리기</span></button>
+      <button class="btn" id="resetBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 5c0-2 1-3 3-3"/></svg><span id="resetLabel">새 귤</span></button>
   </div>
 </div>
-
 <div class="dock">
-  <div class="panel glass">
-    <div class="row">
-      <div class="seg" role="group" aria-label="도구">
-        <button id="tCut" aria-pressed="false" data-tool="cut"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21l7.5-7.5"/><path d="M10.5 13.5L20 4c1 3-1 8-5 11l-2 .5z"/></svg>칼집</button>
-        <button id="tPeel" aria-pressed="true" data-tool="peel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21a8 8 0 1 1 8-8"/><path d="M20 13c0 3-2 5-5 6l-1-4 4-4z"/></svg>벗기기</button>
-      </div>
-      <button class="btn" id="undoBtn" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg><span class="t-long">되돌리기</span></button>
-      <button class="btn" id="resetBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 5c0-2 1-3 3-3"/></svg><span id="resetLabel">새 귤</span></button>
-    </div>
+  <div id="pages" class="glass" hidden>
+    <button id="prev" aria-label="이전 접시">‹</button><span id="page"></span><button id="next" aria-label="다음 접시">›</button>
   </div>
+  <nav class="tabs glass" aria-label="화면 선택">
+    <button id="playTab" aria-pressed="true"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 7C7 5 2 8 2 13.5S6 22 12 22s10-3 10-8.5S17 5 12 7Z"/><path d="M12 7Q10 1 5 2Q6 7 12 7L15 3"/></svg>귤까기</button>
+    <button id="plateTab" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><ellipse cx="12" cy="13" rx="10" ry="6.6"/><ellipse cx="12" cy="12" rx="6" ry="3.5"/></svg>깐귤 <span id="stat" aria-live="polite">0개</span></button>
+  </nav>
 </div>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
-
-<div class="modal" id="help" hidden>
-  <div class="card">
-    <h2>귤까기</h2>
-    <p class="sub">껍질에 칼집을 내고, 조각을 벗겨서 모양을 만들어요.</p>
-    <ol>
-      <li><span class="n">1</span><div><b>칼집 내기</b>귤 위를 드래그하면 칼집이 생겨요. 선이 빙 둘러 닫혀야 한 조각이 돼요.</div></li>
-      <li><span class="n">2</span><div><b>벗기기</b>껍질을 잡고 끌면 붙어 있는 쪽을 축으로 휘어지며 젖혀져요. 화면 가장자리에서 잠시 누르고 있으면 계속 벗겨져요. 끝까지 끌거나 톡 누르면 그 조각이 떨어져요.</div></li>
-      <li><span class="n">3</span><div><b>시점 조절</b>귤 바깥의 빈 곳을 드래그하면 귤이 돌아가요. 휠이나 두 손가락으로 확대하고 축소할 수 있어요.</div></li>
-    </ol>
-    <button class="btn go" id="helpGo">시작하기</button>
-  </div>
-</div>
-
-<div class="modal photo" id="photo" hidden>
-  <div class="card">
-    <img id="photoImg" alt="귤까기 작품 사진">
-    <p class="note">이미지를 길게 누르거나 오른쪽 클릭해서 저장하세요.</p>
-    <div class="acts">
-      <a class="btn" id="photoDl" download="gyul.png" href="#">파일로 받기</a>
-      <button class="btn" id="photoClose">닫기</button>
-    </div>
-  </div>
-</div>
 
 <script type="importmap">
 {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}
@@ -891,7 +837,7 @@ const undoStack = [];
 const undoBtn = document.getElementById('undoBtn');
 function pushUndo(rec) { undoStack.push(rec); if (undoStack.length > 60) discardHistory(undoStack.shift()); undoBtn.disabled = false; }
 function undo() {
-  if (grab || transfer) return;
+  if (grab || transfer || viewingPlate) return;
   const rec = undoStack.pop(); undoBtn.disabled = !undoStack.length;
   if (!rec) return;
   clearHighlight();
@@ -1878,7 +1824,9 @@ function endGrab() {
     fl.length = 0; for (const j of keep) fl.push(j);
   }
   if (!fl.length) { cancelGrab(); return; }
-  const fullyPulled = g.D >= g.maxDist || (g.tear ? g.D >= TEAR_LEN : fl.length > g.region.length * 0.97);
+  let flW = 0; for (const j of fl) flW += rowSin[(j / MW) | 0];
+  const bigSheet = flW > totalW * 0.06;   // a big sheet only comes off when it is really pulled all the way
+  const fullyPulled = g.D >= g.maxDist || (g.tear ? g.D >= TEAR_LEN : !bigSheet && fl.length > g.region.length * 0.97);
   if (g.tear) { g.tear.shown = -9; revealTear(g, hingeS(g)); }   // the tear only ran as far as the hinge
   const anchor = flapAnchor(fl);
   const idx = withOrphans(Int32Array.from(fl));
@@ -1929,7 +1877,7 @@ function endGrab() {
   for (const r of flap.riders) if (r.direct) r.flap.parentFlap = flap;   // earlier flaps now hang off this one
   flaps.push(flap); grab = null; refreshCalyx();
   pushUndo({ type: 'flap', flap, resume: g.resume });
-  if (fullyPulled || fl.length === g.region.length) {
+  if (fullyPulled || (!bigSheet && fl.length === g.region.length)) {
     tearFlap(flap);
     undoStack.at(-1).fromPull = true;
   } else {
@@ -2249,7 +2197,7 @@ function regrabFlap(f, point) {
   const project = v => v.clone().applyMatrix4(body.matrixWorld).project(camera);
   const delta = project(contact).sub(project(root));
   const armPx = Math.hypot(delta.x * canvas.clientWidth, delta.y * canvas.clientHeight) / 2;
-  const releaseDistance = THREE.MathUtils.clamp(armPx * 0.32, 28, 72);
+  const releaseDistance = THREE.MathUtils.clamp(armPx * 0.32, 28, 72) * (1 + Math.min(3, f.w / totalW * 14));   // big chunks hold on much longer
   grab = { folded: f, group, root, axis, contact, angle: 0, distance: 0, releaseDistance,
     startX: gesture.x0, startY: gesture.y0 };
   return true;
@@ -2334,7 +2282,7 @@ function pickPeel(cx, cy) {
 let tool = 'peel';
 function setTool(t) {
   tool = t;
-  document.querySelectorAll('.seg button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.tool === t)));
+  document.getElementById('tCut').setAttribute('aria-pressed', String(t === 'cut'));
   renderer.domElement.style.cursor = t === 'cut' ? 'crosshair' : 'pointer';
 }
 
@@ -2386,7 +2334,15 @@ function advancePull(dt) {
 const canvas = renderer.domElement;
 canvas.addEventListener('contextmenu', e => e.preventDefault());
 canvas.addEventListener('pointerdown', e => {
-  if (transfer) return;
+  if (viewingPlate) {
+    if (e.isPrimary) {
+      canvas.setPointerCapture(e.pointerId);
+      plateDrag = {id:e.pointerId, x:e.clientX, y:e.clientY};
+      spin = 0; canvas.style.cursor = 'grabbing';
+    }
+    return;
+  }
+  if (transfer || finishedAt !== null) return;
   ensureAudio();
   try { canvas.setPointerCapture(e.pointerId); } catch (_) {}
   pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
@@ -2426,6 +2382,16 @@ function peelTargetAt(cx, cy, hit) {
   return useFlap ? { flap: fh.flap, point: fh.point } : mainHit ? { dir: hit.dir } : (hit ? { hole: true } : null);
 }
 canvas.addEventListener('pointermove', e => {
+  if (viewingPlate) {
+    if (plateDrag?.id !== e.pointerId) return;
+    const dx = e.clientX-plateDrag.x, dy = e.clientY-plateDrag.y;
+    spin = THREE.MathUtils.clamp(dx*.012,-.18,.18);
+    plateDirty = true;
+    platter.rotation.y += dx*.012;
+    elevation = THREE.MathUtils.clamp(elevation+dy*.006,.32,1.44);
+    plateDrag.x=e.clientX; plateDrag.y=e.clientY;
+    return;
+  }
   if (!pointers.has(e.pointerId)) return;
   pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
   if (!gesture) return;
@@ -2460,6 +2426,10 @@ canvas.addEventListener('pointermove', e => {
   }
 });
 function endPointer(e) {
+  if (viewingPlate) {
+    if (plateDrag?.id===e.pointerId) { plateDrag=null; canvas.style.cursor='grab'; }
+    return;
+  }
   if (!pointers.has(e.pointerId)) return;
   pointers.delete(e.pointerId);
   if (!gesture) return;
@@ -2478,6 +2448,8 @@ function endPointer(e) {
 }
 canvas.addEventListener('pointerup', endPointer);
 function abortGesture() {
+  plateDrag=null; spin=0;
+  if (viewingPlate) canvas.style.cursor='grab';
   if (gesture?.type === 'cut') { strokes = []; rebuildRibbon(); }
   cancelGrab(); pointers.clear(); gesture = null;
   angVel.x = angVel.y = 0;
@@ -2485,17 +2457,23 @@ function abortGesture() {
 canvas.addEventListener('pointercancel', abortGesture);
 canvas.addEventListener('lostpointercapture', e => { if (pointers.has(e.pointerId)) abortGesture(); });
 window.addEventListener('blur', abortGesture);
-canvas.addEventListener('wheel', e => { e.preventDefault(); zoom = THREE.MathUtils.clamp(zoom * Math.exp(e.deltaY * 0.0012), 0.45, 2.1); }, { passive: false });
+canvas.addEventListener('wheel', e => { e.preventDefault(); if (viewingPlate) return; zoom = THREE.MathUtils.clamp(zoom * Math.exp(e.deltaY * 0.0012), 0.45, 2.1); }, { passive: false });
 
 /* ---------------- UI wiring ---------------- */
-document.querySelectorAll('.seg button').forEach(b => b.addEventListener('click', () => setTool(b.dataset.tool)));
+document.getElementById('tCut').addEventListener('click', () => setTool(tool === 'cut' ? 'peel' : 'cut'));   // peeling is the default; the knife is a toggle
 undoBtn.addEventListener('click', () => { if (!grab) undo(); });
 window.addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); undo(); } });
-const resetBtn = document.getElementById('resetBtn'), resetLabel = document.getElementById('resetLabel');
-let peeledCount = 0, finishedAt = null, transfer = null;
-const collection = [], maxDisplayed = 12;
-let displayGeo;
-const backUp = new THREE.Vector3(0,camDir.z,-camDir.y);
+const byId = id => document.getElementById(id);
+const resetBtn = byId('resetBtn'), stat = byId('stat');
+const storageKey = 'hadamal.gyul.count';
+function savedCount() {
+  try {
+    const n = Number(localStorage.getItem(storageKey));
+    return Number.isSafeInteger(n) && n>0 ? n : 0;
+  } catch { return 0; }
+}
+let peeledCount=savedCount(), finishedAt=null, transfer=null;
+let viewingPlate=false, plateDrag=null, spin=0, elevation=.8, page=0;
 function newFruit() {
   finishedAt = null; transfer = null; fruit.visible = true; resetBtn.disabled = false;
   abortGesture();
@@ -2515,76 +2493,114 @@ resetBtn.addEventListener('click', () => {
   else newFruit();
 });
 
-// Place the peeled fruit behind the play area, with the stem end upright.
-// All stored fruit share a simplified version of the same segment geometry.
-function arrangeCollection() {
-  const cols = Math.min(6, Math.max(3, Math.floor(camera.aspect*7)));
-  const rows = Math.ceil(collection.length / cols);
-  const diameter = Math.min(0.148, 0.82*camera.aspect / Math.min(cols,collection.length), 0.218 / rows);
-  collection.forEach((entry,i) => {
-    const row = Math.floor(i/cols), count = Math.min(cols,collection.length-row*cols);
-    const depth = 4.3 + row*1.25;
-    const height = 2*(baseDist*1.85+depth)*Math.tan(camera.fov*Math.PI/360);
-    const x = (i%cols-(count-1)/2)*diameter*1.04;
-    const y = 0.257 + (row-(rows-1)/2)*diameter*0.78;
-    entry.target.copy(camTarget).addScaledVector(camDir,-depth).addScaledVector(backUp,y*height);
-    entry.target.x += x*height;
-    entry.size = height*diameter/1.92;
+// Keep the play scene intact while inspecting the collection.
+const plateScene = new THREE.Scene(), plateCamera = camera.clone();
+plateScene.background = scene.background;
+plateScene.environment = scene.environment;
+const platter = new THREE.Group();
+plateScene.add(platter, key.clone(), rim.clone(), new THREE.HemisphereLight(0xffecd4,0x885844,.55));
+const profile = [[0,.04],[.52,.04],[.54,0],[.59,0],[.61,.04],[.75,.062],[.85,.1],[.98,.177],[1,.195],[.999,.207],[.985,.214],[.96,.21],[.86,.155],[.78,.12],[.7,.1],[.56,.09],[0,.09]];
+const dish = new THREE.Mesh(new THREE.LatheGeometry(profile.map(p=>new THREE.Vector2(...p)),128),
+  new THREE.MeshPhysicalMaterial({color:0xfffcf5,roughness:.32,clearcoat:.65,envMapIntensity:.65,side:THREE.DoubleSide}));
+dish.receiveShadow=true;
+platter.add(dish);
+const glaze = new THREE.MeshStandardMaterial({color:0x487b74,roughness:.3});
+for (const [r,y,w] of [[.977,.212,.007],[.945,.203,.0026]]) {
+  const stripe = new THREE.Mesh(new THREE.TorusGeometry(r,w,8,128),glaze);
+  stripe.rotation.x = Math.PI/2; stripe.position.y=y; platter.add(stripe);
+}
+const shade = blob.clone();
+shade.visible=true; shade.position.set(-.04,-.002,-.035); shade.scale.setScalar(1.01);
+plateScene.add(shade);
+const slots = [[0,0,0]];
+for (const i of [4,1,3,0,5,2]) slots.push([.538*Math.cos(i*TAU/6),.019,.538*Math.sin(i*TAU/6)]);
+for (let i=0;i<3;i++) slots.push([.311*Math.cos(TAU*i/3+Math.PI/6),.39,.311*Math.sin(TAU*i/3+Math.PI/6)]);
+slots.push([0,.765,0]);
+const stored = [];
+let displayGeo, plateDirty = true;
+function showPage(n) {
+  plateDirty = true;
+  const pages = Math.max(1,Math.ceil(peeledCount/slots.length));
+  page=THREE.MathUtils.clamp(n,0,pages-1);
+  byId('pages').hidden=!viewingPlate || pages===1;
+  byId('page').textContent=(page+1)+' / '+pages;
+  byId('prev').disabled=page===0;
+  byId('next').disabled=page===pages-1;
+  const count=Math.min(slots.length,peeledCount-page*slots.length);
+  while(stored.length<count) {
+    displayGeo ??= makeFruitGeo(fleshRadius,144,72);
+    const mesh=new THREE.Mesh(displayGeo,innerMat);
+    mesh.castShadow=mesh.receiveShadow=true;
+    platter.add(mesh); stored.push(mesh);
+  }
+  stored.forEach((mesh,i)=>{
+    mesh.visible=i<count;
+    if(!mesh.visible) return;
+    const [x,y,z]=slots[i], seed=(i+1+page*slots.length)*2.4;
+    const size = count === 1 ? .41 : count <= 3 ? .32 : .284;
+    mesh.scale.set(size,size*SY,size);
+    mesh.rotation.set(.09*Math.sin(seed),seed,.11*Math.cos(seed));
+    if(count===2) mesh.position.set(i ? .3 : -.3,.09+size*.78,0);
+    else if(count===3) mesh.position.set(.355*Math.cos(i*TAU/3),.09+size*.78,.355*Math.sin(i*TAU/3));
+    else mesh.position.set(x,.09+size*.78+y,z);
   });
 }
-function collectFruit(now) {
-  if (transfer || finishedAt === null) return;
-  abortGesture();
-  displayGeo ??= makeFruitGeo(fleshRadius,112,56);
-  const mesh = new THREE.Mesh(displayGeo,innerMat);
-  mesh.position.copy(fruit.position); mesh.quaternion.copy(fruit.quaternion);
-  mesh.scale.set(1,SY,1); scene.add(mesh);
-  const entry = {mesh,target:new THREE.Vector3(),size:1};
-  collection.push(entry);
-  if (collection.length > maxDisplayed) scene.remove(collection.shift().mesh);
-  peeledCount++;
-  arrangeCollection();
-  transfer = {entry, start:now, origin:mesh.position.clone(), rotation:mesh.quaternion.clone(),
-    upright:new THREE.Quaternion().setFromAxisAngle(UP,peeledCount*2.4)};
-  fruit.visible = false;
-  resetBtn.disabled = true; undoBtn.disabled = true;
-  finishedAt = null;
-  updateStat();
+function renderPlate(dt) {
+  if (!plateDirty && !plateDrag && Math.abs(spin) < .0001) return;
+  plateDirty = false;
+  if (!plateDrag) { platter.rotation.y += spin*dt*60; spin *= Math.exp(-6*dt); }
+  const targetY = stored[7]?.visible ? .32 : .19;
+  const distance=1.08/(Math.tan(plateCamera.fov*Math.PI/360)*Math.min(.81,.86*plateCamera.aspect));
+  plateCamera.position.set(0,targetY+distance*Math.sin(elevation),distance*Math.cos(elevation));
+  plateCamera.lookAt(0,targetY,0);
+  renderer.render(plateScene,plateCamera);
 }
-function updateCollection(now,dt) {
-  if (finishedAt !== null && !gesture && !grab && now-finishedAt >= 850) collectFruit(now);
-  const follow = 1-Math.exp(-10*dt);
-  for (const entry of collection) {
-    const {mesh,target,size} = entry;
-    if (transfer?.entry === entry) {
-      const t = Math.min(1, Math.max(0,(now-transfer.start)/660)), k = sstep(0,1,t);
-      mesh.position.lerpVectors(transfer.origin,target,k);
-      mesh.position.y += 0.35*Math.sin(Math.PI*t);
-      mesh.quaternion.slerpQuaternions(transfer.rotation,transfer.upright,k);
-      const scale = 1+(size-1)*k;
-      mesh.scale.set(scale,scale*SY,scale);
-      if (t>=1) { newFruit(); setTool('peel'); }
-    } else {
-      mesh.position.lerp(target,follow);
-      const scale = mesh.scale.x + (size-mesh.scale.x)*follow;
-      mesh.scale.set(scale,scale*SY,scale);
-    }
+function changeCount(delta) {
+  peeledCount = Math.max(0, Math.max(peeledCount, savedCount()) + delta);
+  try { localStorage.setItem(storageKey,String(peeledCount)); }
+  catch { toast('이 브라우저에서는 깐귤 개수를 저장할 수 없어요'); }
+  if(delta>0) {
+    stat.classList.remove('pop'); void stat.offsetWidth; stat.classList.add('pop');
   }
 }
-const help = document.getElementById('help');
-document.getElementById('helpBtn').addEventListener('click', () => { help.hidden = false; });
-document.getElementById('helpGo').addEventListener('click', () => { help.hidden = true; });
-help.addEventListener('click', e => { if (e.target === help) help.hidden = true; });
-const photo = document.getElementById('photo');
-document.getElementById('photoBtn').addEventListener('click', () => {
-  render();
-  const url = renderer.domElement.toDataURL('image/png');
-  document.getElementById('photoImg').src = url;
-  document.getElementById('photoDl').href = url;
-  photo.hidden = false;
-});
-document.getElementById('photoClose').addEventListener('click', () => { photo.hidden = true; });
-photo.addEventListener('click', e => { if (e.target === photo) photo.hidden = true; });
+function collectFruit(now) {
+  if(transfer || finishedAt===null) return;
+  abortGesture();
+  finishedAt=null;
+  transfer={start:now,origin:fruit.position.clone()};
+  resetBtn.disabled=undoBtn.disabled=true;
+}
+function finishTransfer() {
+  fruit.position.z=0;
+  newFruit(); setTool('peel');
+}
+function updateTransfer(now) {
+  const t=THREE.MathUtils.clamp((now-transfer.start)/620,0,1);
+  fruit.position.copy(transfer.origin).addScaledVector(camDir,-2*t);
+  fruit.position.y+=.55*Math.sin(t*Math.PI);
+  fruit.scale.setScalar(1-sstep(.12,1,t));
+  if(t>=1) finishTransfer();
+}
+function switchView(plate) {
+  if(viewingPlate===plate) return;
+  abortGesture();
+  if(transfer || finishedAt!==null) finishTransfer();
+  viewingPlate=plate;
+  byId('actions').hidden=plate;
+  byId('playTab').setAttribute('aria-pressed',String(!plate));
+  byId('plateTab').setAttribute('aria-pressed',String(plate));
+  if(plate) {
+    canvas.style.cursor='grab';
+    showPage(Math.ceil(peeledCount/slots.length)-1);
+  } else {
+    byId('pages').hidden=true;
+    setTool(tool);
+  }
+}
+byId('playTab').onclick=()=>switchView(false);
+byId('plateTab').onclick=()=>switchView(true);
+byId('prev').onclick=()=>showPage(page-1);
+byId('next').onclick=()=>showPage(page+1);
 
 let toastTimer = 0;
 function toast(msg, ms = 2000) {
@@ -2594,9 +2610,14 @@ function toast(msg, ms = 2000) {
 function updateStat() {
   const pct = Math.max(0, Math.round(presentW / totalW * 100));
   const complete = pct === 0 && flaps.length === 0 && !transfer;
-  finishedAt = complete ? (finishedAt ?? performance.now()) : null;
-  const count = peeledCount + (complete ? 1 : 0);
-  document.getElementById('stat').textContent = `${count}개`;
+  if (complete && finishedAt === null) {
+    finishedAt = performance.now();
+    changeCount(1);
+  } else if (!complete && finishedAt !== null) {
+    finishedAt = null;
+    changeCount(-1);
+  }
+  stat.textContent = peeledCount + '개';
 }
 
 /* ---------------- sound ---------------- */
@@ -2665,7 +2686,8 @@ function layout() {
   baseDist = 5.4 * Math.pow(Math.max(1, 0.95 / asp), 0.5);
   camTarget.y = (asp < 0.8 ? 0.62 : 0.8) + HOVER;
   camera.updateProjectionMatrix();
-  if (collection.length) arrangeCollection();
+  plateDirty = true;
+  plateCamera.aspect = asp; plateCamera.updateProjectionMatrix();
 }
 addEventListener('resize', layout);
 const upLocal = new THREE.Vector3();
@@ -2678,6 +2700,11 @@ let last = performance.now(), dropT = -1, pokeT = -1;
 function frame(now) {
   const dt = Math.min(0.05, (now - last) / 1000); last = now;
   shared.uTime.value = now / 1000;
+  if (viewingPlate) {
+    renderPlate(dt);
+    requestAnimationFrame(frame);
+    return;
+  }
   advancePull(dt);
   if (!gesture && (Math.abs(angVel.x) + Math.abs(angVel.y) > 0.05)) {
     rotateBy(angVel.x, angVel.y); const f = Math.exp(-dt * 5); angVel.x *= f; angVel.y *= f;
@@ -2701,9 +2728,10 @@ function frame(now) {
     fruit.scale.set(1 + (1 - sq) * 0.45, sq, 1 + (1 - sq) * 0.45);
     if (k >= 0.22) { pokeT = -1; fruit.scale.set(1, 1, 1); }
   }
+  if (finishedAt !== null && now-finishedAt>420) collectFruit(now);
   updatePieces(dt);
   updateFlapSettle(dt);
-  updateCollection(now,dt);
+  if (transfer) updateTransfer(now);
   render();
   requestAnimationFrame(frame);
 }
